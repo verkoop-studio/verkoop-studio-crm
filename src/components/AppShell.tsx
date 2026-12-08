@@ -12,14 +12,16 @@ import { useServerFn } from "@tanstack/react-start";
 import { getCurrentExportToken } from "@/lib/current-export-token.functions";
 import { DashboardIcon, LeadsIcon, FlowIcon, DocumentsIcon } from "@/components/nav-icons";
 import { initialsOf } from "@/components/sales-ui";
+import { ThemeSwitch } from "@/components/theme";
 
 /*
- * The left column of every screen on the canvas.
+ * The frame of every signed-in screen.
  *
- * Four sections, not five: Settings left the navigation and lives in the
- * profile menu at the bottom, together with the company list, signing out and
- * the badge for people waiting for an account. There is no language picker in
- * the chrome any more — language is a field in Settings, and it is yours only.
+ * The sidebar sits straight on the canvas: the company you are working in at
+ * the top, the four sections, and your account docked at the foot. The page
+ * is one inset panel beside it. On a phone the sections move to a tab bar at
+ * the bottom, in reach of a thumb, and the company and account sit in a
+ * header that stays put.
  */
 const NAV = [
   { to: "/dashboard", label: "Dashboard", Icon: DashboardIcon, counted: false },
@@ -32,62 +34,50 @@ export function AppShell({ children }: { children: ReactNode }) {
   const leadCount = useLeadCount();
 
   return (
-    <div className="flex min-h-screen flex-wrap bg-page text-ink">
-      {/*
-       * The rail is the height of the window, and stays there.
-       *
-       * As a plain flex child it stretched to the height of whatever was in
-       * <main>, because that is what align-items: stretch does. On a short
-       * page nobody noticed. On a long one — Leads, with a full table — the
-       * rail grew to the height of the document and `mt-auto` dutifully parked
-       * the company menu at the bottom of *that*: a thousand pixels below the
-       * fold, under a column of empty white. h-screen and sticky give mt-auto
-       * the window to measure against instead, and overflow-y-auto lets the
-       * rail scroll inside itself on a very short window rather than pushing
-       * the menu out again.
-       */}
-      <aside
-        aria-label="Sidebar"
-        className="hidden w-[var(--vsp-sidebar-w)] shrink-0 flex-col gap-[26px] overflow-y-auto border-r border-border bg-panel px-4 pb-6 pt-7 md:sticky md:top-0 md:flex md:h-screen"
-      >
-        <Link
-          to="/dashboard"
-          aria-label="Verkoop Studio Sales"
-          className="flex items-center gap-[11px] px-2"
-        >
-          <Mark size={32} />
-          <span className="text-[19px] font-semibold tracking-[-0.045em] text-ink">Sales</span>
-        </Link>
+    <div className="vsp-shell">
+      <aside aria-label="Sidebar" className="vsp-side">
+        <CompanySwitcher />
 
-        <nav className="vsp-nav flex flex-col gap-0.5" aria-label="Sections">
+        <nav className="vsp-nav vsp-nav-group" aria-label="Sections">
+          <span className="vsp-nav-label">Sales</span>
           {NAV.map(({ to, label, Icon, counted }) => (
-            <Link
-              key={to}
-              to={to}
-              className="flex min-h-[var(--vsp-nav-h)] items-center gap-2.5 rounded-control px-[11px] py-2.5 font-medium text-body no-underline [&.active]:bg-accent-tint [&.active]:font-semibold [&.active]:text-accent-ink"
-            >
-              <Icon />
-              <span className="min-w-0 flex-1">{label}</span>
-              {counted && leadCount != null && (
-                <span className="rounded-full bg-chip px-[7px] py-px text-[11px] font-semibold text-body vsp-nums">
-                  {leadCount}
-                </span>
-              )}
+            <Link key={to} to={to} className="vsp-nav-item">
+              <span className="vsp-nav-icon">
+                <Icon />
+              </span>
+              <span className="vsp-nav-text">{label}</span>
+              {counted && leadCount != null && <span className="vsp-nav-count">{leadCount}</span>}
             </Link>
           ))}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="vsp-side-foot">
           <PerformancePitch />
-          <ProfileMenu />
+          <AccountDock />
         </div>
       </aside>
 
-      <MobileChrome leadCount={leadCount} />
+      <div className="vsp-main">
+        <header className="vsp-phone-head">
+          <Link to="/dashboard" aria-label="Verkoop Studio Sales" className="flex shrink-0">
+            <Mark size={28} />
+          </Link>
+          <CompanySwitcher />
+          <AccountDock compact />
+        </header>
 
-      <main className="min-w-0 flex-[999_1_560px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-9">
-        {children}
-      </main>
+        <main className="vsp-page">{children}</main>
+      </div>
+
+      <nav aria-label="Sections" className="vsp-nav vsp-tabbar">
+        {NAV.map(({ to, label, Icon, counted }) => (
+          <Link key={to} to={to} className="vsp-tab">
+            <Icon size={20} />
+            <span>{label === "Quotes and contracts" ? "Quotes" : label}</span>
+            {counted && leadCount != null && <span className="vsp-nav-count">{leadCount}</span>}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }
@@ -136,10 +126,7 @@ function PerformancePitch() {
   if (!isAdmin || connection?.token || !unattributed) return null;
 
   return (
-    <aside
-      aria-label={SIBLING_PRODUCT}
-      className="flex flex-col gap-2 rounded-panel border border-accent-tint-line bg-accent-tint-quiet px-[13px] py-3"
-    >
+    <aside aria-label={SIBLING_PRODUCT} className="vsp-pitch">
       <span className="text-[12px] font-semibold text-ink">
         {`${unattributed} ${unattributed === 1 ? "lead" : "leads"} with no campaign on them`}
       </span>
@@ -152,7 +139,7 @@ function PerformancePitch() {
         href="https://verkoop.studio/contact?platform=dashboard"
         target="_blank"
         rel="noreferrer"
-        className="flex min-h-9 items-center justify-center rounded-control bg-panel px-3 text-[12px] font-semibold text-accent-ink no-underline shadow-raised"
+        className="vsp-btn vsp-btn-quiet-raised w-full"
       >
         Show me where they came from
       </a>
@@ -195,39 +182,148 @@ function usePendingRequests() {
   return data;
 }
 
-/**
- * The widget at the foot of the sidebar is a menu now, not a label: the
- * company list, Settings and Sign out all open from it.
- */
-function ProfileMenu({ compact = false }: { compact?: boolean }) {
+/** Open state for a menu that closes on a click outside it or on Escape. */
+function usePopover() {
   const [open, setOpen] = useState(false);
-  const { data: user } = useCurrentUser();
-  const { data: companies = [] } = useCompanies();
-  const pending = usePendingRequests();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const wrap = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     if (!open) return;
-    const away = (event: MouseEvent) => {
+    const away = (event: PointerEvent) => {
       if (!wrap.current?.contains(event.target as Node)) setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
-    document.addEventListener("mousedown", away);
+    document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", escape);
     return () => {
-      document.removeEventListener("mousedown", away);
+      document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+  return { open, setOpen, wrap };
+}
 
+function Chevron() {
+  return (
+    <svg
+      className="vsp-chev"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+function CompanyMark({ name, size = 28 }: { name: string | null | undefined; size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="vsp-tile"
+      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)) }}
+    >
+      {initialsOf(name, "VS")}
+    </span>
+  );
+}
+
+/**
+ * The company you are working in, at the top of the sidebar. Every lead,
+ * document and person below it belongs to this company; switching reloads
+ * the workspace for the other one.
+ */
+function CompanySwitcher() {
+  const { open, setOpen, wrap } = usePopover();
+  const { data: user } = useCurrentUser();
+  const { data: companies = [] } = useCompanies();
   const currentId = getCompanyId();
   const current = companies.find((company) => company.id === currentId);
-  const firstName = (user?.fullName ?? user?.email ?? "").split(/[\s@]/)[0] || "You";
-  const role = user?.roles[0] ? labelFor(ROLES, user.roles[0]).toLowerCase() : "sales rep";
+  const role = current?.role ? labelFor(ROLES, current.role) : null;
+
+  return (
+    <div className="vsp-company" ref={wrap}>
+      <button
+        type="button"
+        className="vsp-company-btn"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen(!open)}
+      >
+        <CompanyMark name={current?.name ?? null} />
+        <span className="vsp-company-text">
+          {current ? <strong translate="no">{current.name}</strong> : <strong>Loading…</strong>}
+          <span>{role ?? "Company"}</span>
+        </span>
+        <Chevron />
+      </button>
+
+      {open && (
+        <div className="vsp-pop" role="group" aria-label="Switch company">
+          <span className="vsp-pop-label">Switch company</span>
+          {companies.map((company) => {
+            const on = company.id === currentId;
+            return (
+              <button
+                key={company.id}
+                type="button"
+                aria-current={on ? "true" : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  if (user && !on) switchCompany(user.id, company.id);
+                }}
+                className="vsp-pop-item"
+              >
+                <CompanyMark name={company.name} size={22} />
+                <span translate="no" className="min-w-0 flex-1 truncate">
+                  {company.name}
+                </span>
+                {on && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 13 4 4L19 7" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * You, docked at the foot of the sidebar on the navy fill. It grows up into
+ * the account menu: who you are, Settings (with the people waiting for an
+ * account), the theme, and signing out.
+ */
+function AccountDock({ compact = false }: { compact?: boolean }) {
+  const { open, setOpen, wrap } = usePopover();
+  const { data: user } = useCurrentUser();
+  const pending = usePendingRequests();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const name = user?.fullName ?? user?.email ?? "";
+  const firstName = name.split(/[\s@]/)[0] || "You";
+  const role = user?.roles[0] ? labelFor(ROLES, user.roles[0]) : "Sales rep";
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -237,72 +333,24 @@ function ProfileMenu({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <div className="relative" ref={wrap}>
+    <div className="vsp-me" ref={wrap}>
       {open && (
-        <div
-          className="absolute bottom-full left-0 right-0 z-20 mb-[7px] rounded-card border border-border bg-panel p-1.5 shadow-menu"
-          style={{ minWidth: compact ? 232 : undefined }}
-        >
-          <span className="block px-[9px] pb-[5px] pt-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-caption">
-            Switch company
-          </span>
-          {companies.map((company) => {
-            const on = company.id === currentId;
-            return (
-              <button
-                key={company.id}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  if (user && !on) switchCompany(user.id, company.id);
-                }}
-                className="flex w-full items-center gap-2 rounded-control py-[7px] text-left text-[13px] hover:bg-wash"
-                style={{
-                  paddingLeft: on ? 9 : 30,
-                  paddingRight: 9,
-                  background: on ? "var(--vsp-accent-tint)" : "none",
-                  color: on ? "var(--vsp-accent-ink)" : "var(--vsp-text)",
-                  fontWeight: on ? 600 : 400,
-                }}
-              >
-                {on && (
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <path d="m5 13 4 4L19 7" />
-                  </svg>
-                )}
-                <span translate="no" className="truncate">
-                  {company.name}
-                </span>
-              </button>
-            );
-          })}
-          <span aria-hidden="true" className="mx-[3px] my-[5px] block h-px bg-hairline" />
-          <Link
-            to="/settings"
-            onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-[9px] rounded-control px-[9px] py-[7px] text-left text-[13px] text-body no-underline hover:bg-wash"
-          >
+        <div className={compact ? "vsp-pop" : "vsp-pop up"} role="group" aria-label="Account">
+          <div className="vsp-me-card">
+            <strong translate="no">{name || firstName}</strong>
+            {user?.email && user.email !== name && <span translate="no">{user.email}</span>}
+            <span className="vsp-me-role">{role}</span>
+          </div>
+          <Link to="/settings" onClick={() => setOpen(false)} className="vsp-pop-item">
             <svg
-              width="14"
-              height="14"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.9"
               strokeLinecap="round"
               aria-hidden="true"
-              className="shrink-0"
             >
               <path d="M4 7h16M4 12h16M4 17h16" />
               <circle cx="9" cy="7" r="2.1" fill="currentColor" stroke="none" />
@@ -310,20 +358,17 @@ function ProfileMenu({ compact = false }: { compact?: boolean }) {
               <circle cx="11" cy="17" r="2.1" fill="currentColor" stroke="none" />
             </svg>
             Settings
-            {pending > 0 && (
-              <span className="ml-auto rounded-full bg-warn-bg px-2 py-px text-[11px] font-semibold text-warn vsp-nums">
-                {pending}
-              </span>
-            )}
+            {pending > 0 && <span className="vsp-pop-badge">{pending}</span>}
           </Link>
-          <button
-            type="button"
-            onClick={signOut}
-            className="flex w-full items-center gap-[9px] rounded-control px-[9px] py-[7px] text-left text-[13px] text-body hover:bg-wash"
-          >
+          <div className="vsp-me-theme">
+            <span>Appearance</span>
+            <ThemeSwitch />
+          </div>
+          <span aria-hidden="true" className="vsp-pop-rule" />
+          <button type="button" onClick={signOut} className="vsp-pop-item danger">
             <svg
-              width="14"
-              height="14"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -331,7 +376,6 @@ function ProfileMenu({ compact = false }: { compact?: boolean }) {
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className="shrink-0"
             >
               <path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3" />
               <path d="m16 16 4-4-4-4M20 12H9" />
@@ -344,49 +388,42 @@ function ProfileMenu({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         aria-expanded={open}
-        aria-haspopup="menu"
+        aria-haspopup="true"
+        aria-label={compact ? "Account" : undefined}
         onClick={() => setOpen(!open)}
-        className="flex min-h-12 w-full items-center gap-2.5 rounded-card border border-border px-2.5 py-2 text-left"
-        style={{ background: open ? "var(--vsp-wash)" : "var(--vsp-panel)" }}
+        className="vsp-me-btn"
       >
         {/*
-         * People waiting for an account are marked on the tile, not beside the
-         * name. A count in the row costs about thirty pixels, which is the
-         * difference between a company name reading in full and reading
-         * "Hanssens K…" — and the name is the one thing this button exists to
-         * say. The number itself is in the menu, next to Settings, where the
-         * requests are actually handled.
+         * People waiting for an account are marked on the avatar, not beside
+         * the name: the number itself is in the menu, next to Settings, where
+         * the requests are handled.
          */}
-        <span className="relative flex size-7 shrink-0">
-          <span
-            aria-hidden="true"
-            className="flex size-7 items-center justify-center rounded-control bg-chip text-[11px] font-bold text-accent-ink"
-          >
-            {initialsOf(current?.name ?? user?.fullName, "VS")}
-          </span>
-          {pending > 0 && !open && (
-            <span
-              aria-hidden="true"
-              className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-panel"
-              style={{ background: "var(--vsp-warn-dot)" }}
-            />
-          )}
+        <span className="vsp-avatar" aria-hidden="true">
+          {initialsOf(name, "VS")}
+          {pending > 0 && !open && <span className="vsp-avatar-dot" />}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          {/* Same boundary as the file name on the import screen: the company
-              name is theirs and must not be rewritten; the placeholder is ours
-              and should follow the interface language. */}
-          {current ? (
-            <span translate="no" className="truncate text-[13px] font-semibold text-ink">
-              {current.name}
+        {!compact && (
+          <>
+            <span className="vsp-me-text">
+              <strong translate="no">{firstName}</strong>
+              <span>{role}</span>
             </span>
-          ) : (
-            <span className="truncate text-[13px] font-semibold text-ink">Loading…</span>
-          )}
-          <span className="truncate text-[11px] text-body-quiet">
-            <span translate="no">{firstName}</span> · {role}
-          </span>
-        </span>
+            <svg
+              className="vsp-chev"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 15 6-6 6 6" />
+            </svg>
+          </>
+        )}
         {pending > 0 && !open && (
           <span className="sr-only">
             {pending === 1
@@ -394,67 +431,7 @@ function ProfileMenu({ compact = false }: { compact?: boolean }) {
               : `${pending} people are waiting for an account`}
           </span>
         )}
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--vsp-text-quiet)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="shrink-0"
-          style={{ transform: open ? "rotate(0deg)" : "rotate(180deg)" }}
-        >
-          <path d="m6 15 6-6 6 6" />
-        </svg>
       </button>
     </div>
-  );
-}
-
-/** The same four sections and the same menu, on a phone. */
-function MobileChrome({ leadCount }: { leadCount: number | null }) {
-  return (
-    <>
-      <header
-        className="flex w-full items-center justify-between gap-3 border-b border-border bg-panel px-4 py-3 md:hidden"
-        style={{ paddingTop: "max(.75rem, env(safe-area-inset-top))" }}
-      >
-        <Link
-          to="/dashboard"
-          className="flex min-h-11 items-center gap-2.5"
-          aria-label="Verkoop Studio Sales"
-        >
-          <Mark size={28} />
-          <span className="text-[17px] font-semibold tracking-[-0.045em] text-ink">Sales</span>
-        </Link>
-        <div className="w-56">
-          <ProfileMenu compact />
-        </div>
-      </header>
-      <nav
-        aria-label="Sections"
-        className="vsp-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-panel md:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
-        {NAV.map(({ to, label, Icon, counted }) => (
-          <Link
-            key={to}
-            to={to}
-            className="relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[10px] text-body no-underline [&.active]:font-semibold [&.active]:text-accent-ink"
-          >
-            <Icon size={20} />
-            <span className="truncate">{label === "Quotes and contracts" ? "Quotes" : label}</span>
-            {counted && leadCount != null && (
-              <span className="absolute right-2 top-2 rounded-full bg-chip px-1.5 text-[10px] font-semibold text-body vsp-nums">
-                {leadCount}
-              </span>
-            )}
-          </Link>
-        ))}
-      </nav>
-    </>
   );
 }

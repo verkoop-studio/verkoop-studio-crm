@@ -1,0 +1,678 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   The shell: the sidebar on the canvas, the page as one inset panel, the
+   company switcher at the top, the account dock at the foot, and the phone
+   chrome. Tokens only; no colour is written here that is not one of them,
+   except the navy fill, which is the same in both themes.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.vsp-shell {
+  display: grid;
+  grid-template-columns: var(--vsp-sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--vsp-canvas);
+  color: var(--vsp-text);
+}
+
+/* ── The page panel ─────────────────────────────────────────────────────────── */
+.vsp-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 8px 8px 8px 0;
+  min-height: calc(100vh - 16px);
+  border-radius: var(--vsp-radius-panel);
+  box-shadow: var(--vsp-shadow-panel);
+  /* A soft wash of the accent behind the top of the page, fading into it within the first screen. */
+  background:
+    radial-gradient(
+      120% 340px at 50% -60px,
+      color-mix(in srgb, var(--vsp-accent) 11%, var(--vsp-page)) 0%,
+      transparent 100%
+    ),
+    linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--vsp-accent) 5%, var(--vsp-page)) 0,
+        var(--vsp-page) 420px
+      )
+      var(--vsp-page);
+}
+:root[data-theme="dark"] .vsp-main {
+  background:
+    radial-gradient(
+      120% 340px at 50% -60px,
+      color-mix(in srgb, var(--vsp-accent) 16%, var(--vsp-page)) 0%,
+      transparent 100%
+    ),
+    linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--vsp-accent) 7%, var(--vsp-page)) 0,
+        var(--vsp-page) 420px
+      )
+      var(--vsp-page);
+}
+.vsp-page {
+  width: 100%;
+  max-width: 1680px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 20px 24px 40px;
+  animation: vsp-page-in var(--vsp-mid) var(--vsp-ease-snap) both;
+}
+@keyframes vsp-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────────────────── */
+.vsp-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px 10px 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: var(--vsp-text-quiet);
+  scrollbar-width: none;
+}
+.vsp-side::-webkit-scrollbar {
+  display: none;
+}
+.vsp-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 0;
+  color: var(--vsp-ink);
+  text-decoration: none;
+}
+.vsp-brand:hover {
+  color: var(--vsp-ink);
+}
+.vsp-brand-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.vsp-nav-label {
+  padding: 0 10px 5px;
+  font-size: var(--vsp-size-caption);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vsp-faint);
+}
+.vsp-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vsp-nav-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--vsp-nav-h);
+  padding: 0 10px;
+  border-radius: var(--vsp-radius-control);
+  font-size: var(--vsp-size-body);
+  font-weight: 500;
+  color: var(--vsp-text-quiet);
+  text-decoration: none;
+  transition: color var(--vsp-fast) var(--vsp-ease-out);
+}
+.vsp-nav-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--vsp-chip);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--vsp-fast) var(--vsp-ease-out),
+    transform var(--vsp-mid) var(--vsp-ease-snap);
+}
+.vsp-nav-item:hover {
+  color: var(--vsp-ink);
+}
+.vsp-nav-item:hover::before {
+  opacity: 0.8;
+  transform: none;
+}
+/* The current page: a white label on the navy plate. */
+.vsp-nav-item.active,
+.vsp-nav-item[aria-current="page"] {
+  color: #fff;
+}
+.vsp-nav-item.active::before,
+.vsp-nav-item[aria-current="page"]::before {
+  opacity: 1;
+  transform: none;
+  background: var(--vsp-navy);
+  box-shadow: var(--vsp-navy-edge), var(--vsp-navy-lift);
+}
+.vsp-nav-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.vsp-nav-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vsp-nav-count {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 18px;
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--vsp-chip);
+  box-shadow: inset 0 0 0 0.5px var(--vsp-border-control);
+  font-family: var(--vsp-font-figure);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--vsp-text-quiet);
+  font-variant-numeric: tabular-nums;
+}
+.vsp-nav-item.active .vsp-nav-count,
+.vsp-nav-item[aria-current="page"] .vsp-nav-count {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: none;
+  color: #c1cbff;
+}
+.vsp-side-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Menus that grow from their control ────────────────────────────────────── */
+.vsp-pop {
+  position: absolute;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--vsp-panel);
+  box-shadow: var(--vsp-shadow-menu);
+  transform-origin: top center;
+  animation: vsp-pop-down var(--vsp-mid) var(--vsp-ease-snap) both;
+}
+.vsp-pop.up {
+  transform-origin: bottom center;
+  animation-name: vsp-pop-up;
+}
+.vsp-pop > * {
+  animation: vsp-row-in var(--vsp-mid) var(--vsp-ease-out) both;
+  animation-delay: 40ms;
+}
+@keyframes vsp-pop-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vsp-pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vsp-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.vsp-pop-label {
+  display: block;
+  padding: 8px 9px 5px;
+  font-size: var(--vsp-size-caption);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vsp-faint);
+}
+.vsp-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: none;
+  font-size: var(--vsp-size-small);
+  color: var(--vsp-text);
+  text-align: left;
+  text-decoration: none;
+  transition:
+    background-color var(--vsp-fast),
+    color var(--vsp-fast),
+    padding var(--vsp-mid) var(--vsp-ease-snap);
+}
+.vsp-pop-item > svg {
+  flex: none;
+  color: var(--vsp-caption);
+  transition:
+    transform 350ms var(--vsp-ease-snap),
+    color var(--vsp-fast);
+}
+.vsp-pop-item:hover,
+.vsp-pop-item:focus-visible {
+  background: var(--vsp-chip);
+  color: var(--vsp-ink);
+  padding-left: 12px;
+  outline: none;
+}
+.vsp-pop-item:hover > svg,
+.vsp-pop-item:focus-visible > svg {
+  color: var(--vsp-ink);
+  transform: scale(1.08) rotate(-6deg);
+}
+.vsp-pop-item.danger:hover {
+  color: var(--vsp-bad);
+}
+.vsp-pop-item.danger:hover > svg {
+  color: currentColor;
+}
+/* The chosen row: the navy fill. */
+.vsp-pop-item[aria-current="true"],
+.vsp-pop-item[aria-checked="true"] {
+  background: var(--vsp-navy);
+  box-shadow:
+    var(--vsp-navy-edge),
+    0 8px 18px -12px rgb(20 19 39 / 0.8);
+  color: #fff;
+  font-weight: 500;
+}
+.vsp-pop-item[aria-current="true"]:hover,
+.vsp-pop-item[aria-checked="true"]:hover {
+  padding-left: 9px;
+  color: #fff;
+}
+.vsp-pop-item[aria-current="true"] > svg,
+.vsp-pop-item[aria-checked="true"] > svg {
+  color: #a8baff;
+}
+.vsp-pop-rule {
+  display: block;
+  height: 1px;
+  margin: 5px 3px;
+  background: var(--vsp-hairline);
+}
+.vsp-pop-badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--vsp-warn-bg);
+  color: var(--vsp-warn);
+  font-family: var(--vsp-font-figure);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Company switcher ──────────────────────────────────────────────────────── */
+.vsp-company {
+  position: relative;
+}
+.vsp-company-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 5px 8px;
+  border-radius: var(--vsp-radius-control);
+  background: none;
+  color: var(--vsp-ink);
+  text-align: left;
+  transition: background var(--vsp-fast) var(--vsp-ease-out);
+}
+.vsp-company-btn:hover,
+.vsp-company-btn[aria-expanded="true"] {
+  background: var(--vsp-chip);
+}
+.vsp-company-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.vsp-company-text strong {
+  font-size: var(--vsp-size-body);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vsp-company-text span {
+  font-size: var(--vsp-size-small);
+  color: var(--vsp-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vsp-company .vsp-pop {
+  top: calc(100% + 6px);
+}
+.vsp-chev {
+  flex: none;
+  color: var(--vsp-caption);
+  transition: transform var(--vsp-mid) var(--vsp-ease-snap);
+}
+[aria-expanded="true"] > .vsp-chev {
+  transform: rotate(180deg);
+}
+
+/* A company with no logo of its own: initials on the navy tile. */
+.vsp-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 8px;
+  background: var(--vsp-navy);
+  box-shadow: var(--vsp-navy-edge);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+}
+.vsp-pop-item[aria-current="true"] .vsp-tile {
+  background: #fff;
+  color: #26236a;
+  box-shadow: none;
+}
+
+/* ── Account dock: navy, grows up into its menu ────────────────────────────── */
+.vsp-me {
+  position: relative;
+}
+.vsp-me .vsp-pop {
+  bottom: calc(100% + 7px);
+}
+.vsp-me-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px 6px 7px;
+  border-radius: 12px;
+  background: var(--vsp-navy);
+  box-shadow: var(--vsp-navy-edge), var(--vsp-navy-lift);
+  color: #fff;
+  text-align: left;
+  transition: transform var(--vsp-fast) var(--vsp-ease-out);
+}
+.vsp-me-btn:active {
+  transform: scale(0.985);
+}
+.vsp-me-btn .vsp-chev {
+  color: #a8baff;
+}
+.vsp-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6a55ff, #4124fb);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    inset 0 -6px 10px -6px rgb(0 0 0 / 0.25);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.vsp-avatar-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #1a1942;
+  background: var(--vsp-warn-dot);
+}
+.vsp-me-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.vsp-me-text strong {
+  font-size: var(--vsp-size-small);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vsp-me-text span {
+  font-size: var(--vsp-size-caption);
+  color: #c1cbff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vsp-me-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 9px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--vsp-hairline);
+}
+.vsp-me-card strong {
+  font-size: var(--vsp-size-body);
+  font-weight: 600;
+  color: var(--vsp-ink);
+}
+.vsp-me-card span {
+  font-size: var(--vsp-size-caption);
+  color: var(--vsp-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vsp-me-role {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--vsp-accent-tint);
+  color: var(--vsp-accent-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.vsp-me-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 4px 0 9px;
+  font-size: var(--vsp-size-small);
+  color: var(--vsp-text);
+}
+
+/* ── The cross-sell card above the dock ────────────────────────────────────── */
+.vsp-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px 13px;
+  border-radius: 12px;
+  background: var(--vsp-panel);
+  box-shadow: var(--vsp-shadow-card);
+}
+
+/* ── Phone ─────────────────────────────────────────────────────────────────── */
+.vsp-phone-head,
+.vsp-tabbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  .vsp-shell {
+    display: block;
+  }
+  .vsp-side {
+    display: none;
+  }
+  .vsp-main {
+    margin: 0;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .vsp-page {
+    padding: 14px 16px calc(6rem + env(safe-area-inset-bottom));
+  }
+  .vsp-phone-head {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px 16px;
+    background: color-mix(in srgb, var(--vsp-page) 86%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--vsp-hairline);
+  }
+  .vsp-phone-head .vsp-company {
+    flex: 1;
+    min-width: 0;
+  }
+  /* Menus from the phone header are pinned to the screen, with the page gutter. */
+  .vsp-phone-head .vsp-pop {
+    position: fixed;
+    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
+    left: 12px;
+    right: 12px;
+    bottom: auto;
+    max-height: calc(100dvh - 160px);
+    overflow-y: auto;
+  }
+  .vsp-phone-head .vsp-me {
+    flex: none;
+  }
+  .vsp-phone-head .vsp-me-btn {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .vsp-tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--vsp-panel) 90%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-top: 1px solid var(--vsp-hairline);
+  }
+  .vsp-tab {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 54px;
+    padding: 0 4px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--vsp-text-quiet);
+    text-decoration: none;
+  }
+  .vsp-tab span {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vsp-tab.active {
+    color: #fff;
+  }
+  .vsp-tab.active::before {
+    content: "";
+    position: absolute;
+    inset: 2px 4px;
+    z-index: -1;
+    border-radius: 12px;
+    background: var(--vsp-navy);
+    box-shadow: var(--vsp-navy-edge);
+  }
+  .vsp-tab .vsp-nav-count {
+    position: absolute;
+    top: 5px;
+    right: calc(50% - 26px);
+    height: 16px;
+    min-width: 0;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsp-page,
+  .vsp-pop,
+  .vsp-pop > *,
+  .vsp-nav-item::before,
+  .vsp-pop-item,
+  .vsp-pop-item > svg,
+  .vsp-chev {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,455 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   The base pieces every screen is built from: buttons, the segmented switch,
+   fields, framed cards, tags, tables, dialogs, and the loading shimmer.
+   Tokens only. Each piece moves: a press scales, a thumb slides, a dialog
+   rises; reduced motion shows the final state.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Buttons: pills with a bevel ───────────────────────────────────────────── */
+.vsp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--vsp-control-h);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--vsp-radius-pill);
+  background: var(--vsp-panel);
+  box-shadow: var(--vsp-shadow-raised);
+  font: inherit;
+  font-size: var(--vsp-size-small);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--vsp-ink);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background var(--vsp-fast) var(--vsp-ease-out),
+    color var(--vsp-fast) var(--vsp-ease-out),
+    transform var(--vsp-fast) var(--vsp-ease-out),
+    box-shadow var(--vsp-fast) var(--vsp-ease-out);
+}
+.vsp-btn:hover {
+  background: var(--vsp-sunken);
+  color: var(--vsp-ink);
+}
+.vsp-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.vsp-btn svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.vsp-btn:disabled,
+.vsp-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.vsp-btn-primary {
+  background: var(--vsp-accent);
+  color: var(--vsp-accent-fg);
+  box-shadow: var(--vsp-shadow-primary);
+}
+.vsp-btn-primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--vsp-accent), white 9%);
+  color: var(--vsp-accent-fg);
+}
+/* The navy fill as a button: the one strong action on a dark-free screen, and step buttons. */
+.vsp-btn-navy {
+  background: var(--vsp-navy);
+  color: #fff;
+  box-shadow: var(--vsp-navy-edge), var(--vsp-navy-lift);
+}
+.vsp-btn-navy:hover:not(:disabled) {
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0) 45%),
+    linear-gradient(135deg, #2d2a7a 0%, #1f1e4e 55%, #17162e 100%);
+  color: #fff;
+}
+.vsp-btn-quiet {
+  background: none;
+  box-shadow: none;
+  color: var(--vsp-text-quiet);
+}
+.vsp-btn-quiet:hover {
+  background: var(--vsp-chip);
+  color: var(--vsp-ink);
+}
+.vsp-btn-quiet-raised {
+  color: var(--vsp-accent-ink);
+  font-weight: 600;
+}
+.vsp-btn-danger {
+  background: var(--vsp-bad);
+  color: #fff;
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--vsp-bad) 30%, transparent),
+    inset 0 4px 6px rgb(255 255 255 / 0.16),
+    inset 0 -8px 14px rgb(0 0 0 / 0.12);
+}
+.vsp-btn-danger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--vsp-bad), black 8%);
+  color: #fff;
+}
+.vsp-btn-sm {
+  min-height: 28px;
+  padding: 0 11px;
+}
+.vsp-btn-lg {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: var(--vsp-size-body);
+}
+.vsp-btn-icon {
+  width: var(--vsp-control-h);
+  padding: 0;
+  border-radius: 50%;
+  color: var(--vsp-text-quiet);
+}
+/* The arrow on a call to action slides on hover. */
+.vsp-btn .vsp-arrow {
+  transition: transform 350ms var(--vsp-ease-snap);
+}
+.vsp-btn:hover .vsp-arrow {
+  transform: translateX(3px);
+}
+
+/* ── The segmented switch: a pill track and a sliding thumb ────────────────── */
+.vsp-seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: 15px;
+  background: var(--vsp-chip);
+}
+.vsp-seg > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--vsp-control-h-small);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--vsp-radius-pill);
+  background: none;
+  font: inherit;
+  font-size: var(--vsp-size-small);
+  font-weight: 500;
+  color: var(--vsp-text-quiet);
+  white-space: nowrap;
+  transition: color var(--vsp-mid) var(--vsp-ease-out);
+}
+.vsp-seg > button:hover {
+  color: var(--vsp-ink);
+}
+.vsp-seg > button:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
+  color: var(--vsp-ink);
+  font-weight: 600;
+}
+.vsp-seg-thumb {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--vsp-seg-n, 2));
+  border-radius: var(--vsp-radius-pill);
+  background: var(--vsp-panel);
+  box-shadow: var(--vsp-shadow-raised);
+  transform: translateX(calc(var(--vsp-seg-i, 0) * 100%));
+  transition: transform var(--vsp-mid) var(--vsp-ease-snap);
+}
+.vsp-seg-icons > button {
+  min-height: 26px;
+  padding: 0 10px;
+}
+:root[data-theme="dark"] .vsp-seg-thumb {
+  background: var(--vsp-track);
+}
+
+/* ── Fields ────────────────────────────────────────────────────────────────── */
+.vsp-input {
+  display: block;
+  width: 100%;
+  min-height: var(--vsp-control-h);
+  padding: 0 12px;
+  border: 1px solid var(--vsp-border-control);
+  border-radius: var(--vsp-radius-control);
+  background: var(--vsp-panel);
+  font: inherit;
+  font-size: var(--vsp-size-body);
+  color: var(--vsp-ink);
+  transition:
+    border-color var(--vsp-fast) var(--vsp-ease-out),
+    box-shadow var(--vsp-fast) var(--vsp-ease-out);
+}
+textarea.vsp-input {
+  min-height: 84px;
+  padding: 9px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+select.vsp-input {
+  padding-right: 34px;
+}
+.vsp-input:hover {
+  border-color: var(--vsp-ring);
+}
+.vsp-input:focus-visible {
+  outline: none;
+  border-color: var(--vsp-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vsp-accent) 18%, transparent);
+}
+.vsp-input[aria-invalid="true"] {
+  border-color: var(--vsp-bad);
+}
+.vsp-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--vsp-size-small);
+  font-weight: 500;
+  color: var(--vsp-ink);
+}
+.vsp-hint {
+  margin-top: 6px;
+  font-size: var(--vsp-size-small);
+  color: var(--vsp-caption);
+}
+/* Our own message under a field, in place of the browser's bubble. */
+.vsp-field-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--vsp-radius-control);
+  background: var(--vsp-bad-bg);
+  box-shadow: inset 0 0 0 1px var(--vsp-bad-line);
+  font-size: var(--vsp-size-small);
+  color: var(--vsp-bad-ink);
+  animation: vsp-msg-in var(--vsp-mid) var(--vsp-ease-snap) both;
+}
+@keyframes vsp-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Framed cards ──────────────────────────────────────────────────────────── */
+.vsp-card-frame {
+  border-radius: var(--vsp-radius-panel);
+  background: var(--vsp-panel);
+  box-shadow: var(--vsp-shadow-card);
+  overflow: hidden;
+}
+.vsp-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--vsp-hairline);
+  background: color-mix(in srgb, var(--vsp-sunken) 55%, var(--vsp-panel));
+}
+.vsp-card-title {
+  font-size: var(--vsp-size-title);
+  font-weight: 600;
+  color: var(--vsp-ink);
+}
+.vsp-card-aside {
+  margin-left: auto;
+  font-family: var(--vsp-font-figure);
+  font-size: var(--vsp-size-small);
+  color: var(--vsp-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Tags ──────────────────────────────────────────────────────────────────── */
+.vsp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--vsp-radius-pill);
+  background: var(--vsp-chip-quiet);
+  box-shadow: inset 0 0 0 1px var(--vsp-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vsp-text);
+  white-space: nowrap;
+}
+.vsp-tag.good {
+  background: var(--vsp-good-bg);
+  box-shadow: inset 0 0 0 1px var(--vsp-good-line);
+  color: var(--vsp-good);
+}
+.vsp-tag.warn {
+  background: var(--vsp-warn-bg);
+  box-shadow: inset 0 0 0 1px var(--vsp-warn-line);
+  color: var(--vsp-warn);
+}
+.vsp-tag.bad {
+  background: var(--vsp-bad-bg);
+  box-shadow: inset 0 0 0 1px var(--vsp-bad-line);
+  color: var(--vsp-bad-ink);
+}
+.vsp-tag.accent {
+  background: var(--vsp-accent-tint);
+  box-shadow: inset 0 0 0 1px var(--vsp-accent-tint-line);
+  color: var(--vsp-accent-ink);
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────────── */
+.vsp-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--vsp-size-body);
+}
+.vsp-table th {
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--vsp-hairline);
+  background: var(--vsp-sunken);
+  font-size: var(--vsp-size-caption);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vsp-caption);
+  text-align: left;
+  white-space: nowrap;
+}
+.vsp-table td {
+  height: 48px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--vsp-hairline);
+  color: var(--vsp-text);
+}
+.vsp-table tr:last-child td {
+  border-bottom: 0;
+}
+.vsp-table tbody tr {
+  transition: background var(--vsp-fast) var(--vsp-ease-out);
+}
+.vsp-table tbody tr:hover {
+  background: var(--vsp-row-hover);
+}
+
+/* ── Dialogs: a centred card that rises in, on a blurred scrim ─────────────── */
+.vsp-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(10 10 14 / 0.42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: vsp-fade-in var(--vsp-mid) var(--vsp-ease-out) both;
+}
+.vsp-dialog {
+  position: relative;
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+  background: var(--vsp-panel);
+  box-shadow: var(--vsp-shadow-dialog);
+  animation: vsp-rise var(--vsp-mid) var(--vsp-ease-snap) both;
+}
+.vsp-dialog-title {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--vsp-ink);
+}
+@keyframes vsp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vsp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Loading: a shimmer in the shape of what is coming ─────────────────────── */
+.vsp-skel {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--vsp-panel) 70%, transparent) 50%,
+      transparent 100%
+    )
+    var(--vsp-chip);
+  background-size: 200% 100%;
+  animation: vsp-shimmer 1.4s linear infinite;
+}
+@keyframes vsp-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* The navy fill as a surface: summary panels and the chosen option card. */
+.vsp-navy {
+  background: var(--vsp-navy);
+  box-shadow: var(--vsp-navy-edge), var(--vsp-navy-lift);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsp-btn,
+  .vsp-btn .vsp-arrow,
+  .vsp-seg-thumb,
+  .vsp-seg > button,
+  .vsp-input,
+  .vsp-field-msg,
+  .vsp-scrim,
+  .vsp-dialog,
+  .vsp-skel,
+  .vsp-table tbody tr {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A phone: controls stay a thumb's width. */
+@media (max-width: 767px) {
+  .vsp-btn {
+    min-height: 44px;
+  }
+  .vsp-seg > button {
+    min-height: 38px;
+  }
+}

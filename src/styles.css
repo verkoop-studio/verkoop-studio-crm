@@ -1,113 +1,174 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./styles/shell.css";
+@import "./styles/primitives.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Type. Clash Display sets every piece of text, headings and body alike;
+   Inter Tight sets the figures, dates and data tables, always tabular.
+   Both are served from /fonts, so no page waits on a third-party font host.
+   Licences: public/fonts/LICENSE.md.
+   ───────────────────────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: "Clash Display";
+  src: url("/fonts/clash-display-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Clash Display";
+  src: url("/fonts/clash-display-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Clash Display";
+  src: url("/fonts/clash-display-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/fonts/inter-tight-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/fonts/inter-tight-latin-ext-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+/* A local face with Clash Display's proportions, so the swap does not move the line. */
+@font-face {
+  font-family: "Clash Display Fallback";
+  src: local("Arial"), local("Helvetica");
+  size-adjust: 98%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Verkoop Studio Sales · design tokens
 
-   One place for the design language. A panel, a hairline, a chip and a button
-   are each defined once here; every stylesheet and component reads these and
-   never hard-codes a hex. The values come from the agreed redesign canvas and
-   are the same values Verkoop Studio Performance uses in app/styles/tokens.css,
-   under the same names, so the two products share one vocabulary rather than
-   two approximations of it.
+   One place for the design language, in a light and a dark theme. Every
+   stylesheet and component reads these and never hard-codes a hex. The values
+   are the same ones Verkoop Studio Performance uses, under the same names, so
+   the two products read as one family.
+
+   The theme is set on <html data-theme> before the first paint (see the
+   script in __root.tsx); a viewer's choice is kept per browser.
 
    Two rules the accent must obey:
      · it never colours data — only chrome (navigation, links, focus rings,
        primary buttons). Stage and channel colours are data and live below in
        their own tokens.
-     · it never stands in for a platform blue. #254bfa is the product.
+     · it never stands in for a platform blue. #4124fb is the product.
    ───────────────────────────────────────────────────────────────────────────── */
 :root {
+  color-scheme: light;
+
   /* Surfaces */
-  --vsp-page: #f4f5fb; /* the page behind every panel */
+  --vsp-canvas: #efeff1; /* behind the sidebar and the inset page panel */
+  --vsp-page: #f7f7f8; /* the page behind every panel */
   --vsp-panel: #ffffff; /* a panel */
-  --vsp-panel-quiet: #fcfcfe; /* a panel cell that wants to recede a touch */
-  --vsp-panel-warm: #fffdf7; /* a panel cell reporting a gap */
-  --vsp-sunken: #fcfcfe; /* table heads, footers */
-  --vsp-row-hover: #fbfcff; /* a table row under the pointer */
-  --vsp-border: #e1e4ef; /* the 1px edge of a panel or control */
-  --vsp-border-control: #dadde9; /* the 1px edge of an input or secondary button */
-  --vsp-hairline: #ebedfc; /* an internal divider: a line, never a gap */
-  --vsp-chip: #ebedfc; /* segmented tracks, meter tracks, tag fills */
-  --vsp-chip-quiet: #f1f2f8; /* a tag fill with no colour of its own */
-  --vsp-wash: #f6f7fd; /* nav hover, icon wells */
+  --vsp-panel-quiet: #fafafb; /* a panel cell that wants to recede a touch */
+  --vsp-panel-warm: #fffaf2; /* a panel cell reporting a gap */
+  --vsp-sunken: #f4f4f6; /* table heads, footers, inputs at rest */
+  --vsp-row-hover: #fafafb; /* a table row under the pointer */
+  --vsp-border: #e8e8eb; /* the 1px edge of a panel or control */
+  --vsp-border-control: #d9d9de; /* the 1px edge of an input or secondary button */
+  --vsp-hairline: #efeff1; /* an internal divider: a line, never a gap */
+  --vsp-chip: #efeff1; /* segmented tracks, meter tracks, tag fills */
+  --vsp-chip-quiet: #f4f4f6; /* a tag fill with no colour of its own */
+  --vsp-wash: #f4f4f6; /* nav hover, icon wells */
+  --vsp-track: #e4e4e8;
 
   /* Ink */
-  --vsp-ink: #10131c; /* headings, strong labels */
-  --vsp-ink-strong: #0d1019; /* the figure itself */
-  --vsp-text: #505465; /* body */
-  --vsp-text-quiet: #676d7e; /* secondary body */
-  /*
-   * #879099, the canvas's caption grey, reads at 3.24:1 on white and 2.98:1
-   * on the page — against the 4.5:1 small text needs. It is the most-used
-   * colour in the product (around 195 pieces of text), so that is a lot of
-   * writing a good number of people cannot comfortably read.
-   *
-   * #696f81 is the lightest grey that clears 4.5:1 on *every* surface here —
-   * white, the panel, the page, the sunken rows and the amber notices, worst
-   * case 4.60 — so captions stay a lighter step than body text rather than
-   * collapsing into it. Darkening further would have bought nothing but a
-   * flatter hierarchy.
-   */
-  --vsp-caption: #696f81; /* 11px captions, empty cells */
-  --vsp-disabled: #a6abbb; /* a control that is off. NOT a value that is absent */
+  --vsp-ink: #161616; /* headings, strong labels */
+  --vsp-ink-strong: #0f0f10; /* the figure itself */
+  --vsp-text: #3f3f46; /* body */
+  --vsp-text-quiet: #55555b; /* secondary body */
+  --vsp-caption: #6b6b70; /* captions, empty cells: 5.2:1 on white */
+  --vsp-faint: #85858b; /* placeholders and decoration only, never information */
+  --vsp-disabled: #a4a4aa; /* a control that is off. NOT a value that is absent */
 
   /* Accent · chrome only */
-  --vsp-accent: #254bfa;
-  --vsp-accent-hover: #2044e5;
-  --vsp-accent-tint: #eaf0ff; /* the accent as a fill */
-  --vsp-accent-tint-quiet: #f5f8ff; /* the same fill, one step back */
-  --vsp-accent-tint-line: #c3d2ff; /* an edge inside the tint */
-  --vsp-accent-ink: #2344ca; /* text on the tint */
-  --vsp-accent-soft: #4265ff; /* the accent one step lighter, for a dot or a bar */
+  --vsp-accent: #4124fb;
+  --vsp-accent-hover: #5038fb;
+  --vsp-accent-fg: #f9fbff;
+  --vsp-accent-tint: #ece9ff; /* the accent as a fill */
+  --vsp-accent-tint-quiet: #f5f3ff; /* the same fill, one step back */
+  --vsp-accent-tint-line: #d6cffd; /* an edge inside the tint */
+  --vsp-accent-ink: #3f2bc2; /* text on the tint */
+  --vsp-accent-soft: #6a55ff; /* the accent one step lighter, for a dot or a bar */
+  --vsp-ring: #8f8f96;
 
-  /* Semantics */
-  --vsp-good: #0d5745;
-  --vsp-good-bg: #e9f6f0;
-  --vsp-good-wash: #f0f7f4;
-  --vsp-good-line: #cfe5db;
-  --vsp-good-bright: #5ee9b5; /* on a dark panel only */
-  --vsp-warn: #7a5a19;
-  --vsp-warn-bg: #fff8e8;
-  --vsp-warn-line: #f0dfb8;
-  --vsp-warn-dot: #c08f2a;
-  --vsp-bad: #b3261e;
-  --vsp-bad-ink: #8f1f19;
-  --vsp-bad-bg: #fdf4f3;
-  --vsp-bad-line: #f3d7d4;
+  /* Semantics. good/warn/bad are read as text, so each clears 4.5:1 on its own fill. */
+  --vsp-good: #17663a;
+  --vsp-good-bg: #e7f6ed;
+  --vsp-good-wash: #f1f9f4;
+  --vsp-good-line: #c3e8d1;
+  --vsp-good-bright: #22c55e; /* a dot or a tick, never text */
+  --vsp-warn: #8a4b0f;
+  --vsp-warn-bg: #fdf1e3;
+  --vsp-warn-line: #f6d7b4;
+  --vsp-warn-dot: #d98a0b;
+  --vsp-bad: #c02f2f;
+  --vsp-bad-ink: #a32727;
+  --vsp-bad-bg: #fdecec;
+  --vsp-bad-line: #f7cccc;
 
-  /* Stage colours. These are data, so the accent must never follow them. */
-  --vsp-stage-new: #879099;
-  --vsp-stage-contacted: #4265ff;
-  --vsp-stage-engaged: #254bfa;
-  --vsp-stage-meeting: #c08f2a;
-  --vsp-stage-closing: #0d5745;
-  --vsp-stage-bar: #8ba0e8; /* a step already walked through */
+  /* Stage colours. These are data, so the accent never follows them. */
+  --vsp-stage-new: #8f8f96;
+  --vsp-stage-contacted: #2f6fe4;
+  --vsp-stage-engaged: #7c5cff;
+  --vsp-stage-meeting: #d98a0b;
+  --vsp-stage-closing: #15924a;
+  --vsp-stage-bar: #a89cfc; /* a step already walked through */
 
   /* Volume bars for one series: the busiest week reads first. */
-  --vsp-bar-low: #c2cdf6;
-  --vsp-bar-peak: #254bfa;
-
-  /* Dark surfaces · summary panels and the sign-in page */
-  --vsp-dark: #141827;
-  --vsp-dark-raised: #1b2033;
-  --vsp-dark-raised-2: #252d49;
-  --vsp-dark-line: #2a3148;
-  --vsp-dark-muted: #8d9bd8;
-  --vsp-dark-text: #a7b2de;
-  --vsp-dark-bright: #a8baff;
+  --vsp-bar-low: #d6cffd;
+  --vsp-bar-peak: #4124fb;
 
   /*
-   * Radii. The canvas rounds in five steps, not four: a panel at 16, the rare
-   * inner panel at 14, a card at 12, a raised row at 10 and a control at 8.
-   * The 10 was missing here, so rows the canvas draws at 10 — the suggestions
-   * on the dashboard, the cards in Prospectflow — were coming out at 14.
+   * The navy fill: the chosen option, the current page in the sidebar, the
+   * account dock, a summary panel, the sign-in page. Dark in both themes.
    */
-  --vsp-radius-panel: 16px;
-  --vsp-radius-panel-inner: 14px;
+  --vsp-navy:
+    linear-gradient(135deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0) 40%),
+    linear-gradient(135deg, #26236a 0%, #1a1942 55%, #141327 100%);
+  --vsp-navy-edge: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(168 186 255 / 0.28);
+  --vsp-navy-lift: 0 10px 22px -14px rgb(20 19 39 / 0.8);
+
+  /* Dark surfaces · summary panels and the sign-in page. Dark in both themes. */
+  --vsp-dark: #141327;
+  --vsp-dark-raised: #1a1942;
+  --vsp-dark-raised-2: #26236a;
+  --vsp-dark-line: #2f2c6e;
+  --vsp-dark-muted: #9aa3e0;
+  --vsp-dark-text: #c1cbff;
+  --vsp-dark-bright: #a8baff;
+
+  /* Radii */
+  --vsp-radius-panel: 14px;
+  --vsp-radius-panel-inner: 12px;
   --vsp-radius-card: 12px;
   --vsp-radius-raised: 10px;
   --vsp-radius-control: 8px;
@@ -115,38 +176,132 @@
   --vsp-radius-pill: 999px;
 
   /* Controls */
-  --vsp-control-h: 40px; /* minimum height of any control */
-  --vsp-control-h-small: 34px; /* inside a segmented group */
-  --vsp-control-h-primary: 44px; /* a primary button */
-  --vsp-nav-h: 44px;
+  --vsp-control-h: 34px; /* minimum height of any control */
+  --vsp-control-h-small: 28px; /* inside a segmented group */
+  --vsp-control-h-primary: 36px; /* a primary button */
+  --vsp-nav-h: 32px;
 
-  /* Elevation · raised controls only. A panel carries no shadow. */
-  --vsp-shadow-raised: 0 4px 12px #13182b24;
-  --vsp-shadow-pressed: 0 1px 2px #13182b1f;
-  --vsp-shadow-menu: 0 12px 32px #20377a24;
-  --vsp-shadow-dialog: 0 24px 80px #20377a2e;
-  --vsp-shadow-sheet: -18px 0 48px #20377a26;
+  /* Elevation. A panel carries a 1px ring, not a drop. */
+  --vsp-shadow-card: 0 1px 2px rgb(16 16 20 / 0.04), 0 0 0 1px rgb(16 16 20 / 0.07);
+  --vsp-shadow-panel: 0 0 0 1px rgb(16 16 20 / 0.06), 0 1px 3px rgb(16 16 20 / 0.04);
+  --vsp-shadow-raised:
+    0 0 0 1px rgb(16 16 20 / 0.08), 0 1px 2px rgb(16 16 20 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  --vsp-shadow-pressed: 0 0 0 1px rgb(16 16 20 / 0.1), inset 0 1px 2px rgb(16 16 20 / 0.08);
+  --vsp-shadow-primary:
+    0 2px 6px rgb(65 36 251 / 0.25), inset 0 4px 6px rgb(255 255 255 / 0.18),
+    inset 0 -8px 14px rgb(0 0 0 / 0.12);
+  --vsp-shadow-menu: 0 16px 40px rgb(16 16 20 / 0.14), 0 0 0 1px rgb(16 16 20 / 0.08);
+  --vsp-shadow-dialog: 0 24px 64px rgb(16 16 20 / 0.18), 0 0 0 1px rgb(16 16 20 / 0.08);
+  --vsp-shadow-sheet: -18px 0 48px rgb(16 16 20 / 0.16), 0 0 0 1px rgb(16 16 20 / 0.08);
 
   /* Type */
-  --vsp-font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vsp-font:
+    "Clash Display", "Clash Display Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vsp-font-figure: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vsp-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --vsp-size-caption: 11px;
   --vsp-size-small: 12px;
   --vsp-size-body: 13px;
-  --vsp-size-title: 15px;
-  --vsp-size-heading: 20px;
-  --vsp-size-figure: 24px;
-  --vsp-track-title: -0.025em; /* panel titles */
-  --vsp-track-heading: -0.045em; /* headings and figures */
+  --vsp-size-title: 14px;
+  --vsp-size-heading: 16px;
+  --vsp-size-figure: 22px;
+  /* Clash Display is drawn tight already, so no step takes negative tracking. */
+  --vsp-track-title: 0;
+  --vsp-track-heading: 0;
+  --vsp-type-page-size: clamp(24px, 1.2vw + 12px, 30px);
+
+  /* Motion */
+  --vsp-ease-out: cubic-bezier(0.25, 1, 0.5, 1); /* the house ease */
+  --vsp-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --vsp-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --vsp-ease-snap: cubic-bezier(0.22, 1, 0.36, 1); /* entrances */
+  --vsp-fast: 150ms;
+  --vsp-mid: 260ms;
+  --vsp-slow: 420ms;
 
   /* Layout */
-  --vsp-sidebar-w: 240px;
+  --vsp-sidebar-w: 244px;
+}
+
+/* Dark: designed on its own, not inverted. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --vsp-canvas: #171717;
+  --vsp-page: #161616;
+  --vsp-panel: #1c1c1c;
+  --vsp-panel-quiet: #1d1f23;
+  --vsp-panel-warm: #2a221b;
+  --vsp-sunken: #1a1a1a;
+  --vsp-row-hover: #21242a;
+  --vsp-border: #262626;
+  --vsp-border-control: #333333;
+  --vsp-hairline: #262626;
+  --vsp-chip: #2a2a2a;
+  --vsp-chip-quiet: #232323;
+  --vsp-wash: #232323;
+  --vsp-track: #3a3a3a;
+
+  --vsp-ink: #f9fbff;
+  --vsp-ink-strong: #ffffff;
+  --vsp-text: #cfcfcf;
+  --vsp-text-quiet: #a4a4a4;
+  --vsp-caption: #8f8f8f;
+  --vsp-faint: #676767;
+  --vsp-disabled: #5a5a5e;
+
+  --vsp-accent: #4124fb;
+  --vsp-accent-hover: #4b30ff;
+  --vsp-accent-tint: #231f3a;
+  --vsp-accent-tint-quiet: #1d1a2e;
+  --vsp-accent-tint-line: #4b437b;
+  --vsp-accent-ink: #b7aee9;
+  --vsp-accent-soft: #6a55ff;
+  --vsp-ring: #676767;
+
+  --vsp-good: #86e0a8;
+  --vsp-good-bg: #1f3a2d;
+  --vsp-good-wash: #1a2a22;
+  --vsp-good-line: #275137;
+  --vsp-good-bright: #22c55e;
+  --vsp-warn: #fbbf24;
+  --vsp-warn-bg: #31221b;
+  --vsp-warn-line: #6c4830;
+  --vsp-warn-dot: #fbbf24;
+  --vsp-bad: #f97373;
+  --vsp-bad-ink: #febfc6;
+  --vsp-bad-bg: #3e1d1e;
+  --vsp-bad-line: #4c2324;
+
+  --vsp-stage-new: #8f8f96;
+  --vsp-stage-contacted: #6b9cf5;
+  --vsp-stage-engaged: #9b85ff;
+  --vsp-stage-meeting: #fbbf24;
+  --vsp-stage-closing: #22c55e;
+  --vsp-stage-bar: #4b437b;
+
+  --vsp-bar-low: #2e2a4a;
+  --vsp-bar-peak: #6a55ff;
+
+  --vsp-shadow-card:
+    0 4px 4px rgb(15 15 15 / 0.24), 0 0 0 1px #0e0e0e, inset 0 1px 0 rgb(255 255 255 / 0.06),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --vsp-shadow-panel: 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 3px rgb(0 0 0 / 0.4);
+  --vsp-shadow-raised:
+    0 0 0 1px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --vsp-shadow-pressed: 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 1px 2px rgb(0 0 0 / 0.4);
+  --vsp-shadow-primary:
+    0 4px 10px rgb(0 0 0 / 0.35), inset 0 4px 6px rgb(255 255 255 / 0.16),
+    inset 0 -8px 14px rgb(0 0 0 / 0.15);
+  --vsp-shadow-menu: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 0 1px #0e0e0e;
+  --vsp-shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.6), 0 0 0 1px #0e0e0e;
+  --vsp-shadow-sheet: -18px 0 48px rgb(0 0 0 / 0.5), 0 0 0 1px #0e0e0e;
 }
 
 /*
- * The shadcn semantic properties. They used to carry their own oklch palette;
- * they now resolve to the tokens above, so there is one set of values in this
- * product and it is the same set Performance uses. Nothing below invents a
- * colour of its own.
+ * The shadcn semantic properties resolve to the tokens above, so there is one
+ * set of values in this product and both themes follow it.
  */
 :root {
   --radius: 0.5rem;
@@ -157,7 +312,7 @@
   --popover: var(--vsp-panel);
   --popover-foreground: var(--vsp-ink);
   --primary: var(--vsp-accent);
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--vsp-accent-fg);
   --secondary: var(--vsp-chip);
   --secondary-foreground: var(--vsp-text);
   --muted: var(--vsp-wash);
@@ -171,28 +326,22 @@
   --warning: var(--vsp-warn-bg);
   --warning-foreground: var(--vsp-warn);
   --border: var(--vsp-border);
-  --border-strong: var(--vsp-border);
+  --border-strong: var(--vsp-border-control);
   --input: var(--vsp-border-control);
   --ring: var(--vsp-accent);
   --chart-1: var(--vsp-accent);
   --chart-2: var(--vsp-accent-soft);
   --chart-3: var(--vsp-warn-dot);
-  --chart-4: var(--vsp-good);
+  --chart-4: var(--vsp-stage-closing);
   --chart-5: var(--vsp-bar-low);
-  --sidebar: var(--vsp-panel);
+  --sidebar: var(--vsp-canvas);
   --sidebar-foreground: var(--vsp-ink);
   --sidebar-primary: var(--vsp-accent);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--vsp-accent-tint);
-  --sidebar-accent-foreground: var(--vsp-accent-ink);
+  --sidebar-primary-foreground: var(--vsp-accent-fg);
+  --sidebar-accent: var(--vsp-chip);
+  --sidebar-accent-foreground: var(--vsp-ink);
   --sidebar-border: var(--vsp-border);
   --sidebar-ring: var(--vsp-accent);
-}
-
-/* The product has one appearance. The class stays so `dark:` utilities compile. */
-.dark {
-  --background: var(--vsp-page);
-  --foreground: var(--vsp-ink);
 }
 
 /* The same values as Tailwind theme keys, so utilities and shadcn components
@@ -251,7 +400,8 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* The canvas vocabulary, as utility names. */
+  /* The design vocabulary, as utility names. */
+  --color-canvas: var(--vsp-canvas);
   --color-page: var(--vsp-page);
   --color-panel: var(--vsp-panel);
   --color-panel-quiet: var(--vsp-panel-quiet);
@@ -266,6 +416,7 @@
   --color-body: var(--vsp-text);
   --color-body-quiet: var(--vsp-text-quiet);
   --color-caption: var(--vsp-caption);
+  --color-faint: var(--vsp-faint);
   --color-disabled: var(--vsp-disabled);
   --color-link: var(--vsp-accent);
   --color-link-hover: var(--vsp-accent-hover);
@@ -295,14 +446,22 @@
   --color-dark-bright: var(--vsp-dark-bright);
   --color-border-control: var(--vsp-border-control);
 
+  --shadow-card: var(--vsp-shadow-card);
+  --shadow-panel: var(--vsp-shadow-panel);
   --shadow-raised: var(--vsp-shadow-raised);
   --shadow-pressed: var(--vsp-shadow-pressed);
+  --shadow-primary: var(--vsp-shadow-primary);
   --shadow-menu: var(--vsp-shadow-menu);
   --shadow-dialog: var(--vsp-shadow-dialog);
   --shadow-sheet: var(--vsp-shadow-sheet);
 
+  --ease-out: var(--vsp-ease-out);
+  --ease-snap: var(--vsp-ease-snap);
+
   --font-display: var(--vsp-font);
   --font-sans: var(--vsp-font);
+  --font-figure: var(--vsp-font-figure);
+  --font-mono: var(--vsp-mono);
 }
 
 @layer base {
@@ -310,13 +469,28 @@
     border-color: var(--color-border);
   }
 
+  html,
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--vsp-canvas);
+  }
+
+  body {
+    color: var(--vsp-text);
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--vsp-size-body);
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--vsp-accent);
+    color: var(--vsp-accent-fg);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--vsp-border-control) transparent;
   }
 
   h1,
@@ -324,9 +498,15 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: var(--vsp-track-heading);
+    color: var(--vsp-ink);
     text-transform: none;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--vsp-faint);
   }
 
   a {
@@ -375,16 +555,21 @@
   }
 }
 
-/* A panel: white on a 1px edge, 16px radius, no shadow. */
+/* A panel: a framed card on a 1px ring, so it holds its edge in both themes. */
 @utility panel {
   background-color: var(--vsp-panel);
-  border: 1px solid var(--vsp-border);
+  border: 1px solid transparent;
   border-radius: var(--vsp-radius-panel);
+  box-shadow: var(--vsp-shadow-card);
 }
 
 /* Figures are read, compared and scanned down a column: always tabular. */
 .vsp-nums,
-[data-nums] {
+[data-nums],
+time,
+td.text-right,
+th.text-right {
+  font-family: var(--vsp-font-figure);
   font-variant-numeric: tabular-nums;
 }
 
@@ -512,10 +697,6 @@ select[size]:not([size="1"]) {
    node travels down the branch, the page corner lifts and its lines are
    written. The parts carry their own classes so the SVG stays a plain SVG.
    ───────────────────────────────────────────────────────────────────────────── */
-.vsp-nav a:hover,
-.vsp-nav button:hover {
-  background: var(--vsp-wash);
-}
 
 .vsp-nav .ico-dash .tile,
 .vsp-nav .ico-users .mate,

@@ -336,7 +336,7 @@ export function LastTouch({ at, now }: { at: string | null | undefined; now?: nu
 
 /* ── Layout bits every screen repeats ─────────────────────────────────────── */
 
-/** A white panel on a 1px edge, 16px radius, no shadow. */
+/** A framed card: white on a 1px ring, so it holds its edge in both themes. */
 export function Panel({
   children,
   className = "",
@@ -347,16 +347,13 @@ export function Panel({
   style?: CSSProperties;
 }) {
   return (
-    <div
-      className={`overflow-hidden rounded-panel border border-border bg-panel ${className}`}
-      style={style}
-    >
+    <div className={`vsp-card-frame ${className}`} style={style}>
       {children}
     </div>
   );
 }
 
-/** The header line of a panel: a title, and a quiet figure pushed right. */
+/** The head strip of a card: a title, and a quiet figure pushed right. */
 export function PanelHead({
   title,
   aside,
@@ -368,17 +365,16 @@ export function PanelHead({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-baseline gap-2.5 px-[18px] pb-3 pt-4 ${
-        divider ? "border-b border-hairline" : ""
-      }`}
+      className="vsp-card-head"
+      style={divider ? undefined : { borderBottom: 0, background: "none" }}
     >
-      <span className="text-[15px] font-semibold tracking-[-0.025em]">{title}</span>
-      {aside != null && <span className="ml-auto text-[12px] text-caption vsp-nums">{aside}</span>}
+      <span className="vsp-card-title">{title}</span>
+      {aside != null && <span className="vsp-card-aside">{aside}</span>}
     </div>
   );
 }
 
-/** The two-chip segmented control the canvas puts above a figure. */
+/** A segmented switch: a pill track with a thumb that slides to the choice. */
 export function Segmented<T extends string>({
   label,
   value,
@@ -390,28 +386,28 @@ export function Segmented<T extends string>({
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
 }) {
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-control bg-chip p-[3px]">
-      {options.map((option) => {
-        const on = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onChange(option.value)}
-            className="rounded-chip px-[11px] py-1.5 text-[13px]"
-            style={{
-              background: on ? "var(--vsp-panel)" : "none",
-              boxShadow: on ? "var(--vsp-shadow-pressed)" : "none",
-              color: on ? "var(--vsp-ink)" : "var(--vsp-text)",
-              fontWeight: on ? 600 : 500,
-            }}
-          >
-            {option.label}
-          </button>
-        );
-      })}
+    <div
+      role="group"
+      aria-label={label}
+      className="vsp-seg"
+      style={{ ["--vsp-seg-n" as string]: options.length, ["--vsp-seg-i" as string]: index }}
+    >
+      <span className="vsp-seg-thumb" aria-hidden="true" />
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { invitationUrl, inviteMember, removeMember } from "../src/lib/team-management.ts";
+import {
+  DAILY_INVITATION_LIMIT,
+  invitationUrl,
+  inviteMember,
+  removeMember,
+} from "../src/lib/team-management.ts";
 
 const input = { email: "colleague@example.com", fullName: "Colleague", role: "rep" };
 function clients({
@@ -8,6 +13,8 @@ function clients({
   checkError = null,
   setupError = null,
   generateError = null,
+  invitedToday = 0,
+  countError = null,
 } = {}) {
   const calls = [];
   const client = {
@@ -19,6 +26,16 @@ function clients({
     },
   };
   const admin = {
+    from: (table) => ({
+      select: (columns, options) => ({
+        eq: (key, value) => ({
+          gte: async (column, since) => {
+            calls.push(["allowance", { table, columns, options, key, value, column, since }]);
+            return { count: countError ? null : invitedToday, error: countError };
+          },
+        }),
+      }),
+    }),
     auth: {
       admin: {
         generateLink: async (args) => {
@@ -74,19 +91,50 @@ test("invite returns a company-specific link only after invitation persistence s
   const result = await inviteMember(client, admin, "owner", input, "https://crm.example.com");
   assert.deepEqual(
     calls.map((c) => c[0]),
-    ["has_role", "generateLink", "invite_company_member"],
+    ["has_role", "allowance", "generateLink", "invite_company_member"],
   );
-  assert.equal(calls[1][1].type, "invite");
-  assert.equal(calls[1][1].password, undefined);
-  assert.deepEqual(calls[2][1], {
+  assert.equal(calls[2][1].type, "invite");
+  assert.equal(calls[2][1].password, undefined);
+  assert.deepEqual(calls[3][1], {
     _email: "colleague@example.com",
     _full_name: "Colleague",
     _team: "",
     _role: "rep",
   });
-  const fragment = new URLSearchParams(new URL(result.url).hash.slice(1));
-  assert.equal(fragment.get("token_hash"), "secret-token");
-  assert.equal(fragment.get("company_invite"), "company-secret");
+  const mailed = new URLSearchParams(new URL(result.mailUrl).hash.slice(1));
+  assert.equal(mailed.get("token_hash"), "secret-token");
+  assert.equal(mailed.get("company_invite"), "company-secret");
+  const shared = new URLSearchParams(new URL(result.shareUrl).hash.slice(1));
+  assert.equal(shared.has("token_hash"), false);
+  assert.equal(shared.get("company_invite"), "company-secret");
+  assert.equal(result.url, undefined);
+});
+test("the daily allowance counts one person's invitations across every company", async () => {
+  const { client, admin, calls } = clients({ invitedToday: DAILY_INVITATION_LIMIT - 1 });
+  await inviteMember(client, admin, "owner", input, "https://crm.example.com");
+  const query = calls[1][1];
+  assert.equal(query.table, "company_invitations");
+  assert.deepEqual(query.options, { count: "exact", head: true });
+  assert.deepEqual([query.key, query.value, query.column], ["invited_by", "owner", "created_at"]);
+  const age = Date.now() - Date.parse(query.since);
+  assert.ok(age >= 24 * 60 * 60 * 1000 && age < 24 * 60 * 60 * 1000 + 5000);
+});
+test("a spent or unreadable allowance stops before an account or invitation exists", async () => {
+  for (const [option, message] of [
+    [{ invitedToday: DAILY_INVITATION_LIMIT }, /al 20 uitnodigingen/],
+    [{ invitedToday: DAILY_INVITATION_LIMIT + 5 }, /al 20 uitnodigingen/],
+    [{ countError: { message: "private database detail" } }, /niet worden gecontroleerd/],
+  ]) {
+    const { client, admin, calls } = clients(option);
+    await assert.rejects(
+      inviteMember(client, admin, "owner", input, "https://crm.example.com"),
+      message,
+    );
+    assert.deepEqual(
+      calls.map((c) => c[0]),
+      ["has_role", "allowance"],
+    );
+  }
 });
 test("missing public URL prevents creating even an auth account", async () => {
   const { client, admin, calls } = clients();
@@ -125,11 +173,12 @@ test("existing accounts get a company invitation without a login token or passwo
     generateError: { code: "email_exists", message: "User already registered" },
   });
   const result = await inviteMember(client, admin, "owner", input, "https://crm.example.com");
-  const fragment = new URLSearchParams(new URL(result.url).hash.slice(1));
+  assert.equal(result.mailUrl, result.shareUrl);
+  const fragment = new URLSearchParams(new URL(result.mailUrl).hash.slice(1));
   assert.equal(fragment.has("token_hash"), false);
   assert.equal(fragment.get("company_invite"), "company-secret");
   assert.deepEqual(
     calls.map((c) => c[0]),
-    ["has_role", "generateLink", "invite_company_member"],
+    ["has_role", "allowance", "generateLink", "invite_company_member"],
   );
 });

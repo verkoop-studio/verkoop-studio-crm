@@ -134,6 +134,9 @@ function AcceptInvite() {
           {newAccount
             ? "Kies je eigen wachtwoord om de uitnodiging te accepteren."
             : "Accepteer de uitnodiging om dit bedrijf aan je CRM toe te voegen. Meld je aan met het e-mailadres waarop je bent uitgenodigd."}
+          {ready && companyToken && !token && !currentEmail
+            ? " Nog geen wachtwoord? Open dan de link in je uitnodigingsmail."
+            : ""}
         </p>
         {!ready ? (
           <p role="status">Uitnodiging laden…</p>

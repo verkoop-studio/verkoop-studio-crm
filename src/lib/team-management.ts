@@ -23,6 +23,33 @@ export async function assertTeamAdmin(client: SupabaseClient<Database>, userId: 
   if (!data) throw new Error("Alleen beheerders kunnen gebruikers beheren.");
 }
 
+/** Invitations one person may create in 24 hours, counted across every company they manage. */
+export const DAILY_INVITATION_LIMIT = 20;
+
+// Anyone can sign up and administer a workspace of their own, and every invitation sends a
+// mail in our name. The count spans companies, so a new workspace does not reset it, and it
+// includes revoked and replaced invitations, so re-inviting one address is counted too.
+async function assertInvitationAllowance(admin: SupabaseClient<Database>, actorId: string) {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count, error } = await admin
+    .from("company_invitations")
+    .select("id", { count: "exact", head: true })
+    .eq("invited_by", actorId)
+    .gte("created_at", since);
+  if (error || typeof count !== "number")
+    throw new Error("Uitnodigingen kunnen nu niet worden gecontroleerd. Probeer later opnieuw.");
+  if (count >= DAILY_INVITATION_LIMIT)
+    throw new Error(
+      `Je hebt vandaag al ${DAILY_INVITATION_LIMIT} uitnodigingen verstuurd. Probeer het morgen opnieuw.`,
+    );
+}
+
+/**
+ * Returns two links. `mailUrl` may carry a sign-in token for a new account: it goes into the
+ * mail to the invited address and nowhere else, never to the browser of the person inviting.
+ * `shareUrl` carries the company invitation alone, which the database accepts only from a
+ * signed-in account with that confirmed address, so the inviter may see and forward it.
+ */
 export async function inviteMember(
   client: SupabaseClient<Database>,
   admin: SupabaseClient<Database>,
@@ -37,6 +64,7 @@ export async function inviteMember(
 ) {
   await assertTeamAdmin(client, actorId);
   const redirectTo = invitationUrl(publicUrl);
+  await assertInvitationAllowance(admin, actorId);
   // Generate without Supabase sending: our company email includes both invitation tokens.
   const { data, error } = await admin.auth.admin.generateLink({
     type: "invite",
@@ -70,11 +98,19 @@ export async function inviteMember(
     typeof invitation["token"] !== "string"
   )
     throw new Error("Uitnodiging kon niet worden aangemaakt.");
-  const url = new URL(invitationUrl(publicUrl));
-  const fragment = new URLSearchParams({ company_invite: invitation["token"] });
-  if (!existingAccount) fragment.set("token_hash", data.properties!.hashed_token);
-  url.hash = fragment.toString();
-  return { id: invitation["id"], email: input.email, url: url.toString() };
+  const link = (accountToken?: string) => {
+    const url = new URL(invitationUrl(publicUrl));
+    const fragment = new URLSearchParams({ company_invite: invitation["token"] as string });
+    if (accountToken) fragment.set("token_hash", accountToken);
+    url.hash = fragment.toString();
+    return url.toString();
+  };
+  return {
+    id: invitation["id"],
+    email: input.email,
+    mailUrl: link(existingAccount ? undefined : data.properties!.hashed_token),
+    shareUrl: link(),
+  };
 }
 
 export async function removeMember(

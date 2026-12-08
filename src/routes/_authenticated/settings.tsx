@@ -837,17 +837,14 @@ function InviteRow() {
       setFullName("");
       queryClient.invalidateQueries({ queryKey: ["company-invitations"] });
       if (result.delivery.status === "sent") toast.success("Invitation sent by email");
-      else toast.error("Email sending could not be confirmed. Copy the link below instead.");
+      else toast.error("Email sending could not be confirmed. Send the invite again.");
     },
     onError: (error: Error) => toast.error(error.message),
   });
 
   return (
     <>
-      <Row
-        title="Invite someone"
-        note="they get an email, or you copy the link and send it yourself"
-      >
+      <Row title="Invite someone" note="they get an email with a personal link">
         <form
           className="flex flex-wrap items-center gap-[9px]"
           onSubmit={(event) => {
@@ -909,7 +906,8 @@ function InviteRow() {
             {invitation.delivery.status === "sent"
               ? `Invitation emailed to ${invitation.email}.`
               : `Invitation created for ${invitation.email}, but the email could not be confirmed.`}{" "}
-            You can also copy the link and send it yourself — only to them.
+            Someone new needs that email to set a password, so send the invite again if it did not
+            arrive. This link works for someone who already signs in with that address.
           </span>
           <label htmlFor="invite-url" className="sr-only">
             Invitation link

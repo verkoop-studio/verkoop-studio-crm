@@ -107,6 +107,9 @@ function clients({
     },
   };
   const admin = {
+    from: () => ({
+      select: () => ({ eq: () => ({ gte: async () => ({ count: 0, error: null }) }) }),
+    }),
     auth: {
       admin: {
         generateLink: async () => {
@@ -150,6 +153,11 @@ test("every company's invitation uses its database name and sends only after per
     assert.equal(fragment.has("token_hash"), !existing);
     assert.equal(result.delivery.status, "sent");
     assert.equal(result.companyName, companyName);
+    // What the inviter's browser receives is the same for a new and an existing account, and
+    // never holds the token that signs in to the invited person's account.
+    assert.deepEqual(Object.keys(result).sort(), ["companyName", "delivery", "email", "id", "url"]);
+    assert.equal(result.url, "https://crm.example.com/accept-invite#company_invite=company-token");
+    assert.ok(!JSON.stringify(result).includes("auth-token"));
   }
 });
 
@@ -178,7 +186,7 @@ test("unauthorized or failed company invitations never send email", async () => 
   }
 });
 
-test("email failure retains a usable company invitation for manual sharing", async () => {
+test("email failure retains the company invitation alone for manual sharing", async () => {
   const { client, admin } = clients();
   const result = await inviteMemberByEmail(
     client,
@@ -190,8 +198,8 @@ test("email failure retains a usable company invitation for manual sharing", asy
     async () => ({ status: "unconfirmed" }),
   );
   assert.equal(result.delivery.status, "unconfirmed");
-  assert.equal(
-    new URLSearchParams(new URL(result.url).hash.slice(1)).get("company_invite"),
-    "company-token",
-  );
+  const fragment = new URLSearchParams(new URL(result.url).hash.slice(1));
+  assert.equal(fragment.get("company_invite"), "company-token");
+  assert.equal(fragment.has("token_hash"), false);
+  assert.ok(!JSON.stringify(result).includes("auth-token"));
 });

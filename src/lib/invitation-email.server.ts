@@ -87,7 +87,8 @@ export function createInvitationSender({
       if (!retry || attempt === 2) break;
       await sleep(1000 * 2 ** attempt);
     }
-    // Do not expose provider responses or log personal links. The UI retains the link as a fallback.
+    // Do not expose provider responses or log personal links. The UI keeps the company-only
+    // link as a fallback; the link with the account token exists in the mail alone.
     return { status: "unconfirmed" };
   };
 }
@@ -111,9 +112,20 @@ export async function inviteMemberByEmail(
     throw new Error("Het geselecteerde bedrijf kon niet worden geladen.");
   const invitation = await inviteMember(client, admin, actorId, input, publicUrl);
   const delivery = await send({
-    ...invitation,
+    id: invitation.id,
+    email: invitation.email,
+    url: invitation.mailUrl,
     fullName: input.fullName,
     companyName: company.name,
   });
-  return { ...invitation, companyName: company.name, delivery };
+  // This goes back to the inviter's browser. It must never hold `mailUrl`: that link can sign
+  // in to the invited person's account. The same shape is returned for new and existing
+  // accounts, so the answer does not say whether the address already has an account.
+  return {
+    id: invitation.id,
+    email: invitation.email,
+    url: invitation.shareUrl,
+    companyName: company.name,
+    delivery,
+  };
 }

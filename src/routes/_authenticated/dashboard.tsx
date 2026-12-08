@@ -221,9 +221,7 @@ function Dashboard() {
       <div className="flex flex-wrap items-stretch gap-3.5">
         <Panel className="flex min-w-0 flex-[1_1_420px] flex-col">
           <span className="flex flex-wrap items-baseline gap-2.5 px-[18px] pb-2.5 pt-4">
-            <span className="text-[15px] font-semibold tracking-[-0.025em]">
-              New leads per week
-            </span>
+            <span className="text-[15px] font-semibold tracking-normal">New leads per week</span>
             <span className="ml-auto text-[12px] text-caption">last 8 weeks</span>
           </span>
 
@@ -281,7 +279,7 @@ function Dashboard() {
 
         <Panel className="flex min-w-0 flex-[1_1_320px] flex-col">
           <span className="flex flex-wrap items-baseline gap-2.5 px-[18px] pb-3 pt-4">
-            <span className="text-[15px] font-semibold tracking-[-0.025em]">
+            <span className="text-[15px] font-semibold tracking-normal">
               Where are your prospects?
             </span>
             <span className="ml-auto text-[12px] text-caption vsp-nums">{open.length} open</span>
@@ -327,7 +325,7 @@ function Dashboard() {
           <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-dark-muted">
             Next step
           </span>
-          <h2 className="m-0 text-balance text-[20px] font-bold tracking-[-0.04em] text-white">
+          <h2 className="m-0 text-balance text-[20px] font-bold tracking-normal text-white">
             Keep things moving.
           </h2>
           <p className="m-0 text-[13px] leading-[1.6] text-dark-text">
@@ -395,7 +393,7 @@ function Kpi({
   return (
     <div className="flex min-h-24 min-w-0 flex-[1_1_200px] flex-col gap-[5px] border-b border-hairline px-[18px] py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
       <span className="truncate text-[12px] text-body-quiet">{label}</span>
-      <span className="text-[24px] font-bold tracking-[-0.045em] vsp-nums" style={{ color: ink }}>
+      <span className="text-[24px] font-bold tracking-normal vsp-nums" style={{ color: ink }}>
         {value}
       </span>
       <span className="text-[11px] text-caption">{note}</span>

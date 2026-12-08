@@ -88,7 +88,7 @@ export function OnboardingBar({ step, aside }: { step: number; aside?: ReactNode
         className="flex items-center gap-2.5 no-underline"
       >
         <Mark size={27} />
-        <span className="text-[16px] font-semibold tracking-[-0.04em] text-ink">Sales</span>
+        <span className="text-[16px] font-semibold tracking-normal text-ink">Sales</span>
       </Link>
       <Stepper step={step} />
       <span className="ml-auto flex items-center gap-3.5 text-[12px] text-body-quiet">

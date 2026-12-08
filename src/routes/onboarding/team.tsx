@@ -57,7 +57,7 @@ function Team() {
       />
       <OnboardingBody>
         <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[26px] font-bold tracking-[-0.055em] text-ink-strong">
+          <h1 className="m-0 text-[26px] font-bold tracking-normal text-ink-strong">
             Who else sells here?
           </h1>
           <p className="m-0 text-[14px] text-body-quiet">
@@ -168,7 +168,7 @@ function Team() {
         </Panel>
 
         <Panel className="flex flex-col">
-          <span className="block border-b border-hairline px-[18px] pb-[11px] pt-[13px] text-[13px] font-semibold tracking-[-0.02em]">
+          <span className="block border-b border-hairline px-[18px] pb-[11px] pt-[13px] text-[13px] font-semibold tracking-normal">
             What the three roles can do
           </span>
           {ROLES.map((role) => (

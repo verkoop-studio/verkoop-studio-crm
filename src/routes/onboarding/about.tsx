@@ -116,7 +116,7 @@ function About() {
       <OnboardingBar step={4} aside={<span>Three questions. Nothing to type.</span>} />
       <OnboardingBody width={700}>
         <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[26px] font-bold tracking-[-0.055em] text-ink-strong">
+          <h1 className="m-0 text-[26px] font-bold tracking-normal text-ink-strong">
             How do you actually sell?
           </h1>
           <p className="m-0 text-[14px] text-body-quiet">
@@ -162,7 +162,7 @@ function About() {
 
           <div className="flex flex-col gap-4 p-[22px]">
             <span className="flex flex-col gap-1">
-              <span className="text-balance text-[20px] font-semibold tracking-[-0.035em] text-ink-strong">
+              <span className="text-balance text-[20px] font-semibold tracking-normal text-ink-strong">
                 {question.title}
               </span>
               <span className="text-[13px] text-caption">{question.why}</span>

@@ -152,7 +152,7 @@ function Consent() {
       <div className="flex flex-wrap items-center gap-4 border-b border-border bg-panel px-7 py-[18px]">
         <span className="flex items-center gap-2.5">
           <Mark size={27} />
-          <span className="text-[16px] font-semibold tracking-[-0.04em] text-ink">Sales</span>
+          <span className="text-[16px] font-semibold tracking-normal text-ink">Sales</span>
         </span>
         <span className="ml-auto flex items-center gap-[9px] text-[12px] text-body-quiet">
           {/*
@@ -213,7 +213,7 @@ function Consent() {
           </div>
 
           <div className="flex flex-col gap-[7px] text-center">
-            <h1 className="m-0 text-balance text-[25px] font-bold tracking-[-0.05em] text-ink-strong">
+            <h1 className="m-0 text-balance text-[25px] font-bold tracking-normal text-ink-strong">
               {`${client} wants to work with your leads`}
             </h1>
             <p className="m-0 text-[14px] text-body-quiet">

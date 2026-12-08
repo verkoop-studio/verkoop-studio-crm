@@ -121,13 +121,13 @@ function Account() {
       <div className="flex min-w-0 flex-[1_1_430px] flex-col gap-7 bg-dark px-11 py-10">
         <Wordmark size={32} dark />
 
-        <h1 className="m-0 max-w-[22ch] text-balance text-[29px] font-bold leading-[1.18] tracking-[-0.055em] text-white">
+        <h1 className="m-0 max-w-[22ch] text-balance text-[29px] font-bold leading-[1.18] tracking-normal text-white">
           Stop losing deals in a spreadsheet.
         </h1>
 
         <div className="flex flex-col gap-3 rounded-panel border border-dark-line bg-dark-raised px-[22px] py-5">
           <span className="flex flex-wrap items-baseline gap-2.5">
-            <span className="text-[30px] font-bold tracking-[-0.05em] text-white">Free</span>
+            <span className="text-[30px] font-bold tracking-normal text-white">Free</span>
             <span
               className="rounded-pill px-2.5 py-1 text-[12px] font-semibold"
               style={{ background: "var(--vsp-good)", color: "var(--vsp-good-bright)" }}
@@ -174,7 +174,7 @@ function Account() {
           <Stepper step={1} />
 
           <div className="flex flex-col gap-1">
-            <h2 className="m-0 text-[23px] font-bold tracking-[-0.05em] text-ink-strong">
+            <h2 className="m-0 text-[23px] font-bold tracking-normal text-ink-strong">
               Create your workspace.
             </h2>
             <p className="m-0 text-[13px] text-body-quiet">

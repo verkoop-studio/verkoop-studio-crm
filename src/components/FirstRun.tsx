@@ -224,7 +224,7 @@ export function FirstRun() {
               Workspace is live
             </span>
           </span>
-          <h2 className="m-0 text-balance text-[20px] font-bold tracking-[-0.04em] text-white">
+          <h2 className="m-0 text-balance text-[20px] font-bold tracking-normal text-white">
             Empty, which is exactly how it should look right now.
           </h2>
           <p className="m-0 text-[13px] leading-[1.6] text-dark-text">
@@ -355,12 +355,12 @@ export function FirstRun() {
       {/* The empty list */}
       <Panel className="flex flex-col">
         <span className="flex flex-wrap items-baseline gap-2.5 border-b border-hairline px-[18px] pb-3 pt-4">
-          <span className="text-[15px] font-semibold tracking-[-0.025em]">Your leads</span>
+          <span className="text-[15px] font-semibold tracking-normal">Your leads</span>
           <span className="ml-auto text-[12px] text-caption">none yet</span>
         </span>
         <div className="flex flex-wrap items-center gap-6 px-[22px] pb-6 pt-[26px]">
           <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2">
-            <span className="text-[16px] font-semibold tracking-[-0.03em] text-ink">
+            <span className="text-[16px] font-semibold tracking-normal text-ink">
               Three ways to fill this, in order of effort.
             </span>
             <span className="text-[13px] leading-[1.6] text-body-quiet">

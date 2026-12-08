@@ -956,7 +956,7 @@ function NewLead({ onClose }: { onClose: () => void }) {
         tabIndex={-1}
         className="relative flex max-h-[85vh] w-full max-w-[520px] flex-col overflow-y-auto rounded-panel border border-border bg-panel p-[22px] shadow-dialog outline-none"
       >
-        <h2 className="m-0 text-[20px] font-bold tracking-[-0.045em] text-ink-strong">New lead</h2>
+        <h2 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">New lead</h2>
         <p className="mb-4 mt-1 text-[13px] text-body-quiet">
           A company from any channel. You become the owner.
         </p>

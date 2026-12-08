@@ -98,7 +98,7 @@ function Explainer() {
           className="flex items-center gap-2.5 no-underline"
         >
           <Mark size={27} />
-          <span className="text-[16px] font-semibold tracking-[-0.04em] text-ink">Sales</span>
+          <span className="text-[16px] font-semibold tracking-normal text-ink">Sales</span>
         </Link>
         <span className="flex items-center gap-2 rounded-pill bg-accent-tint px-3 py-[5px]">
           <span
@@ -125,7 +125,7 @@ function Explainer() {
       <div className="flex flex-1 justify-center px-7 pb-10 pt-[30px]">
         <div className="flex w-full max-w-[1000px] flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <h1 className="m-0 text-balance text-[27px] font-bold tracking-[-0.055em] text-ink-strong">
+            <h1 className="m-0 text-balance text-[27px] font-bold tracking-normal text-ink-strong">
               {copy.title}
             </h1>
             <p className="m-0 text-[14px] text-body-quiet">{copy.sub}</p>

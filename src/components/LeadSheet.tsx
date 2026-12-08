@@ -148,7 +148,7 @@ export function LeadSheet({
             <span className="flex min-w-0 flex-1 flex-col gap-px">
               <span
                 translate="no"
-                className="truncate text-[18px] font-bold tracking-[-0.035em] text-ink-strong"
+                className="truncate text-[18px] font-bold tracking-normal text-ink-strong"
               >
                 {lead.company}
               </span>
@@ -326,7 +326,7 @@ function ValueAndStage({
                 if (e.key === "Escape") setEditing(false);
               }}
               placeholder="24000"
-              className="w-full rounded-control border border-border-control bg-panel px-3 py-2 text-[20px] font-bold tracking-[-0.045em] vsp-nums"
+              className="w-full rounded-control border border-border-control bg-panel px-3 py-2 text-[20px] font-bold tracking-normal vsp-nums"
             />
             <span className="flex items-center gap-2">
               <button
@@ -383,7 +383,7 @@ function ValueAndStage({
               )}
             </span>
             <span
-              className="text-[26px] font-bold tracking-[-0.045em] vsp-nums"
+              className="text-[26px] font-bold tracking-normal vsp-nums"
               style={{
                 color: lead.value_estimate == null ? "var(--vsp-caption)" : "var(--vsp-ink)",
               }}
@@ -513,7 +513,7 @@ function LogSomething({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
 
   return (
     <div className="flex flex-col overflow-hidden rounded-panel border border-border bg-panel">
-      <span className="px-4 pb-[11px] pt-[13px] text-[13px] font-semibold tracking-[-0.02em]">
+      <span className="px-4 pb-[11px] pt-[13px] text-[13px] font-semibold tracking-normal">
         Log what just happened
       </span>
       <div className="flex flex-col gap-[11px] px-4 pb-3.5">
@@ -622,7 +622,7 @@ function WhoTheyAre({
 
   return (
     <div className="overflow-hidden rounded-panel border border-border bg-panel">
-      <span className="block border-b border-hairline px-4 pb-[11px] pt-[13px] text-[13px] font-semibold tracking-[-0.02em]">
+      <span className="block border-b border-hairline px-4 pb-[11px] pt-[13px] text-[13px] font-semibold tracking-normal">
         Who they are
       </span>
       <div className="flex flex-wrap">
@@ -837,7 +837,7 @@ function Paperwork({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
   return (
     <div className="flex flex-col overflow-hidden rounded-panel border border-border bg-panel">
       <span className="flex items-baseline gap-2.5 border-b border-hairline px-4 pb-[11px] pt-[13px]">
-        <span className="text-[13px] font-semibold tracking-[-0.02em]">Quotes and contracts</span>
+        <span className="text-[13px] font-semibold tracking-normal">Quotes and contracts</span>
         <span className="ml-auto text-[12px] text-caption vsp-nums">
           {isPending ? "…" : `${documents.length} ${documents.length === 1 ? "file" : "files"}`}
         </span>
@@ -978,9 +978,7 @@ function History({ lead, nameOf }: { lead: Lead; nameOf: (id: string | null) => 
   return (
     <div className="flex flex-col overflow-hidden rounded-panel border border-border bg-panel">
       <span className="flex items-baseline gap-2.5 border-b border-hairline px-4 pb-[11px] pt-[13px]">
-        <span className="text-[13px] font-semibold tracking-[-0.02em]">
-          Everything that happened
-        </span>
+        <span className="text-[13px] font-semibold tracking-normal">Everything that happened</span>
         <span className="ml-auto text-[12px] text-caption">
           {activities.length === 0
             ? "nothing logged yet"

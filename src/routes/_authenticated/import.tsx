@@ -299,7 +299,7 @@ function ImportPage() {
           </svg>
         </Link>
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-px">
-          <h1 className="m-0 text-[20px] font-bold tracking-[-0.045em] text-ink-strong">
+          <h1 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">
             Import a list
           </h1>
           <span className="text-[12px] text-body-quiet">
@@ -381,7 +381,7 @@ function ImportPage() {
           {/* Which column is what */}
           <Panel className="flex flex-col">
             <span className="flex flex-wrap items-baseline gap-2.5 border-b border-hairline px-[18px] pb-3 pt-[15px]">
-              <span className="text-[15px] font-semibold tracking-[-0.025em]">
+              <span className="text-[15px] font-semibold tracking-normal">
                 Which column is what
               </span>
               <span className="ml-auto text-[12px] text-caption vsp-nums">
@@ -493,7 +493,7 @@ function ImportPage() {
           {/* What happens to them, and the summary */}
           <div className="flex flex-wrap items-stretch gap-3.5">
             <Panel className="flex min-w-0 flex-[1_1_400px] flex-col">
-              <span className="block border-b border-hairline px-[18px] pb-3 pt-[15px] text-[15px] font-semibold tracking-[-0.025em]">
+              <span className="block border-b border-hairline px-[18px] pb-3 pt-[15px] text-[15px] font-semibold tracking-normal">
                 What happens to them
               </span>
 
@@ -598,7 +598,7 @@ function ImportPage() {
                 Before you press it
               </span>
               <span className="flex items-baseline gap-[9px]">
-                <span className="text-[34px] font-bold tracking-[-0.05em] text-white vsp-nums">
+                <span className="text-[34px] font-bold tracking-normal text-white vsp-nums">
                   {willCreate}
                 </span>
                 <span className="text-[13px] text-dark-text">new leads</span>
@@ -636,7 +636,7 @@ function ImportPage() {
       {/* Import history, which is what makes the undo line true */}
       {batches.length > 0 && (
         <Panel className="flex flex-col">
-          <span className="block border-b border-hairline px-[18px] pb-3 pt-[15px] text-[15px] font-semibold tracking-[-0.025em]">
+          <span className="block border-b border-hairline px-[18px] pb-3 pt-[15px] text-[15px] font-semibold tracking-normal">
             What you imported before
           </span>
           {batches.map((batch) => {

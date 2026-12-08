@@ -98,7 +98,7 @@ function Company() {
       <OnboardingBar step={2} />
       <OnboardingBody>
         <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[26px] font-bold tracking-[-0.055em] text-ink-strong">
+          <h1 className="m-0 text-[26px] font-bold tracking-normal text-ink-strong">
             Whose leads are these?
           </h1>
           <p className="m-0 text-[14px] text-body-quiet">
@@ -153,7 +153,7 @@ function Company() {
         </Panel>
 
         <div className="flex flex-col gap-1.5 pt-1">
-          <span className="text-[15px] font-semibold tracking-[-0.025em] text-ink-strong">
+          <span className="text-[15px] font-semibold tracking-normal text-ink-strong">
             How should we fill it?
           </span>
           <span className="text-[13px] text-body-quiet">
@@ -195,7 +195,7 @@ function Company() {
                   </svg>
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
+                  <span className="text-[15px] font-semibold tracking-normal text-ink">
                     {option.name}
                   </span>
                   <span className="text-[12px] text-body-quiet">{option.what}</span>

@@ -284,9 +284,7 @@ function DocumentsPage() {
       {/* The library */}
       <Panel className="flex flex-col">
         <span className="flex flex-wrap items-baseline gap-2.5 border-b border-hairline px-[18px] pb-3 pt-[15px]">
-          <span className="text-[15px] font-semibold tracking-[-0.025em]">
-            Everything, by company
-          </span>
+          <span className="text-[15px] font-semibold tracking-normal">Everything, by company</span>
           {/*
            * While the library is still being read this said "0 files across 0
            * companies", which is a statement, not a placeholder — and on a
@@ -506,7 +504,7 @@ function Count({
   return (
     <div className="flex min-h-[90px] min-w-0 flex-[1_1_200px] flex-col gap-1 border-b border-hairline px-[18px] py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
       <span className="text-[12px] text-body-quiet">{label}</span>
-      <span className="text-[24px] font-bold tracking-[-0.045em] vsp-nums" style={{ color: ink }}>
+      <span className="text-[24px] font-bold tracking-normal vsp-nums" style={{ color: ink }}>
         {value}
       </span>
       <span className="text-[11px] text-caption">{note}</span>

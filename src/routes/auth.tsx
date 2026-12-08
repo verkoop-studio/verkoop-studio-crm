@@ -35,7 +35,7 @@ function NoDatabase() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-page p-8">
       <div className="panel max-w-lg p-8">
-        <h1 className="text-[20px] font-bold tracking-[-0.045em] text-ink-strong">
+        <h1 className="text-[20px] font-bold tracking-normal text-ink-strong">
           This workspace is still being set up
         </h1>
         <p className="mt-3 text-[13px] leading-[1.6] text-body">
@@ -151,7 +151,7 @@ function SignIn() {
     <AuthSplit
       left={
         <>
-          <h1 className="m-0 max-w-[22ch] text-balance text-[31px] font-bold leading-[1.2] tracking-[-0.055em] text-white">
+          <h1 className="m-0 max-w-[22ch] text-balance text-[31px] font-bold leading-[1.2] tracking-normal text-white">
             From first hello to closed deal.
           </h1>
 
@@ -195,7 +195,7 @@ function SignIn() {
       right={
         <>
           <div className="flex flex-col gap-1.5">
-            <h2 className="m-0 text-[24px] font-bold tracking-[-0.05em] text-ink-strong">
+            <h2 className="m-0 text-[24px] font-bold tracking-normal text-ink-strong">
               Welcome back.
             </h2>
             <p className="m-0 text-[13px] text-body-quiet">

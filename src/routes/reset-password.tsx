@@ -52,7 +52,7 @@ function ResetPassword() {
       <div className="panel flex w-full max-w-[420px] flex-col gap-4 p-7">
         <Mark size={32} />
         <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[22px] font-bold tracking-[-0.05em] text-ink-strong">
+          <h1 className="m-0 text-[22px] font-bold tracking-normal text-ink-strong">
             Choose a new password.
           </h1>
           <p className="m-0 text-[13px] text-body-quiet">

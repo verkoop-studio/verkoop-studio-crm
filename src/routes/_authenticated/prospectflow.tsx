@@ -131,7 +131,7 @@ function ProspectFlow() {
       {/* Top bar */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="flex flex-col gap-px">
-          <h1 className="m-0 text-[20px] font-bold tracking-[-0.045em] text-ink-strong">
+          <h1 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">
             Prospect flow
           </h1>
           <span className="text-[12px] text-body-quiet">
@@ -224,7 +224,7 @@ function ProspectFlow() {
                       style={{ background: COLUMN_DOT[step] }}
                     />
                     <span
-                      className="min-w-0 flex-1 text-[13px] font-bold tracking-[-0.02em]"
+                      className="min-w-0 flex-1 text-[13px] font-bold tracking-normal"
                       style={closing ? { color: "var(--vsp-good)" } : undefined}
                     >
                       {STAGE_META[step].short}
@@ -367,7 +367,7 @@ function ProspectFlow() {
       {/* Outcomes, outside the flow */}
       <div className="flex flex-wrap items-center gap-[18px] rounded-panel border border-border bg-panel px-[18px] py-3.5">
         <span className="flex min-w-0 flex-[0_1_230px] flex-col gap-px">
-          <span className="text-[13px] font-bold tracking-[-0.02em] text-ink-strong">
+          <span className="text-[13px] font-bold tracking-normal text-ink-strong">
             Won and lost sit outside the flow
           </span>
           <span className="text-[12px] text-body-quiet">

@@ -53,7 +53,7 @@ export function Wordmark({
     <span className={className ?? "flex items-center gap-[11px]"}>
       <Mark size={size} />
       <span
-        className="font-semibold tracking-[-0.045em]"
+        className="font-semibold tracking-normal"
         style={{ fontSize: Math.round(size * 0.6), color: dark ? "#ffffff" : "var(--vsp-ink)" }}
       >
         {PRODUCT_SHORT}

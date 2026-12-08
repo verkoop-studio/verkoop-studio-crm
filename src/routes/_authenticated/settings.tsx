@@ -71,7 +71,7 @@ function SettingsPage() {
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-0.5">
-          <h1 className="m-0 text-[20px] font-bold tracking-[-0.045em] text-ink-strong">
+          <h1 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">
             Settings and team
           </h1>
           <span className="text-[12px] text-body-quiet">
@@ -1185,7 +1185,7 @@ function Confirm({
         aria-label={title}
         className="relative w-full max-w-[460px] rounded-panel border border-border bg-panel p-[22px] shadow-dialog"
       >
-        <h2 className="m-0 text-[18px] font-bold tracking-[-0.04em] text-ink-strong">{title}</h2>
+        <h2 className="m-0 text-[18px] font-bold tracking-normal text-ink-strong">{title}</h2>
         <p className="mb-4 mt-2 text-[13px] leading-[1.6] text-body">{body}</p>
         {footer && <p className="mb-4 text-[12px] leading-[1.6] text-caption">{footer}</p>}
         <div className="flex flex-wrap gap-2.5">

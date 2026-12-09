@@ -6,7 +6,7 @@
 .cal-panel-body{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;overflow:auto}
 @media (max-width:900px){.cal-scrim{padding:16px;align-items:center;justify-content:center}.cal-panel{width:min(440px,100%);max-height:calc(100dvh - 32px);border-radius:18px}}
 @media (min-width:901px){.cal-scrim{align-items:stretch}}
-.cal-panel{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
 .cal-panel-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--vsp-border);background:var(--vsp-panel)}
 .new-lead-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .new-lead-form>:first-child,.new-lead-form>.new-lead-pair{grid-column:1/-1}
@@ -40,9 +40,51 @@
 .sheet-next-due{margin-left:auto;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--vsp-chip);color:var(--vsp-text)}
 .sheet-next[data-due="warn"] .sheet-next-due{background:color-mix(in srgb,var(--vsp-warn-ink,#b45309) 12%,var(--vsp-panel));color:var(--vsp-warn-ink,#b45309)}
 .sheet-next[data-due="bad"] .sheet-next-due{background:color-mix(in srgb,var(--vsp-bad-ink) 12%,var(--vsp-panel));color:var(--vsp-bad-ink)}
-.sheet-next-row{display:flex;gap:8px;flex-wrap:wrap}
+.sheet-next-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
 .sheet-next-input{flex:1 1 220px;min-width:0;height:38px;padding:0 12px;border:1px solid var(--vsp-border-control,var(--vsp-border));border-radius:10px;background:var(--vsp-panel);color:var(--vsp-ink);font:inherit;font-size:13px;transition:border-color .2s,box-shadow .2s}
 .sheet-next-input:focus{outline:none;border-color:var(--vsp-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--vsp-accent) 16%,transparent)}
-.sheet-next-row .c-dp-field{height:38px}
+.sheet-next-row .c-dp-field{height:46px;border-radius:12px}
 .sheet-next-actions{display:flex;justify-content:flex-end;gap:8px}
 .sheet-next-row .c-dp-field{flex:0 0 auto;width:auto;min-width:150px}
+
+/* The side panel portal carries the frame class but takes no space or paint of its own. */
+.c-shell.c-shell-portal{display:contents}
+.sheet-next-row .sheet-next-field{flex:1 1 220px;min-width:0}
+
+/* ── Who they are: icon rows like the dashboard's cards ── */
+.who-head{display:flex;align-items:center;gap:12px;padding:13px 16px 11px;border-bottom:1px solid var(--vsp-hairline,var(--vsp-border));font-size:13px;font-weight:600}
+.who-meter{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:11.5px;font-weight:500;color:var(--vsp-caption)}
+.who-meter i{position:relative;width:64px;height:6px;border-radius:99px;background:var(--vsp-chip);overflow:hidden}
+.who-meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--fill);border-radius:inherit;background:linear-gradient(90deg,#7c5cff,#4124fb);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px;padding:8px}
+.who-cell{position:relative;display:flex;align-items:center;gap:11px;min-width:0;padding:9px 10px;border-radius:12px;transition:background .2s}
+.who-cell:hover,.who-cell[data-editing]{background:var(--vsp-wash,var(--vsp-chip))}
+.who-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--tile-bg);color:var(--tile-ink)}
+.who-cell[data-tone=blue]{--tile-bg:#e8efff;--tile-ink:#2563eb}
+.who-cell[data-tone=green]{--tile-bg:#e3f6ea;--tile-ink:#15803d}
+.who-cell[data-tone=violet]{--tile-bg:#efebff;--tile-ink:#6d28d9}
+.who-cell[data-tone=teal]{--tile-bg:#ddf4f1;--tile-ink:#0f766e}
+.who-cell[data-tone=amber]{--tile-bg:#fdf0dc;--tile-ink:#b45309}
+.who-cell[data-tone=red]{--tile-bg:#fde8e8;--tile-ink:#dc2626}
+.who-cell[data-tone=brand]{--tile-bg:#f4f4f5;--tile-ink:var(--vsp-ink)}
+:root[data-theme=dark] .who-icon{background:color-mix(in srgb,var(--tile-ink) 22%,transparent);color:color-mix(in srgb,var(--tile-ink) 55%,#fff)}
+:root[data-theme=dark] .who-cell[data-tone=brand] .who-icon{background:#f4f4f5;color:#18181b}
+.who-main{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.who-main:disabled{cursor:default}
+.who-label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--vsp-caption)}
+.who-pen{transition:opacity .2s}
+
+.who-value{font-size:13.5px;font-weight:500;color:var(--vsp-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-value[data-empty]{font-weight:400;color:var(--vsp-caption)}
+.who-cell:hover .who-value[data-empty]{color:var(--vsp-accent-ink,var(--vsp-accent))}
+.who-input{height:30px;margin-top:2px;padding:0 9px;border:1px solid var(--vsp-accent);border-radius:8px;background:var(--vsp-panel);color:var(--vsp-ink);font:inherit;font-size:13px;outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--vsp-accent) 14%,transparent)}
+.who-go{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--vsp-border);background:var(--vsp-panel);color:var(--vsp-text,var(--vsp-ink));opacity:0;transform:scale(.85);transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.who-cell:hover .who-go,.who-go:focus-visible{opacity:1;transform:none}
+.who-go:hover{background:var(--vsp-ink);color:var(--vsp-panel);border-color:var(--vsp-ink)}
+@media (hover:none){.who-go{opacity:1;transform:none}}
+
+/* ── Upload row: kind switch and button at one height, inside a dashed drop strip ── */
+.sheet-upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 12px 12px;padding:12px;border:1.5px dashed var(--vsp-border);border-radius:14px}
+.c-shell .sheet-upload .c-seg{height:38px}
+.c-shell .sheet-upload>.c-button{height:38px;min-height:38px;padding:0 16px;cursor:pointer}
+.sheet-upload-note{flex-basis:100%;font-size:11.5px;color:var(--vsp-caption)}

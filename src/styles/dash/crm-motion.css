@@ -1,0 +1,85 @@
+/* Motion and hover for the CRM's own parts, in the dashboard's language (motion.css):
+   spring easing, a press that sinks, solid fills that slide, content that rises in. */
+
+/* ── Log chips: the chosen kind is a solid pill that slides between chips ── */
+.log-chips{display:flex;flex-wrap:wrap;gap:7px}
+.log-chip{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--vsp-border-control,var(--vsp-border));border-radius:99px;background:var(--vsp-panel);color:var(--vsp-text,var(--vsp-ink));font-size:13px;font-weight:500;cursor:pointer;
+ transition:color .3s var(--vsp-spring),border-color .3s,translate .3s var(--vsp-spring),box-shadow .3s var(--vsp-spring),scale .18s var(--vsp-press)}
+.log-chip:hover:not([aria-pressed=true]){translate:0 -2px;border-color:var(--vsp-ink);box-shadow:0 8px 16px -12px rgb(0 0 0 / .4)}
+.log-chip:active{scale:.95}
+.log-chip[aria-pressed=true]{color:#fff;border-color:transparent;font-weight:600}
+.log-chip-fill{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:linear-gradient(135deg,#3b2a8c,#151226 75%);box-shadow:0 8px 18px -10px rgb(36 24 110 / .7),inset 0 1px 0 rgb(255 255 255 / .14)}
+:root[data-theme=dark] .log-chip-fill{background:linear-gradient(135deg,#5b45f5,#3420c9)}
+.log-chip-icon{flex:none;transition:transform .45s var(--vsp-spring)}
+.log-chip:hover .log-chip-icon{transform:rotate(-10deg) scale(1.1)}
+.log-chip[aria-pressed=true] .log-chip-icon{animation:log-pop .5s var(--vsp-press)}
+@keyframes log-pop{0%{transform:scale(.6) rotate(-20deg)}60%{transform:scale(1.15) rotate(4deg)}100%{transform:none}}
+
+/* ── Mark won / lost: outline at rest, the colour sweeps in on hover, solid when set ── */
+.outcome-btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--vsp-panel)!important;color:var(--ink)!important;font-size:12px;font-weight:600;cursor:pointer;
+ transition:color .3s var(--vsp-spring),scale .18s var(--vsp-press)}
+.outcome-btn[data-tone=good]{--ink:#15803d;--line:#bfe3cb;--fill:#15803d}
+.outcome-btn[data-tone=bad]{--ink:#dc2626;--line:#f4c7c7;--fill:#dc2626}
+.outcome-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fill);transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s var(--vsp-spring)}
+.outcome-btn:hover:not(:disabled)::before,.outcome-btn[aria-pressed=true]::before{transform:scaleX(1);transform-origin:0 50%}
+.outcome-btn:hover:not(:disabled),.outcome-btn[aria-pressed=true]{color:#fff!important;border-color:var(--fill)}
+.outcome-btn:active:not(:disabled){scale:.95}
+.outcome-btn:disabled{opacity:.5;cursor:default}
+
+/* ── Pages and the lead panel: cards rise in one after another ── */
+.c-page-stack>*,.sheet-pane>*{animation:crm-rise .5s var(--vsp-spring) both}
+.c-page-stack>:nth-child(2),.sheet-pane>:nth-child(2){animation-delay:50ms}
+.c-page-stack>:nth-child(3),.sheet-pane>:nth-child(3){animation-delay:100ms}
+.c-page-stack>:nth-child(4),.sheet-pane>:nth-child(4){animation-delay:150ms}
+.c-page-stack>:nth-child(n+5),.sheet-pane>:nth-child(n+5){animation-delay:200ms}
+@keyframes crm-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── Leads table: rows cascade in, round row actions ── */
+.leads-row{animation:crm-row .4s var(--vsp-spring) both}
+.leads-row:nth-child(2){animation-delay:25ms}.leads-row:nth-child(3){animation-delay:50ms}.leads-row:nth-child(4){animation-delay:75ms}
+.leads-row:nth-child(5){animation-delay:100ms}.leads-row:nth-child(6){animation-delay:125ms}.leads-row:nth-child(n+7){animation-delay:150ms}
+@keyframes crm-row{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.c-shell .c-icon-button.row-act{width:28px;height:28px;min-height:0;border-radius:50%;padding:0}
+.leads-row .c-av,.leads-row .owner-none{transition:transform .35s var(--vsp-press)}
+.leads-row:hover .c-av{transform:scale(1.08)}
+
+/* ── Chips and tags: a little lift and a firm press ── */
+.c-chip{transition:filter .2s,translate .3s var(--vsp-spring),scale .18s var(--vsp-press)}
+.leads-row:hover .stage-chip,.board-card:hover .stage-chip{filter:brightness(1.08) saturate(1.1)}
+button.c-chip:active{scale:.94}
+.board-tag,.board-due{transition:translate .3s var(--vsp-spring),background .2s}
+.board-card:hover .board-tag,.board-card:hover .board-due{translate:0 -1px}
+
+/* ── Upload strip and filter pills ── */
+.sheet-upload{transition:border-color .25s,background .25s}
+.sheet-upload:hover{border-color:color-mix(in srgb,var(--vsp-accent) 55%,var(--vsp-border));background:color-mix(in srgb,var(--vsp-accent) 4%,transparent)}
+.c-pill-trigger[aria-expanded=true] .c-pill-chev{transform:rotate(180deg)}
+.c-sort-dir svg{transition:opacity .25s,transform .35s var(--vsp-press)}
+.c-pill-trigger:hover .c-sort-dir[data-asc] svg:first-child,.c-pill-trigger:hover .c-sort-dir:not([data-asc]) svg:last-child{transform:scale(1.25)}
+
+/* ── Who they are: the tile springs on hover ── */
+.who-icon{transition:transform .4s var(--vsp-press),box-shadow .3s}
+.who-cell:hover .who-icon{transform:rotate(-6deg) scale(1.07);box-shadow:0 6px 14px -8px var(--tile-ink)}
+
+/* ── Settings rows and documents: soft hover wash ── */
+.vsp-set{transition:background .2s}
+.vsp-set:hover{background:color-mix(in srgb,var(--vsp-ink) 2.5%,transparent)}
+
+@media (prefers-reduced-motion:reduce){
+ .c-page-stack>*,.sheet-pane>*,.leads-row,.log-chip[aria-pressed=true] .log-chip-icon{animation:none}
+ .log-chip,.log-chip-icon,.outcome-btn,.outcome-btn::before,.c-chip,.who-icon,.board-tag,.board-due{transition:none}
+ .log-chip:hover,.who-cell:hover .who-icon{translate:none;transform:none}
+}
+
+/* Edit pencils stay in view beside their label, so it is clear a value can be changed. */
+.vsp-field .vsp-pen{opacity:.55!important}
+.vsp-field:hover .vsp-pen{opacity:1!important}
+.who-pen{opacity:.5}
+.who-cell:hover .who-pen{opacity:.9}
+/* The open link: an outline circle, ink fill on hover with the arrow in white. */
+.c-shell .who-go,.c-shell .who-go:visited{color:var(--vsp-ink)}
+.c-shell .who-go:hover,.c-shell .who-go:focus-visible{background:var(--vsp-ink);border-color:var(--vsp-ink);color:var(--vsp-panel)}
+.who-go svg{transition:transform .35s var(--vsp-spring)}
+.who-go:hover svg{transform:translate(1px,-1px)}
+/* Move to the bin: the standard button sweep, in red. */
+.c-shell .c-button.danger.sheet-bin{--sweep:#dc2626;--on-sweep:#fff;border-color:color-mix(in srgb,#dc2626 30%,var(--vsp-border))}

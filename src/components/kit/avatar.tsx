@@ -23,7 +23,7 @@ function hash(s:string){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(
 export function initialsOf(name:string){return name.trim().split(/[\s@._-]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';}
 
 export function Avatar({name,src,size=28,ring=false,square=false,className=''}:{name:string;src?:string|null;size?:number;ring?:boolean;square?:boolean;className?:string}){
- return <span className={`c-av ${ring?'ring':''} ${square?'square':''} ${className}`} aria-hidden="true"
+ return <span className={`c-av ${ring?'is-ring':''} ${square?'square':''} ${className}`} aria-hidden="true"
   style={{width:size,height:size,fontSize:Math.max(9,Math.round(size*.38)),backgroundImage:src?undefined:ORBS[hash(name.toLowerCase())%ORBS.length]}}>
   {src?<img src={src} alt="" width={size} height={size}/>:initialsOf(name)}
  </span>;

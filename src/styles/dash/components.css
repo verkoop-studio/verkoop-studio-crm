@@ -105,10 +105,10 @@
 .c-kpi.tone-bad strong{color:var(--vsp-bad)}
 .c-kpi.tone-bad small{color:var(--vsp-bad)}
 .c-kpi-eye{position:absolute;top:11px;right:11px;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:var(--vsp-radius-chip);background:none;color:var(--c-muted);padding:0;min-height:0;box-shadow:none;opacity:0;transition:opacity .12s ease,background .12s ease}
-.c-kpi:hover .c-kpi-eye,.c-kpi-eye:focus-visible,.c-kpi.hidden .c-kpi-eye{opacity:1}
+.c-kpi:hover .c-kpi-eye,.c-kpi-eye:focus-visible,.c-kpi.is-hidden .c-kpi-eye{opacity:1}
 .c-kpi-eye:hover{background:var(--c-bg);color:var(--c-ink)}
-.c-kpi.hidden .c-kpi-eye{color:var(--c-ink)}
-.c-kpi.hidden strong,.c-kpi.hidden small{filter:blur(var(--vsp-blur));user-select:none;pointer-events:none}
+.c-kpi.is-hidden .c-kpi-eye{color:var(--c-ink)}
+.c-kpi.is-hidden strong,.c-kpi.is-hidden small{filter:blur(var(--vsp-blur));user-select:none;pointer-events:none}
 @media (hover:none){.c-kpi-eye{opacity:.55}}
 .c-delta{display:inline-flex;align-items:center;gap:2px;font-weight:600;font-size:var(--vsp-size-small)}
 .c-delta.good{color:var(--vsp-good-ink)}

@@ -6,6 +6,7 @@ import {DEFAULT_THEMES,ThemeSelector,type ThemeOption} from '@/components/rare/t
 import {ChevronDown,LogOut,Settings,ShieldCheck,Users} from './icons';
 import {applyTheme,readTheme} from '@/components/theme';
 import {Avatar} from './avatar';
+import {LanguageSwitch} from './language-switch';
 import {ARRIVE,GROW} from './morph';
 
 /**
@@ -70,6 +71,10 @@ export function AccountMenu({user,rail,onAccount,onTeam,requests=0,onSignOut,pla
      <div className="c-me-theme" role="group" aria-label="Appearance">
       <span>Appearance</span>
       <ThemeSelector className="c-me-themes" themes={THEMES} value={theme} onChange={v=>setTheme(v as 'light'|'dark',document.activeElement as HTMLElement)}/>
+     </div>
+     <div className="c-me-lang" role="group" aria-label="Language">
+      <span>Language</span>
+      <LanguageSwitch/>
      </div>
      <span className="c-me-rule" aria-hidden="true"/>
      <span role="none" className="c-me-out"><button type="button" role="menuitem" className="c-me-item" onClick={()=>{setOpen(false);onSignOut();}}><LogOut size={15}/>Sign out</button></span>

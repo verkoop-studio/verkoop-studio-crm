@@ -287,7 +287,7 @@
 .c-shell.hide-amounts .report-dialog iframe{filter:blur(6px)}
 /* The per-card eye and the global toggle are the same treatment, so a card
    hidden by one while the other is off still looks deliberate. */
-.c-shell.hide-amounts .c-kpi.hidden strong,.c-shell.hide-amounts .c-kpi.hidden small{filter:blur(var(--vsp-blur))}
+.c-shell.hide-amounts .c-kpi.is-hidden strong,.c-shell.hide-amounts .c-kpi.is-hidden small{filter:blur(var(--vsp-blur))}
 
 /* Tracking: the board pairs the sources feeding the pixel with the feed they fill. */
 .tr-sources{flex:999 1 460px;min-width:0}

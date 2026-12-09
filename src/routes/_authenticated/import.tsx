@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
-import { Check } from "@/components/kit/icons";
+import { Check, ChevronLeft } from "@/components/kit/icons";
 import { Select } from "@/components/kit/select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/rare/toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { Panel } from "@/components/sales-ui";
@@ -288,12 +288,15 @@ function ImportPage() {
       {/* Head */}
       <header className="c-page-head">
         <div>
+          <Link to="/leads" className="c-back">
+            <span className="c-back-ball" aria-hidden="true">
+              <ChevronLeft size={14} />
+            </span>
+            Leads
+          </Link>
           <h1 className="c-page-title">Import</h1>
           <p className="c-page-sub">A CSV or Excel file. Map the columns once and we remember them.</p>
         </div>
-        <Link to="/leads" className="c-button quiet">
-          Back to leads
-        </Link>
       </header>
 
       <div className="c-tabs c-tabs-ruled" role="tablist" aria-label="Import">

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Kpi as DashKpi, kpiCols } from "@/components/kit/ui";
 import { StackedBars, type StackPoint, type StackSeries } from "@/components/bencho/stacked-bars";
 import { ContextMeter, type MeterPart } from "@/components/bencho/context-meter";
-import { ArrowRight } from "@/components/kit/icons";
+import { ArrowRight, RefreshCw } from "@/components/kit/icons";
 import { SOURCES } from "@/lib/sales";
 import { useState } from "react";
 import { addWeeks, format, startOfWeek } from "date-fns";
@@ -116,6 +116,7 @@ function Dashboard() {
     step,
     label: STAGE_META[step].short,
     count: open.filter((lead) => lead.stage === step).length,
+    value: open.filter((lead) => lead.stage === step).reduce((sum, lead) => sum + (lead.value_estimate ?? 0), 0),
   }));
   const stagePeak = Math.max(1, ...stages.map((s) => s.count));
 
@@ -188,7 +189,20 @@ function Dashboard() {
       <header className="c-page-head">
         <div>
           <h1 className="c-page-title">Dashboard</h1>
-          <p className="c-page-sub">{`Updated ${refreshedMinutes === 0 ? "just now" : `${refreshedMinutes} min ago`}`}</p>
+          <p className="c-page-sub c-page-updated">
+            <span>{`Updated ${refreshedMinutes === 0 ? "just now" : `${refreshedMinutes} min ago`}`}</span>
+            <button
+              type="button"
+              className="c-icon-button c-refresh"
+              title="Refresh"
+              aria-label="Refresh"
+              aria-busy={isFetching || undefined}
+              disabled={isFetching}
+              onClick={() => void refetch()}
+            >
+              <RefreshCw size={14} className={isFetching ? "spin" : undefined} />
+            </button>
+          </p>
         </div>
         <div className="c-page-tools">
           <Segmented<Who>
@@ -200,9 +214,6 @@ function Dashboard() {
               { value: "mine", label: "Mine" },
             ]}
           />
-          <button type="button" className="c-button" disabled={isFetching} onClick={() => void refetch()}>
-            {isFetching ? "Refreshing…" : "Refresh"}
-          </button>
         </div>
       </header>
 
@@ -279,14 +290,23 @@ function Dashboard() {
         <section className="c-card">
           <div className="c-card-head">
             <h2>Open leads by stage</h2>
+            <span className="vsp-nums">{`${open.length} open`}</span>
           </div>
           <ul className="dash-stages">
             {stages.map((stage, i) => (
-              <li key={stage.step}>
+              <li key={stage.step} data-stage={stage.step}>
                 <Link to="/leads" search={{ stage: stage.step }}>
-                  <span>{stage.label}</span>
-                  <b style={{ width: `${(stage.count / stagePeak) * 100}%`, transitionDelay: `${i * 50}ms` }} />
-                  <em>{stage.count}</em>
+                  <span className="dash-stage-name">
+                    <i aria-hidden="true" />
+                    {stage.label}
+                  </span>
+                  <span className="dash-stage-track" aria-hidden="true">
+                    <b style={{ width: `${Math.max(2, (stage.count / stagePeak) * 100)}%`, animationDelay: `${i * 70}ms` }} />
+                  </span>
+                  <span className="dash-stage-figs vsp-nums">
+                    <strong>{stage.count}</strong>
+                    <small>{stage.value ? euro(stage.value) : "no value"}</small>
+                  </span>
                 </Link>
               </li>
             ))}

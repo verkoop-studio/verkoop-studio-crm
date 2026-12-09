@@ -10,7 +10,7 @@
  * can change in one place.
  */
 import type {FC,SVGProps} from 'react';
-import {AlertCircle,AlertTriangle as UAlertTriangle,Announcement02,BarChartSquare02,Beaker02,BellRinging01,Building02,Calendar as UCalendar,Camera01,Check as UCheck,CheckCircle,ChevronDown as UChevronDown,ChevronUp as UChevronUp,ChevronLeft as UChevronLeft,ChevronRight as UChevronRight,Clock as UClock,Edit02,Flag01,Gift01,Tag01,Zap as UZap,Hourglass01,Columns01,Repeat04,LayersThree01,Columns03,Copy01,CornerDownLeft as UCornerDownLeft,CornerDownRight as UCornerDownRight,CreditCard01,Cursor01,CursorClick01,Dataflow01,Dataflow03,Download01,Eye as UEye,EyeOff as UEyeOff,Fingerprint04,Globe02,HelpCircle as UHelpCircle,Image01,ImageX,InfoCircle,Key01,Lightbulb02,Link01,LinkExternal01,Dotpoints01,Signal02 as USignal02,Lock01,LogOut01,Mail01,MarkerPin01,Menu01,Monitor01,Moon01,Phone01,Tablet01,Tv01,Package as UPackage,Palette as UPalette,Play as UPlay,Plus as UPlus,Printer as UPrinter,RefreshCcw01,RefreshCw01,Scales01,SearchMd,Send01,Server01,Settings01,ShieldTick,ShoppingBag01,Signal01,Stars02,Sun as USun,Table,Target04,ThumbsDown as UThumbsDown,ThumbsUp as UThumbsUp,Trash01,Trophy01,Upload01,UserPlus01,Users01,Wallet02,XCircle,XClose} from '@untitledui/icons';
+import {AlertCircle,AlertTriangle as UAlertTriangle,Announcement02,BarChartSquare02,Beaker02,BellRinging01,Building02,Calendar as UCalendar,Camera01,Check as UCheck,CheckCircle,ChevronDown as UChevronDown,ChevronUp as UChevronUp,ChevronLeft as UChevronLeft,ChevronRight as UChevronRight,ChevronSelectorVertical,Clock as UClock,Edit02,Flag01,Gift01,Tag01,Zap as UZap,Hourglass01,Columns01,Repeat04,LayersThree01,Columns03,Copy01,CornerDownLeft as UCornerDownLeft,CornerDownRight as UCornerDownRight,CreditCard01,Cursor01,CursorClick01,Dataflow01,Dataflow03,Download01,Eye as UEye,EyeOff as UEyeOff,Fingerprint04,Globe02,HelpCircle as UHelpCircle,Image01,ImageX,InfoCircle,Key01,Lightbulb02,Link01,LinkExternal01,Dotpoints01,Signal02 as USignal02,Lock01,LogOut01,Mail01,MarkerPin01,Menu01,Monitor01,Moon01,Phone01,Tablet01,Tv01,Package as UPackage,Palette as UPalette,Play as UPlay,Plus as UPlus,Printer as UPrinter,RefreshCcw01,RefreshCw01,Scales01,SearchMd,Send01,Server01,Settings01,ShieldTick,ShoppingBag01,Signal01,Stars02,Sun as USun,Table,Target04,ThumbsDown as UThumbsDown,ThumbsUp as UThumbsUp,Trash01,Trophy01,Upload01,UserPlus01,Users01,Wallet02,XCircle,XClose} from '@untitledui/icons';
 
 export type IconProps=Omit<SVGProps<SVGSVGElement>,'ref'>&{size?:number|string};
 type Source=FC<SVGProps<SVGSVGElement>&{size?:number;color?:string}>;
@@ -62,6 +62,8 @@ export const Check=make(UCheck,'Check');
 export const CheckCircle2=make(CheckCircle,'CheckCircle2');
 export const ChevronDown=make(UChevronDown,'ChevronDown');
 export const ChevronUp=make(UChevronUp,'ChevronUp');
+export const Phone=make(Phone01,'Phone');
+export const ChevronSort=make(ChevronSelectorVertical,'ChevronSort');
 export const ChevronLeft=make(UChevronLeft,'ChevronLeft');
 export const Clock=make(UClock,'Clock');
 export const Pencil=make(Edit02,'Pencil');

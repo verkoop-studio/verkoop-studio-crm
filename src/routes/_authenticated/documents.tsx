@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
-import { Search, Upload } from "@/components/kit/icons";
+import { ChevronDown, ChevronSort, ChevronUp, Search, Upload } from "@/components/kit/icons";
+import { Kpi as DashKpi, kpiCols } from "@/components/kit/ui";
+import { format, startOfWeek, subWeeks } from "date-fns";
+import { FilterPill, MenuItem, MenuLabel } from "@/components/kit/menu";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/rare/toast";
 import { supabase } from "@/integrations/supabase/client";
 import { usePipelineLeads } from "@/hooks/use-pipeline-leads";
 import {
@@ -15,6 +18,9 @@ import {
 } from "@/lib/lead-documents";
 import { STAGE_META, type Stage } from "@/lib/sales";
 import { CompanyTile, Panel, Segmented, euro, lastTouch } from "@/components/sales-ui";
+
+type SortKey = "company" | "latest" | "value";
+const SORT_LABEL: Record<SortKey, string> = { company: "Company", latest: "Latest upload", value: "Deal value" };
 
 export const Route = createFileRoute("/_authenticated/documents")({
   head: () => ({ meta: [{ title: "Quotes and contracts | Sales" }] }),
@@ -38,6 +44,7 @@ function DocumentsPage() {
   const still = useReducedMotion() ?? false;
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("all");
+  const [sortBy, setSortBy] = useState<SortKey>("company");
   const [ascending, setAscending] = useState(true);
   const [showAll, setShowAll] = useState(false);
 
@@ -138,17 +145,33 @@ function DocumentsPage() {
       };
     })
     .filter((group) => group.documents.length > 0)
-    .sort(
-      (a, b) =>
-        (ascending ? 1 : -1) *
-          a.company.localeCompare(b.company, "en", { sensitivity: "base", numeric: true }) ||
-        a.id.localeCompare(b.id),
-    );
+    .sort((a, b) => {
+      const latest = (group: typeof a) => group.documents[0]?.created_at ?? "";
+      const order =
+        sortBy === "value"
+          ? (a.value ?? -1) - (b.value ?? -1)
+          : sortBy === "latest"
+            ? latest(a).localeCompare(latest(b))
+            : a.company.localeCompare(b.company, "en", { sensitivity: "base", numeric: true });
+      return (ascending ? 1 : -1) * order || a.id.localeCompare(b.id);
+    });
 
   const everything = data.flatMap((group) => group.documents);
   const quotes = everything.filter((document) => document.category === "quote").length;
   const contracts = everything.filter((document) => document.category === "contract").length;
   const withPaperwork = data.filter((group) => group.documents.length > 0).length;
+  // Uploads per week over the last eight weeks, oldest first, for the tile sparklines.
+  const thisWeek = startOfWeek(new Date(), { weekStartsOn: 1 });
+  const weekStart = (i: number) => subWeeks(thisWeek, 7 - i);
+  const weekly = (category: string) =>
+    Array.from({ length: 8 }, (_, i) => {
+      const from = weekStart(i).getTime();
+      const to = from + 7 * 86_400_000;
+      return everything.filter((d) => {
+        const at = d.created_at ? Date.parse(d.created_at) : NaN;
+        return d.category === category && at >= from && at < to;
+      }).length;
+    });
   const shownGroups = showAll ? groups : groups.slice(0, GROUPS_SHOWN);
   const restGroups = groups.length - shownGroups.length;
   const shownFiles = groups.reduce((sum, group) => sum + group.documents.length, 0);
@@ -203,35 +226,76 @@ function DocumentsPage() {
             placeholder="Search company or document"
           />
         </label>
-        <button type="button" className="c-button" onClick={() => setAscending(!ascending)} aria-pressed={!ascending}>
-          {ascending ? "Company A to Z" : "Company Z to A"}
-        </button>
+        <FilterPill
+          label="Sort by"
+          icon={<ChevronSort size={14} aria-hidden="true" />}
+          value={
+            <>
+              {SORT_LABEL[sortBy]}
+              <span className="c-sort-dir" data-asc={ascending || undefined} aria-label={ascending ? "Ascending" : "Descending"}>
+                <ChevronUp size={11} aria-hidden="true" />
+                <ChevronDown size={11} aria-hidden="true" />
+              </span>
+            </>
+          }
+        >
+          {(close) => (
+            <>
+              <MenuLabel>Sort by</MenuLabel>
+              {(Object.keys(SORT_LABEL) as SortKey[]).map((key) => (
+                <MenuItem
+                  key={key}
+                  selected={sortBy === key}
+                  onSelect={() => {
+                    setSortBy(key);
+                    setAscending(key === "company");
+                    close();
+                  }}
+                >
+                  {SORT_LABEL[key]}
+                </MenuItem>
+              ))}
+              <MenuLabel>Order</MenuLabel>
+              <MenuItem selected={ascending} icon={<ChevronUp size={14} />} onSelect={() => (setAscending(true), close())}>
+                Ascending
+              </MenuItem>
+              <MenuItem selected={!ascending} icon={<ChevronDown size={14} />} onSelect={() => (setAscending(false), close())}>
+                Descending
+              </MenuItem>
+            </>
+          )}
+        </FilterPill>
       </div>
 
       {/* Counts */}
-      <Panel className="flex flex-wrap">
-        <Count
+      <section className={kpiCols(3)}>
+        <DashKpi
           label="Companies with paperwork"
           value={isPending || isError ? "—" : String(withPaperwork)}
-          note={`of ${leads.length} leads`}
+          hint={`of ${leads.length} leads`}
+          info="Leads with at least one quote or contract uploaded."
         />
-        <Count
+        <DashKpi
           label="Quotes"
+          tone="info"
           value={isPending || isError ? "—" : String(quotes)}
-          note="sent, across every stage"
-          ink="var(--vsp-accent-ink)"
+          hint="sent, across every stage"
+          spark={weekly("quote")}
+          sparkTip={(i) => `${weekly("quote")[i] ?? 0} in the week of ${format(weekStart(i), "d MMM")}`}
         />
-        <Count
+        <DashKpi
           label="Contracts"
+          tone="good"
           value={isPending || isError ? "—" : String(contracts)}
-          note={
+          hint={
             isPending || isError
               ? "signed and unsigned"
               : `on ${data.filter((g) => g.documents.some((d) => d.category === "contract")).length} companies`
           }
-          ink="var(--vsp-good-ink)"
+          spark={weekly("contract")}
+          sparkTip={(i) => `${weekly("contract")[i] ?? 0} in the week of ${format(weekStart(i), "d MMM")}`}
         />
-      </Panel>
+      </section>
 
       {/* The library */}
       <Panel className="flex flex-col">
@@ -447,24 +511,3 @@ function DocumentsPage() {
   );
 }
 
-function Count({
-  label,
-  value,
-  note,
-  ink = "var(--vsp-ink)",
-}: {
-  label: string;
-  value: string;
-  note: string;
-  ink?: string;
-}) {
-  return (
-    <div className="flex min-h-[90px] min-w-0 flex-[1_1_200px] flex-col gap-1 border-b border-hairline px-[18px] py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
-      <span className="text-[12px] text-body-quiet">{label}</span>
-      <span className="text-[24px] font-bold tracking-normal vsp-nums" style={{ color: ink }}>
-        {value}
-      </span>
-      <span className="text-[11px] text-caption">{note}</span>
-    </div>
-  );
-}

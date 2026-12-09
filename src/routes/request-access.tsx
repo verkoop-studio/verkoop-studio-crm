@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/rare/toast";
 import { motion, useReducedMotion } from "motion/react";
 import { supabase, isDatabaseConfigured } from "@/integrations/supabase/client";
 import { GoogleMark } from "@/components/AuthSplit";

@@ -11,7 +11,7 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/rare/toast";
 import { LanguageProvider } from "@/hooks/use-language";
 
 function NotFoundComponent() {
@@ -143,7 +143,7 @@ function RootComponent() {
       <LanguageProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
-        <Toaster position="top-right" />
+        <Toaster position="bottom-right" />
       </LanguageProvider>
     </QueryClientProvider>
   );

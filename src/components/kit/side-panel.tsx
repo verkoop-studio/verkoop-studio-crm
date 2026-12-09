@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "./icons";
 
-const SPRING = { type: "spring" as const, bounce: 0.08, duration: 0.42 };
+const SPRING = { type: "spring" as const, bounce: 0.18, duration: 0.5 };
 
 /**
  * A panel that slides in from the right edge over a soft scrim. On a phone it is a centred card that
@@ -53,7 +53,10 @@ export function SidePanel({
   const enter = still ? { opacity: 0 } : phone ? { y: 18, opacity: 0, scale: 0.97 } : { x: 40, opacity: 0, scale: 0.98 };
   const leave = still ? { opacity: 0 } : phone ? { y: 12, opacity: 0, scale: 0.98 } : { x: 30, opacity: 0 };
 
+  // The portal leaves the app frame, so it carries the frame's class with it: every .c-shell rule for
+  // buttons, tabs, chips and cards reaches the panel. display:contents keeps it out of the layout.
   return createPortal(
+    <div className="c-shell c-shell-portal">
     <AnimatePresence>
       {open && (
         <motion.div
@@ -93,7 +96,8 @@ export function SidePanel({
           </motion.aside>
         </motion.div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </div>,
     document.body,
   );
 }

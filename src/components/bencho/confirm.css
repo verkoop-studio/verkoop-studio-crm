@@ -1,0 +1,19 @@
+/* The confirm dialog (components/bencho/confirm.tsx), in Bencho's manner, MIT: see components/bencho/LICENSE.
+   A surface to act in, so it keeps the theme's own panel colour; only the scrim darkens the page. */
+.bn-confirm{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:rgb(10 10 12 / .42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.bn-confirm-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:min(400px,100%);padding:22px 22px 18px;border-radius:22px;background:var(--vsp-panel,var(--bencho-fill-slab));color:var(--vsp-ink,var(--bencho-fill-on));box-shadow:0 0 0 1px var(--bencho-pane-edge),0 28px 60px -22px rgb(0 0 0 / .55);font-family:var(--bencho-font-ui);transform-origin:50% 60%}
+.bn-confirm-mark{display:grid;place-items:center;width:42px;height:42px;margin-bottom:6px;border-radius:999px;background:color-mix(in srgb,#e5484d 14%,transparent);color:#e5484d}
+.bn-confirm-card[data-tone=neutral] .bn-confirm-mark{background:color-mix(in srgb,#e09a12 16%,transparent);color:#c27c0e}
+.bn-confirm-card h2{margin:0;font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.bn-confirm-body{font-size:13px;line-height:1.5;color:var(--vsp-caption,var(--bencho-ink-3))}
+.bn-confirm-body p{margin:0}
+.bn-confirm-do{align-self:stretch;display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.bn-confirm-no:not(#vsp),.bn-confirm-yes:not(#vsp),.bn-confirm-no:is(:hover,:focus,:active):not(#vsp),.bn-confirm-yes:is(:hover,:focus,:active):not(#vsp){height:36px;min-height:0;margin:0;padding:0 16px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;box-shadow:none;transition:background-color .15s ease,scale .16s cubic-bezier(.22,1,.36,1),box-shadow .15s ease}
+.bn-confirm-no:not(#vsp){background:color-mix(in srgb,var(--vsp-ink,#17181a) 7%,transparent);color:var(--vsp-ink,#17181a)}
+.bn-confirm-no:hover:not(#vsp){background:color-mix(in srgb,var(--vsp-ink,#17181a) 12%,transparent)}
+.bn-confirm-yes:not(#vsp){background:#dc2626;color:#fff}
+.bn-confirm-yes:hover:not(#vsp){background:#b91c1c}
+.bn-confirm-card[data-tone=neutral] .bn-confirm-yes:not(#vsp){background:var(--vsp-ink,#17181a);color:var(--vsp-panel,#fff)}
+.bn-confirm-no:active:not(#vsp),.bn-confirm-yes:active:not(#vsp){scale:.96}
+.bn-confirm-no:focus-visible:not(#vsp),.bn-confirm-yes:focus-visible:not(#vsp){outline:none;box-shadow:0 0 0 2px var(--vsp-panel,#fff),0 0 0 4px var(--vsp-accent,#4124fb)}
+@media (prefers-reduced-motion:reduce){.bn-confirm-no:active:not(#vsp),.bn-confirm-yes:active:not(#vsp){scale:none}}

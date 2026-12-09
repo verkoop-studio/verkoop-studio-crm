@@ -1,0 +1,21 @@
+/* Adapted from Bencho's dock (https://bencho.dev/blocks/dock), MIT: see components/bencho/LICENSE.
+   No glass pill: the dock is laid over the caller's own bar. What is kept is the motion and the ink. */
+
+/* the magnification lives on the glyph, so the button, its plate and its badge keep their own
+   size; --bn-dock-s and --bn-dock-y are written on the [data-dock] item by useDock, and
+   --bn-dock-move is the dock's one curve, for anything of the caller's that rides along */
+.bn-dock-glyph{display:grid;place-items:center}
+[data-bn-dock]{--bn-dock-move:420ms cubic-bezier(.24,1.34,.38,1)}
+[data-bn-dock] .bn-dock-glyph:not(#vsp){transform:translateY(var(--bn-dock-y,0px)) scale(var(--bn-dock-s,1));transition:transform var(--bn-dock-move),opacity 220ms ease,color 220ms ease}
+[data-bn-dock] .bn-dock-ride:not(#vsp){translate:0 var(--bn-dock-y,0px);transition:translate var(--bn-dock-move)}
+
+/* Bencho's ink at its three strengths, only while the dock is live: resting, beside the pointer, under it */
+[data-bn-dock] [data-dock] .bn-dock-ink:not(#vsp){color:var(--bencho-ink);opacity:.42}
+[data-bn-dock] [data-dock][data-near="1"] .bn-dock-ink:not(#vsp){opacity:.66}
+[data-bn-dock] [data-dock]:is([data-near="0"],[aria-current],:focus-visible) .bn-dock-ink:not(#vsp){opacity:1}
+
+/* the seek lens (https://bencho.dev/blocks/seek), as the Seek field draws it */
+.bn-dock-lens svg{display:block;width:16px;height:16px;fill:none;stroke:var(--bencho-ink-3);stroke-width:1.5;stroke-linecap:round;transition:stroke 220ms ease}
+:is(button,a):is(:hover,:focus-visible,[data-near="0"])>.bn-dock-lens svg{stroke:var(--bencho-ink)}
+
+@media (prefers-reduced-motion:reduce){.bn-dock-lens svg{transition:none}}

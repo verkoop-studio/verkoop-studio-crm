@@ -1,0 +1,16 @@
+/* Adapted from Bencho's seek (https://bencho.dev/blocks/seek), MIT: see components/bencho/LICENSE. */
+.bn-seek{position:relative;flex:none;height:30px;border-radius:999px;background:var(--bencho-pane);box-shadow:0 0 0 1px var(--bencho-pane-edge);overflow:hidden;font-family:var(--bencho-font-ui);transition:scale 160ms cubic-bezier(.22,1,.36,1)}
+.bn-seek:not([data-open=true]):hover{scale:1.045}
+.bn-seek:not([data-open=true]):active{scale:.93}
+.bn-seek[data-open=true]{cursor:text}
+.bn-seek:focus-within{box-shadow:0 0 0 1px color-mix(in srgb,var(--bencho-ink) 40%,transparent)}
+.bn-seek-lens{position:absolute;left:7px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:var(--bencho-ink-3);stroke-width:1.5;stroke-linecap:round;pointer-events:none;transition:stroke 220ms ease,stroke-width 220ms ease}
+.bn-seek:hover .bn-seek-lens{stroke:var(--bencho-ink)}
+.bn-seek[data-open=true] .bn-seek-lens{stroke:var(--bencho-ink-4)}
+.bn-seek[data-busy=true] .bn-seek-lens{stroke:var(--bencho-ink-2);stroke-width:1.8}
+.bn-seek-field:not(#vsp),.bn-seek-field:is(:hover,:focus,:focus-visible):not(#vsp){position:absolute;left:31px;right:12px;top:0;width:auto;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:none;font:inherit;font-size:13px;letter-spacing:-.01em;color:var(--bencho-ink)}
+.bn-seek:not([data-open=true]) .bn-seek-field{pointer-events:none}
+.bn-seek-field::placeholder{color:var(--bencho-ink-5)}
+.bn-seek-hit:not(#vsp){position:absolute;inset:0;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:inherit;background:none;box-shadow:none;cursor:pointer}
+.bn-seek-hit:focus-visible:not(#vsp){outline:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bencho-ink) 40%,transparent)}
+@media (prefers-reduced-motion:reduce){.bn-seek{transition:none}.bn-seek:not([data-open=true]):is(:hover,:active){scale:none}}

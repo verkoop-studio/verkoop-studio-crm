@@ -1,0 +1,71 @@
+/* Adapted from Bencho's label input (https://bencho.dev/blocks/label-input), MIT: see components/bencho/LICENSE.
+   Colours are Bencho's tokens; the field has no fill, so it sits on any card. Selectors carry
+   :not(#vsp) so the dashboard's older input rules (borders, sunken fills, focus rings) step aside. */
+
+.c-field:not(#vsp){position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding-top:9px;font-family:var(--bencho-font-ui);font-weight:400;--f-rest:23px}
+.c-field[data-kind=area]{--f-rest:22px}
+.c-field-box{position:relative;display:block;min-height:46px;cursor:text}
+
+/* ── the outline: always whole; focus changes its ink, the gap is the only part that moves ── */
+.c-field-ring{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.c-field-ring path{fill:none;stroke:color-mix(in srgb,var(--bencho-fill-on) 32%,var(--bencho-fill-slab));stroke-width:1;stroke-linecap:butt;transition:stroke 220ms ease,stroke-width 220ms ease}
+.c-field:focus-within .c-field-ring path{stroke:var(--bencho-ink);stroke-width:1.5}
+.c-field:hover:not(:focus-within) .c-field-ring path{stroke:color-mix(in srgb,var(--bencho-fill-on) 50%,var(--bencho-fill-slab))}
+.c-field-gap{stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke 220ms ease,stroke-width 220ms ease,stroke-dashoffset 420ms cubic-bezier(.22,1,.36,1)}
+
+/* up: focused, filled, or a control that always shows a value */
+.c-field:is(:focus-within,[data-kind=up],:has(:is(input,textarea):not(:placeholder-shown))) .c-field-gap{stroke-dashoffset:-1}
+
+/* ── the label: the placeholder at rest, on the top edge when up ── */
+.c-field-label{position:absolute;left:var(--f-x);top:var(--f-rest);z-index:1;font-size:14px;line-height:1;letter-spacing:-.01em;white-space:pre;color:var(--bencho-ink-4);transform-origin:left center;transform:translateY(-50%);transition:transform 420ms cubic-bezier(.22,1,.36,1),color 220ms ease;pointer-events:none;-webkit-user-select:none;user-select:none}
+.c-field-label>span{display:inline-block}
+/* "optional" reads as a note beside the label, not part of it: smaller, lighter, in a soft pill */
+.c-field-label em{display:inline-block;margin-left:7px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--bencho-fill-on) 6%,transparent);font-style:normal;font-size:.78em;font-weight:400;line-height:1.55;letter-spacing:.01em;color:var(--bencho-ink-4);vertical-align:.08em}
+.c-field:is(:focus-within,[data-kind=up],:has(:is(input,textarea):not(:placeholder-shown))) .c-field-label{transform:translateY(-50%) translateY(calc(-1 * var(--f-rest))) scale(.78);color:var(--bencho-ink-3)}
+.c-field:focus-within .c-field-label{color:var(--bencho-fill-on)}
+/* the hop: each letter lifts a hair and settles, one after the next */
+.c-field:focus-within .c-field-label>span{animation:c-field-hop 460ms cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--i) * 24ms)}
+@keyframes c-field-hop{0%{transform:translateY(0)}38%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+
+/* ── the control itself: no box of its own, the outline is the box ── */
+.c-field-box>:is(input,textarea,select,button):not(#vsp),
+.c-field-box>:is(input,textarea,select,button):is(:hover,:focus,:focus-visible,:disabled,:active):not(#vsp){position:relative;display:block;width:100%;height:46px;min-height:46px;margin:0;padding:0 var(--f-x);border:0;border-radius:inherit;background:transparent;box-shadow:none;outline:none;font:inherit;font-size:14px;letter-spacing:-.01em;color:var(--bencho-fill-on)}
+/* A textarea keeps its own height and padding in every state: the rule above sets the single-line
+   controls' 46px for hover and focus too, and without these the box would jump as the pointer crosses it. */
+.c-field-box>textarea:not(#vsp),.c-field-box>textarea:is(:hover,:focus,:focus-visible,:disabled,:active):not(#vsp){height:auto;min-height:92px;padding-top:16px;padding-bottom:12px;line-height:1.45;resize:vertical}
+.c-field-box>select:not(#vsp),.c-field-box>select:is(:hover,:focus,:focus-visible,:disabled,:active):not(#vsp){padding-right:36px;-webkit-appearance:none;appearance:none;cursor:pointer;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2385847e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat calc(100% - 14px) 50%}
+.c-field-box>select option{color:initial;background:initial}
+/* a button in a field (a date) keeps its icon apart from its text in every state, focused included */
+.c-field-box>button:not(#vsp),.c-field-box>button:is(:hover,:focus,:focus-visible,:disabled,:active):not(#vsp){display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
+.c-field-box>button svg{flex:none;color:var(--bencho-ink-4)}
+.c-field-box>:is(input,textarea)::placeholder{color:transparent;transition:color 220ms ease}
+.c-field:focus-within .c-field-box>:is(input,textarea)::placeholder{color:var(--bencho-ink-5)}
+.c-field:has(:disabled){opacity:.55}
+.c-field:has(:disabled) .c-field-box{cursor:not-allowed}
+
+.c-field-after{position:absolute;right:8px;top:calc(var(--f-rest) - 15px);z-index:2;display:flex}
+.c-field:has(.c-field-after) .c-field-box>input:not(#vsp){padding-right:46px}
+/* the show-password eye: both icons in one place, trading places through a soft blur */
+.c-field-eye:not(#vsp){display:grid;place-items:center;width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:var(--bencho-ink-4);cursor:pointer;transition:color 160ms ease,scale 160ms cubic-bezier(.22,1,.36,1)}
+.c-field-eye:hover:not(#vsp){color:var(--bencho-fill-on);background:transparent}
+.c-field-eye:active:not(#vsp){scale:.96}
+.c-field-eye svg{grid-area:1/1;width:16px;height:16px;transition:opacity 220ms ease,scale 220ms cubic-bezier(.22,1,.36,1),filter 220ms ease}
+.c-field-eye svg:last-child,.c-field-eye[data-show=true] svg:first-child{opacity:0;scale:.7;filter:blur(2px)}
+.c-field-eye[data-show=true] svg:last-child{opacity:1;scale:1;filter:none}
+
+.c-field-hint{padding-left:2px;font-size:12px;line-height:1.4;color:var(--bencho-ink-4)}
+
+@media (prefers-reduced-motion:reduce){
+ .c-field-ring path,.c-field-gap,.c-field-label{transition-duration:160ms}
+ .c-field:focus-within .c-field-label>span{animation:none}
+}
+
+/* Numbers: no browser spinner anywhere; inside a field, a small pair of chevrons in its place */
+.c-shell input[type=number],.c-field input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.c-shell input[type=number]::-webkit-inner-spin-button,.c-shell input[type=number]::-webkit-outer-spin-button,
+.c-field input[type=number]::-webkit-inner-spin-button,.c-field input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.c-field-step{display:flex;flex-direction:column;gap:1px;margin-top:-1px}
+.c-field-step button:not(#vsp),.c-field-step button:is(:hover,:focus,:active):not(#vsp){display:grid;place-items:center;width:22px;height:14px;min-height:0;margin:0;padding:0;border:0;border-radius:5px;background:none;box-shadow:none;color:var(--bencho-ink-4);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.c-field-step button:hover:not(#vsp){background:color-mix(in srgb,var(--bencho-fill-on) 8%,transparent);color:var(--bencho-fill-on)}
+.c-field-step button:active:not(#vsp){scale:.9}
+.c-field-after:has(.c-field-step){top:50%;translate:0 -50%}

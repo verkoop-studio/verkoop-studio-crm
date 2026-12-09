@@ -1,0 +1,25 @@
+/* The checkbox, after Bencho's Checklist: a soft box at rest, the accent on a spring and a drawn check when on,
+   the whole row the target. */
+.bn-check:not(#vsp){position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:10px;min-width:0;font:inherit;font-size:13px;line-height:20px;color:var(--vsp-ink,var(--bencho-ink));cursor:pointer;user-select:none}
+.bn-check>input{position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.bn-check-box{flex:none;display:grid;place-items:center;width:18px;height:18px;margin-top:1px;border-radius:6px;background:var(--vsp-panel,var(--bencho-bg));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--vsp-ink,var(--bencho-ink)) 22%,transparent);transition:background-color .16s,box-shadow .16s}
+.bn-check-box svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.bn-check:hover .bn-check-box{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--vsp-ink,var(--bencho-ink)) 42%,transparent)}
+.bn-check[data-on] .bn-check-box{background:var(--vsp-accent,var(--bencho-ink));box-shadow:inset 0 0 0 1.5px var(--vsp-accent,var(--bencho-ink)),0 3px 8px -4px color-mix(in srgb,var(--vsp-accent,#000) 80%,transparent)}
+.bn-check>input:focus-visible+.bn-check-box{outline:2px solid var(--vsp-accent,var(--bencho-focus));outline-offset:2px}
+.bn-check[data-disabled]{opacity:.5;cursor:not-allowed}
+.bn-check-text{display:flex;flex-direction:column;flex:1;min-width:0}
+.bn-check-text small{font-size:12px;line-height:16px;font-weight:400;color:var(--vsp-caption,var(--bencho-ink-4))}
+.bn-check-trail{flex:none;margin-left:auto}
+
+/* The checklist card: a parent row, its children on a connector line, each row a hover target. */
+.bn-checklist{display:flex;flex-direction:column;width:min(420px,100%);padding:6px;border-radius:14px;background:var(--vsp-well,var(--bencho-card));border:1px solid var(--vsp-frame-line,rgb(0 0 0 / .08));box-shadow:inset 0 1px 0 var(--vsp-frame-hi,#fff)}
+.bn-checklist .bn-check:not(#vsp){padding:9px 10px;border-radius:10px;transition:background-color .15s}
+.bn-checklist .bn-check:hover{background:color-mix(in srgb,var(--vsp-ink,#000) 4%,transparent)}
+.bn-checklist-parent:not(#vsp){font-weight:600}
+.bn-checklist-kid:not(#vsp){font-weight:500}
+.bn-checklist-count{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:99px;background:var(--vsp-chip,var(--bencho-surface-2));font-size:11px;font-weight:600;color:var(--vsp-caption,var(--bencho-ink-3));font-variant-numeric:tabular-nums}
+.bn-check[data-on] .bn-checklist-count{background:color-mix(in srgb,var(--vsp-accent,#000) 14%,transparent);color:var(--vsp-accent-ink,var(--vsp-accent,var(--bencho-ink)))}
+.bn-checklist-kids{position:relative;display:flex;flex-direction:column;margin-left:19px;padding-left:12px}
+.bn-checklist-kids::before{content:"";position:absolute;left:0;top:0;bottom:19px;width:1.5px;border-radius:1px;background:var(--vsp-frame-line,rgb(0 0 0 / .1))}
+.bn-checklist-kid::before{content:"";position:absolute;left:-12px;top:19px;width:10px;height:1.5px;background:var(--vsp-frame-line,rgb(0 0 0 / .1))}

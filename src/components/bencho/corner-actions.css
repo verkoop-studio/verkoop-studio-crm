@@ -1,0 +1,19 @@
+/* Adapted from Bencho's action node (https://bencho.dev/blocks/action-node), MIT: see components/bencho/LICENSE.
+   The buttons wear Bencho's slab and ink; the card under them keeps the dashboard's own surface. */
+
+.bn-corner{position:relative}
+.bn-corner[data-on]{z-index:30}
+/* The fan is anchored at the card's top-right corner and painted under the card's
+   neighbours only while closed. */
+.bn-corner-fan{position:absolute;top:0;right:0;width:0;height:0;z-index:2}
+.bn-corner-act:not(#vsp){position:absolute;top:0;left:0;display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:999px;background:var(--bencho-fill-slab);color:var(--bencho-fill-on);box-shadow:0 0 0 1px var(--bencho-pane-edge),0 6px 16px -8px rgb(var(--bencho-shadow-rgb) / .35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease}
+.bn-corner-act:hover:not(#vsp){background:color-mix(in srgb,var(--bencho-fill-on) 8%,var(--bencho-fill-slab))}
+.bn-corner-act svg{width:15px;height:15px;transition:scale .16s cubic-bezier(.24,1.34,.38,1)}
+.bn-corner-act:hover svg{scale:1.12}
+.bn-corner-act:focus-visible:not(#vsp){outline:2px solid var(--bencho-focus);outline-offset:2px}
+/* the card lifts a hair while the fan is out: it is the thing they came from */
+.bn-corner>:first-child{transition:translate .3s cubic-bezier(.22,1,.36,1)}
+.bn-corner[data-on]>:first-child{translate:0 -1px}
+@media (prefers-reduced-motion:reduce){.bn-corner>:first-child{transition:none;translate:none}}
+/* Touch has no hover: the actions stay where the card's own menu puts them. */
+@media (hover:none){.bn-corner-fan{display:none}}

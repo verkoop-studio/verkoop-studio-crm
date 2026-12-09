@@ -1,0 +1,80 @@
+/* Adapted from Bencho's stacked bars (https://bencho.dev/blocks/stacked-bars), MIT: see components/bencho/LICENSE.
+   The stack colours, the ring, the tooltip and every timing are Bencho's. The card under it is the
+   dashboard's own, so what Bencho mixes toward its slab is mixed toward nothing here. */
+
+.bn-stb{
+ /* Bencho's Colour mode: cool at the foot of each stack, warming to the top */
+ --stb-c1:#3d7bff;--stb-c2:#d77bf2;--stb-c3:#ff7a1a;--stb-c4:#ffbe1a;--stb-c5:#34c759;--stb-c6:#ffe23d;
+ --stb-soft:var(--bencho-ink-3);
+ --stb-mute:var(--bencho-ink-4);
+ --stb-w6:color-mix(in srgb,var(--bencho-fill-on) 6%,transparent);
+ --stb-w12:color-mix(in srgb,var(--bencho-fill-on) 12%,transparent);
+ position:relative;font-family:var(--bencho-font-ui);font-size:13px;color:var(--bencho-fill-on)}
+
+/* header: the card's title, Day / Week */
+.bn-stb-head{flex-wrap:nowrap}
+.bn-stb-seg{position:relative;flex:none;display:grid;grid-template-columns:1fr 1fr;margin-left:auto;padding:2px;border-radius:999px;background:var(--stb-w6)}
+.bn-stb-thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:999px;background:var(--bencho-fill-slab);transition:transform 220ms cubic-bezier(.22,1,.36,1)}
+.bn-stb-seg[data-mode=Week] .bn-stb-thumb{transform:translateX(100%)}
+.bn-stb-tab:not(#vsp),.bn-stb-tab:is(:hover,:active,:disabled):not(#vsp){position:relative;-webkit-appearance:none;appearance:none;height:26px;min-height:0;margin:0;padding:0 12px;border:0;border-radius:999px;background:none;box-shadow:none;font:inherit;font-size:12.5px;font-weight:500;color:var(--stb-mute);cursor:pointer;transition:color 160ms ease,scale 160ms cubic-bezier(.22,1,.36,1)}
+.bn-stb-tab[aria-pressed=true]:not(#vsp){color:var(--bencho-fill-on)}
+.bn-stb-tab:hover:not([aria-pressed=true]):not(:disabled):not(#vsp){color:var(--stb-soft)}
+.bn-stb-tab:active:not(:disabled):not(#vsp){scale:.96}
+.bn-stb-tab:disabled:not(#vsp){opacity:.45;cursor:not-allowed}
+.bn-stb-tab:focus-visible:not(#vsp){outline:2px solid color-mix(in srgb,var(--bencho-ink) 55%,transparent);outline-offset:0}
+
+/* the one figure */
+.bn-stb-figure{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:14px}
+.bn-stb-num{font-family:var(--vsp-font-display);font-size:30px;font-weight:500;letter-spacing:0;line-height:32px;font-variant-numeric:proportional-nums;color:var(--vsp-ink-strong,var(--bencho-fill-on))}
+.bn-stb-unit{font-size:13px;color:var(--stb-mute)}
+.bn-stb-cap{margin-left:auto;font-size:12px;color:var(--stb-mute);font-variant-numeric:tabular-nums}
+
+/* the pop in: each character rises a touch from below, out of a slight blur and from
+   nothing, a hair past its mark, left to right, 70ms apart. It waits unseen until the
+   chart is on screen, so it arrives with the bars. */
+.bn-stb-digit{display:inline-block;white-space:pre;opacity:0}
+.bn-stb-digit[data-pop]{opacity:1;animation:bn-stb-pop 500ms cubic-bezier(.34,1.45,.64,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes bn-stb-pop{from{transform:translateY(.18em);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:blur(0)}}
+
+.bn-stb-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 12px;font-size:12px;color:var(--stb-soft)}
+.bn-stb-legend span{display:inline-flex;align-items:center;gap:6px}
+.bn-stb-legend i,.bn-stb-tip-row i{flex:none;width:8px;height:8px;border-radius:2px;background-color:var(--c)}
+
+/* the plot: absolutely placed columns, each part its own rounded box */
+.bn-stb-plot{position:relative;width:100%;touch-action:pan-y;cursor:crosshair;outline:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.bn-stb-plot:focus-visible{outline:2px solid color-mix(in srgb,var(--bencho-ink) 55%,transparent);outline-offset:5px;border-radius:4px}
+.bn-stb-base{position:absolute;left:0;right:0;height:1px;background:var(--stb-w12)}
+.bn-stb-col{position:absolute;top:0;bottom:0}
+.bn-stb-bar{position:absolute;left:0;right:0;border-radius:var(--stb-r);background-color:var(--c);
+ transition:height 600ms cubic-bezier(.22,1,.36,1) var(--d,0ms),bottom 600ms cubic-bezier(.22,1,.36,1) var(--d,0ms),background-color 160ms ease}
+/* the same curve grows a column out of the baseline when it is new: first seen, or regrouped */
+.bn-stb[data-seen] .bn-stb-bar{animation:bn-stb-grow 600ms cubic-bezier(.22,1,.36,1) var(--d,0ms) backwards}
+@keyframes bn-stb-grow{from{height:0;bottom:var(--stb-foot)}}
+/* a day or week that is not whole: hatched, because a short last bar is not a fall */
+.bn-stb-col[data-partial] .bn-stb-bar{-webkit-mask-image:repeating-linear-gradient(-45deg,#000 0 2px,rgb(0 0 0 / .4) 2px 4px);mask-image:repeating-linear-gradient(-45deg,#000 0 2px,rgb(0 0 0 / .4) 2px 4px)}
+
+/* scrubbing: the others step back */
+.bn-stb[data-scrub] .bn-stb-col:not([data-on]) .bn-stb-bar{background-color:color-mix(in srgb,var(--c) 38%,transparent)}
+.bn-stb-ring{position:absolute;top:0;left:0;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--bencho-fill-on) 52%,transparent);border-radius:var(--stb-rr);pointer-events:none;opacity:0;transition:opacity 160ms ease}
+.bn-stb[data-scrub] .bn-stb-ring{opacity:1}
+
+/* the tooltip: beside the column, gliding on a spring */
+.bn-stb-tip{position:absolute;top:0;left:0;z-index:2;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:var(--bencho-fill-slab);border:1px solid color-mix(in srgb,var(--bencho-fill-on) 10%,var(--bencho-fill-slab));font-size:12px;line-height:16px;pointer-events:none;opacity:0;transition:opacity 160ms ease}
+.bn-stb[data-scrub] .bn-stb-tip{opacity:1}
+.bn-stb-tip-head,.bn-stb-tip-row{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bn-stb-tip-head{justify-content:space-between;color:var(--stb-mute)}
+.bn-stb-tip-head:not(:last-child){margin-bottom:2px}
+.bn-stb-tip b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--bencho-fill-on)}
+.bn-stb-tip-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--stb-soft)}
+.bn-stb-tip-row b{font-weight:400}
+.bn-stb-tip-note{color:var(--stb-mute)}
+
+/* the footer: a few dates, the first and the last at the plot's edges */
+.bn-stb-axis{position:relative;height:16px;margin-top:8px;font-size:12px;line-height:16px;color:var(--stb-mute);font-variant-numeric:tabular-nums}
+.bn-stb-axis span{position:absolute;top:0;white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+ .bn-stb-thumb,.bn-stb-tab:not(#vsp),.bn-stb-bar{transition:none}
+ .bn-stb[data-seen] .bn-stb-bar,.bn-stb-digit[data-pop]{animation:none}
+ .bn-stb-digit{opacity:1}
+}

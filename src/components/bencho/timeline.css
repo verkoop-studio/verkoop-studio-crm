@@ -1,0 +1,56 @@
+/* Built in the manner of Bencho's stacked bars (https://bencho.dev/blocks/stacked-bars), MIT: see components/bencho/LICENSE.
+   The stack colours, the ring, the tooltip, the spring and the grow-in curve are Bencho's; the rows and the axis are new. */
+
+.bn-tl{
+ --tl-c1:#3d7bff;--tl-c2:#d77bf2;--tl-c3:#ff7a1a;--tl-c4:#ffbe1a;--tl-c5:#34c759;--tl-c6:#ffe23d;
+ --tl-soft:var(--bencho-ink-3);
+ --tl-mute:var(--bencho-ink-4);
+ --tl-line:color-mix(in srgb,var(--bencho-fill-on) 9%,transparent);
+ position:relative;z-index:3;font-family:var(--bencho-font-ui);font-size:13px;color:var(--bencho-fill-on)}
+/* inside a card whose table runs edge to edge, the timeline keeps the card's own gutter */
+.c-card.flush>.bn-tl{padding:6px 18px 14px}
+
+.bn-tl-body{position:relative;width:100%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+
+/* the axis: a hairline on the first of each month, named under the rows; today in ink */
+.bn-tl-ticks{position:absolute;inset:0;pointer-events:none;font-size:12px;line-height:16px;color:var(--tl-mute)}
+.bn-tl-tick{position:absolute;top:24px;bottom:0;width:1px;background:var(--tl-line)}
+.bn-tl-tick em,.bn-tl-month{position:absolute;bottom:0;font-style:normal;white-space:nowrap}
+.bn-tl-tick em{left:6px}
+.bn-tl-today{position:absolute;top:18px;bottom:22px;width:1px;margin-left:-.5px;background:var(--bencho-fill-on)}
+.bn-tl-today em{position:absolute;bottom:100%;left:50%;translate:-50% 0;padding:0 7px;border-radius:999px;background:var(--bencho-fill-on);color:var(--bencho-fill-slab);font-style:normal;font-size:11px;font-weight:500;line-height:18px;white-space:nowrap}
+
+/* a row: its name, and a bar from the day it starts to the day it ends */
+.bn-tl-name{position:absolute;left:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tl-soft);transition:color 160ms ease}
+.bn-tl-row[data-on] .bn-tl-name{color:var(--bencho-fill-on)}
+.bn-tl[data-narrow] .bn-tl-name{left:auto;font-size:12px;line-height:16px}
+.bn-tl-bar:not(#vsp),.bn-tl-bar:is(:hover,:active,:focus):not(#vsp){position:absolute;box-sizing:border-box;height:20px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--c) var(--k,100%),transparent);box-shadow:none;outline:none;transition:background-color 160ms ease}
+button.bn-tl-bar:not(#vsp){cursor:pointer}
+/* the row is the target, not just the bar: a one-day campaign is still easy to hit */
+.bn-tl-bar::before{content:"";position:absolute;inset:-8px -6px}
+.bn-tl-bar[data-state=ended]{--k:42%}
+/* the stack's own curve, sideways: a bar grows from the day it starts */
+.bn-tl[data-seen] .bn-tl-bar{animation:bn-tl-grow 600ms cubic-bezier(.22,1,.36,1) var(--d,0ms) backwards}
+@keyframes bn-tl-grow{from{width:0}}
+.bn-tl-bar:focus-visible:not(#vsp){outline:2px solid color-mix(in srgb,var(--bencho-ink) 70%,transparent);outline-offset:2px}
+
+/* scrubbing: the others step back */
+.bn-tl[data-scrub] .bn-tl-bar:not([data-on]){--k:38%}
+.bn-tl[data-scrub] .bn-tl-bar[data-state=ended]:not([data-on]){--k:20%}
+.bn-tl-ring{position:absolute;top:0;left:0;box-sizing:border-box;height:26px;border:1.5px solid color-mix(in srgb,var(--bencho-fill-on) 52%,transparent);border-radius:9px;pointer-events:none;opacity:0;transition:opacity 160ms ease}
+.bn-tl[data-scrub] .bn-tl-ring{opacity:1}
+
+/* the tooltip: beside the bar, gliding on a spring */
+.bn-tl-tip{position:absolute;top:0;left:0;z-index:3;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:var(--bencho-fill-slab);border:1px solid color-mix(in srgb,var(--bencho-fill-on) 10%,var(--bencho-fill-slab));font-size:12px;line-height:16px;pointer-events:none;opacity:0;transition:opacity 160ms ease}
+.bn-tl[data-scrub] .bn-tl-tip{opacity:1}
+.bn-tl-tip-head{margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.bn-tl-tip-row{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--tl-soft)}
+.bn-tl-tip-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bn-tl-tip-row b{font-weight:400;font-variant-numeric:tabular-nums;color:var(--bencho-fill-on)}
+.bn-tl-tip-note{color:var(--tl-mute)}
+.bn-tl-tip-row i,.bn-tl-legend i{flex:none;width:8px;height:8px;border-radius:2px;background-color:var(--c)}
+
+.bn-tl-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12px;line-height:16px;color:var(--tl-soft)}
+.bn-tl-legend span{display:inline-flex;align-items:center;gap:6px}
+
+@media (prefers-reduced-motion:reduce){.bn-tl[data-seen] .bn-tl-bar{animation:none}}

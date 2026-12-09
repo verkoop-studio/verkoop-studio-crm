@@ -1,0 +1,23 @@
+/* Adapted from Bencho's create (https://bencho.dev/blocks/liq-create), MIT: see components/bencho/LICENSE.
+   The slab is Bencho's: white with dark type in light, its dark slab with light type in dark. */
+.bn-create{position:relative;flex:none;height:30px;font-family:var(--bencho-font-ui);--slab:var(--bencho-fill-slab);--on-slab:var(--bencho-fill-on)}
+.bn-create[data-open]{z-index:60}
+.bn-create-body{position:absolute;top:0;background:var(--slab);box-shadow:0 0 0 1px var(--bencho-pane-edge),0 1px 2px rgb(var(--bencho-shadow-rgb) / .08);transition:scale 420ms cubic-bezier(.22,1,.36,1)}
+.bn-create.right .bn-create-body,.bn-create.right .bn-create-menu{right:0}
+.bn-create.left .bn-create-body,.bn-create.left .bn-create-menu{left:0}
+.bn-create[data-open] .bn-create-body{box-shadow:0 0 0 1px var(--bencho-pane-edge),0 24px 44px -18px rgb(var(--bencho-shadow-rgb) / .45)}
+.bn-create[data-sink] :is(.bn-create-body,.bn-create-pill){scale:.94;transition:scale 160ms cubic-bezier(.22,1,.36,1)}
+.bn-create-pill:not(#vsp){position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;height:30px;min-height:0;padding:0 14px 0 11px;border:0;border-radius:999px;background:none;box-shadow:none;color:var(--on-slab);font:inherit;font-size:12.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:opacity 160ms ease,scale 220ms cubic-bezier(.22,1,.36,1)}
+.bn-create[data-open] .bn-create-pill:not(#vsp){opacity:0;pointer-events:none}
+.bn-create[data-sink] .bn-create-pill:not(#vsp){opacity:1}
+.bn-create-menu{position:absolute;top:0;z-index:2;display:grid;gap:2px;margin:0;padding:6px;list-style:none;pointer-events:none}
+.bn-create[data-open] .bn-create-menu{pointer-events:auto}
+.bn-create-menu li{opacity:0;transform:translateY(6px);transition:opacity 160ms ease,transform 220ms cubic-bezier(.22,1,.36,1)}
+.bn-create[data-open] .bn-create-menu li{opacity:1;transform:none}
+.bn-create-menu button:not(#vsp){display:flex;align-items:center;gap:10px;width:100%;height:34px;min-height:0;padding:0 10px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--on-slab);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background-color .14s ease}
+.bn-create-menu button:is(:hover,:focus-visible):not(#vsp){background:color-mix(in srgb,var(--on-slab) 8%,transparent);outline:none}
+.bn-create-menu button svg{flex:none;width:16px;height:16px;color:color-mix(in srgb,var(--on-slab) 70%,transparent)}
+/* Phones: the header row scrolls sideways, which clips anything absolutely placed inside it.
+   Open, the shape and its rows are pinned to the screen at the pill's own spot. */
+@media (max-width:900px){.c-controls .bn-create[data-open] :is(.bn-create-body,.bn-create-menu){position:fixed;top:var(--bn-top,12px);right:var(--bn-right,16px)}}
+@media (prefers-reduced-motion:reduce){.bn-create-body,.bn-create-pill,.bn-create-menu li{transition:none!important}}

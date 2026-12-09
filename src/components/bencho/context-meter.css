@@ -1,0 +1,43 @@
+/* Adapted from Bencho's context meter (https://bencho.dev/blocks/context-meter), MIT: see components/bencho/LICENSE.
+   The Bar style. It has no slab of its own: it takes the card it is put in, and --bn-meter-surface
+   is only what the ink is mixed into for the chips and the parts past the fifth. Selectors that set
+   a button's box carry :not(#vsp) so the dashboard's older button rules step aside. */
+
+.bn-meter{--bn-meter-surface:var(--vsp-well,var(--bencho-fill-slab));min-width:0;color:var(--bencho-fill-on);font-family:var(--bencho-font-ui);-webkit-user-select:none;user-select:none}
+
+.bn-meter-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bn-meter-title{font-size:16px;line-height:20px;font-weight:500;letter-spacing:-.01em}
+
+.bn-meter-figure{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin:0 0 16px}
+/* proportional figures, no tracking: tabular gives the 1 an 8's width */
+.bn-meter-num{position:relative;font-family:var(--vsp-font-display,var(--bencho-font-ui));font-size:30px;line-height:32px;font-weight:500;letter-spacing:0;font-variant-numeric:proportional-nums}
+/* the odometer: each digit a wheel, a window one line tall */
+.bn-meter-roll{display:flex;line-height:1.15em}
+.bn-meter-wheel{position:relative;display:inline-block;height:1.15em;overflow:hidden}
+.bn-meter-digit{display:block;line-height:1.15em}
+.bn-meter-sym{line-height:1.15em}
+.bn-meter-of{font-size:13px;color:var(--bencho-ink-4)}
+
+/* one stacked bar, a segment per part, as wide as its share */
+.bn-meter-bar{display:flex;gap:3px;height:40px}
+.bn-meter-seg{display:block;min-width:3px;flex-basis:0;border-radius:6px;
+ /* slow out of the gate and long to settle, a fold not a cut */
+ transition:flex-grow 820ms cubic-bezier(.65,0,.2,1),opacity 220ms ease}
+/* pointing at a part: it holds, the rest fall back */
+.bn-meter-seg[data-dim]{opacity:.22}
+
+.bn-meter-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.bn-meter-chip:not(#vsp),.bn-meter-chip:is(:hover,:focus,:active):not(#vsp){display:inline-flex;align-items:center;gap:8px;width:auto;height:32px;min-height:0;margin:0;padding:0 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--bencho-fill-on) 6%,var(--bn-meter-surface));box-shadow:none;outline:none;color:var(--bencho-fill-on);font:inherit;font-size:13px;font-weight:400;letter-spacing:0;white-space:nowrap;cursor:default;transition:background-color 160ms ease,scale 260ms cubic-bezier(.34,1.56,.64,1)}
+/* the chip gives a little under the pointer; keyed to data-on rather than :hover, so pointing at a part in the bar presses its chip too */
+.bn-meter-chip[data-on]:not(#vsp){background:color-mix(in srgb,var(--bencho-fill-on) 12%,var(--bn-meter-surface));scale:.975}
+.bn-meter-chip:focus-visible:not(#vsp){outline:2px solid rgba(var(--bencho-fill-on-rgb),.45);outline-offset:1px}
+.bn-meter-swatch{display:block;flex:none;width:8px;height:8px;border-radius:2px}
+
+/* the figure in words, for anyone not watching it roll */
+.bn-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+ .bn-meter-seg{transition-duration:1ms}
+ .bn-meter-chip:not(#vsp){transition:background-color 160ms ease}
+ .bn-meter-chip[data-on]:not(#vsp){scale:none}
+}

@@ -1,0 +1,17 @@
+/* Adapted from Bencho's slide to confirm (https://bencho.dev/blocks/slide-confirm), MIT: see components/bencho/LICENSE.
+   Bencho's colours: a slab track, an ink handle and wash. The danger tone only tints the label. */
+.bn-slide{flex:none;max-width:100%;box-sizing:border-box;font-family:var(--bencho-font-ui);color:var(--bencho-fill-on)}
+.bn-slide-track{position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:999px;background:var(--bencho-fill-slab);box-shadow:inset 0 0 0 1px var(--bencho-pane-edge);touch-action:none;-webkit-user-select:none;user-select:none}
+.bn-slide-wash{position:absolute;left:3px;top:3px;bottom:3px;border-radius:999px;background:var(--bencho-fill-on);z-index:1;pointer-events:none}
+.bn-slide-say{position:absolute;inset:0;display:grid;place-items:center;padding-left:28px;font-size:12.5px;font-weight:500;letter-spacing:-.01em;color:color-mix(in srgb,var(--bencho-fill-on) 64%,var(--bencho-fill-slab));pointer-events:none;white-space:nowrap}
+.bn-slide[data-tone=danger] .bn-slide-say{color:var(--bencho-ember)}
+.bn-slide-grip:not(#vsp){position:absolute;left:3px;top:3px;height:28px;min-height:0;padding:0;border:0;border-radius:999px;background:var(--bencho-fill-on);box-shadow:none;color:var(--bencho-fill-slab);cursor:grab;z-index:2;--arrow-on:var(--bencho-fill-on)}
+.bn-slide-track[data-held] .bn-slide-grip:not(#vsp){cursor:grabbing}
+.bn-slide-grip:hover:not(:disabled):not(#vsp){background:var(--bencho-fill-on);scale:1.03}
+.bn-slide-track:is([data-held],[data-done]) .bn-slide-grip:not(#vsp){scale:1}
+.bn-slide-grip:focus-visible:not(#vsp){outline:2px solid var(--bencho-focus);outline-offset:2px}
+.bn-slide-arrow,.bn-slide-done{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
+.bn-slide-arrow svg.c-arrow.ball:not(#vsp){margin:0;animation:none}
+.bn-slide[data-off]{opacity:.5}
+.bn-slide[data-off] .bn-slide-grip:not(#vsp){cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.bn-slide-grip:not(#vsp){scale:1!important}}

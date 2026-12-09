@@ -1,0 +1,16 @@
+/* Adapted from Bencho's toast stack (https://bencho.dev/blocks/toast-stack), MIT: see components/bencho/LICENSE.
+   The front toast: a rounded slab, a solid status icon, the title over a quieter line, a round ×.
+   The slab colours come from the dashboard's overlay tokens (app/styles/parts/overlays.css), so a toast is
+   the opposite of the theme like every other overlay. */
+.bn-toast-dock{position:fixed;right:20px;bottom:20px;z-index:300;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none}
+.bn-toast{pointer-events:auto;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:min(340px,calc(100vw - 40px));min-height:60px;padding:10px 10px 10px 14px;border-radius:18px;
+ background:var(--vsp-tip,#17181a);color:var(--vsp-tip-ink,#fff);box-shadow:var(--vsp-tip-shadow,0 16px 32px -14px rgb(0 0 0 / .5));font-family:var(--bencho-font-ui)}
+.bn-toast-icon{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:999px;color:#fff}
+.bn-toast[data-kind=success] .bn-toast-icon{background:#1f9d55}
+.bn-toast[data-kind=error] .bn-toast-icon{background:#e5484d}
+.bn-toast-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bn-toast-text b{font-size:13.5px;font-weight:500;line-height:18px;letter-spacing:-.01em}
+.bn-toast-text span{font-size:12.5px;line-height:17px;color:var(--vsp-tip-soft,rgb(255 255 255 / .74))}
+.bn-toast-x:not(#vsp),.bn-toast-x:is(:hover,:focus,:active):not(#vsp){flex:none;display:grid;place-items:center;width:28px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:none;box-shadow:none;color:var(--vsp-tip-mute,rgb(255 255 255 / .54));cursor:pointer;transition:background-color 160ms ease,color 160ms ease}
+.bn-toast-x:hover:not(#vsp){background:var(--vsp-tip-wash,rgb(255 255 255 / .12));color:var(--vsp-tip-ink,#fff)}
+.bn-toast-x:focus-visible:not(#vsp){outline:none;box-shadow:0 0 0 2px var(--bencho-signal,#2231dd)}

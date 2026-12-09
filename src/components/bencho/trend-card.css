@@ -1,0 +1,120 @@
+/* Adapted from Bencho's pull (https://bencho.dev/blocks/pull), MIT: see components/bencho/LICENSE.
+   The chart half of the block. It has no slab of its own: it takes the card it is put in, and
+   --bn-trend-surface is only what the ring is filled with, so the line appears to stop at it.
+   Colours are Bencho's tokens, plus four line colours of the dashboard's own: a line's colour says
+   which measure it is, so it never changes with the news. The four were checked as a set, every pair
+   against every other, for colour-blind separation and for contrast on both card surfaces.
+   Selectors that set a button's box carry :not(#vsp) so the dashboard's older button rules step aside. */
+
+.bn-trend{--bn-trend-surface:var(--vsp-well,var(--bencho-fill-slab));--bn-s1:#4124fb;--bn-s2:#d97706;--bn-s3:#0891b2;--bn-s4:#db2777;position:relative;display:flex;flex-direction:column;flex:1;min-width:0;font-family:var(--bencho-font-ui);color:var(--bencho-fill-on)}
+
+:is([data-theme=dark],.dark) .bn-trend{--bn-s1:#7c6bff;--bn-s2:#d07a12;--bn-s3:#1a98b8;--bn-s4:#dc4c8e}
+
+/* whose figure it is: the measure ticked last, with its line's colour */
+.bn-trend .bn-trend-key{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;line-height:15px;font-weight:500;letter-spacing:0;color:var(--bencho-ink-4)}
+.bn-trend-key i{flex:none;width:7px;height:7px;border-radius:999px}
+
+/* ── the figure: one number, its minor part the same number at a quieter weight ── */
+.bn-trend .bn-trend-sum{margin:0;font-family:var(--vsp-font-display,var(--bencho-font-ui));font-size:30px;line-height:1;font-weight:500;letter-spacing:-.03em;color:var(--bencho-fill-on);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bn-trend-dec{font-size:20px;opacity:.34;font-weight:500;letter-spacing:-.02em}
+
+/* tabular above all: this line is rewritten on every step of a scrub */
+.bn-trend .bn-trend-move{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-height:15px;margin:9px 0 0;font-size:12px;line-height:15px;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--bencho-ink-3)}
+.bn-trend-move[data-up=true]{color:var(--bencho-ok)}
+.bn-trend-move[data-up=false]{color:var(--bencho-ember)}
+:is([data-theme=dark],.dark) .bn-trend-move[data-up=false]{color:#ff7a4d}
+/* the words, or the date: always the quiet half of the line */
+.bn-trend-when{color:var(--bencho-ink-4)}
+
+/* ── the lines ──
+   The grab area is the plot, and it is worth more than a line is tall. --pad-y is a variable
+   because the rings and the guide have to place themselves against the chart, not against the plot
+   that is 12px taller. The plot's own colour is the guide's, a quiet ink; each line and its ring
+   wear the colour of their measure. */
+.bn-trend-plot{--pad-y:6px;position:relative;display:block;flex:1 0 auto;min-height:calc(var(--bn-trend-h,132px) + 2 * var(--pad-y));margin:22px 0 6px;color:color-mix(in srgb,var(--bencho-fill-on) 64%,var(--bn-trend-surface));cursor:crosshair;touch-action:pan-y;outline:none;-webkit-user-select:none;user-select:none}
+.bn-trend-plot:focus-visible{box-shadow:0 0 0 2px rgba(var(--bencho-fill-on-rgb),.45);border-radius:8px}
+
+.bn-trend-line{position:absolute;left:0;top:var(--pad-y);display:block;width:100%;height:calc(100% - 2 * var(--pad-y));overflow:visible}
+/* without vector-effect the stroke stretches with the viewBox: a rope along one axis and a hairline along the other */
+.bn-trend-curve{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bn-trend-curve.open{stroke-dasharray:1 5;opacity:.7}
+
+/* the guide only exists while you are on the plot: a permanent rule is a second axis nobody asked for */
+.bn-trend-guide{position:absolute;top:var(--pad-y);bottom:var(--pad-y);width:1px;margin-left:-.5px;background:currentColor;opacity:0;pointer-events:none;transition:opacity 160ms ease}
+.bn-trend-plot[data-scrub] .bn-trend-guide{opacity:.28}
+
+/* the line's average, ruled across the plot while you read: it is what "above average" is above */
+.bn-trend-mean{position:absolute;z-index:4;left:0;right:0;top:calc(var(--pad-y) + (100% - 2 * var(--pad-y)) * var(--tip,0));height:0;border-top:1px dashed color-mix(in srgb,var(--c) 60%,transparent);opacity:0;pointer-events:none;transition:opacity 160ms ease}
+.bn-trend-plot[data-scrub] .bn-trend-mean{opacity:1}
+/* the figure is a solid pill on the rule, above the lines, so no line can run through its text */
+.bn-trend-mean b{position:absolute;left:0;top:0;translate:0 -50%;padding:0 7px;border-radius:999px;background:var(--c);color:#fff;box-shadow:0 0 0 2px var(--bn-trend-surface);font-size:11px;line-height:18px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* The ring on the reading. It does not ease toward the pointer: the number and the place agree
+   on every frame, and only its size changes on a timer. --tip is how far down the chart it sits. */
+.bn-trend-tip{position:absolute;top:calc(var(--pad-y) + (100% - 2 * var(--pad-y)) * var(--tip,0));width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:999px;background:var(--bn-trend-surface);box-shadow:0 0 0 2px currentColor;pointer-events:none;transition:scale 160ms cubic-bezier(.24,1.34,.38,1)}
+.bn-trend-plot[data-scrub] .bn-trend-tip{scale:1.18}
+
+/* ── the dates under the plot ──
+   A few, quiet; the first and last sit against the plot's edges. While you read, they step back and
+   the date under the guide takes their place in ink. */
+.bn-trend-axis{position:relative;height:16px;margin:2px 0 0;font-size:11.5px;line-height:16px;color:var(--bencho-ink-4);font-variant-numeric:tabular-nums}
+.bn-trend-axis span,.bn-trend-axis b{position:absolute;top:0;translate:-50% 0;white-space:nowrap;font-weight:400}
+.bn-trend-axis :is(span,b)[data-edge=start]{translate:0 0}
+.bn-trend-axis :is(span,b)[data-edge=end]{translate:-100% 0}
+.bn-trend-axis span{transition:opacity 160ms ease}
+.bn-trend-axis[data-scrub] span{opacity:.28}
+/* a date that would sit under the marked one steps out of its way */
+.bn-trend-axis span[data-near]{opacity:0}
+.bn-trend-axis b{z-index:1;margin-top:-1px;padding:1px 7px;border-radius:999px;background:var(--bencho-fill-on);color:var(--bencho-fill-slab);font-weight:500}
+
+/* ── the tick boxes: light, because the chart above is the subject ──
+   Bencho's assignees rows: the box is always drawn and only the tick arrives, so ticking reads as
+   answering a control, not as the row growing one. Ticked, the box takes its line's colour, which
+   makes the row the chart's key as well. */
+.bn-trend-picks{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 0 -8px}
+.bn-trend-pick:not(#vsp),.bn-trend-pick:is(:hover,:focus,:active):not(#vsp){display:inline-flex;align-items:center;gap:8px;height:32px;min-height:0;margin:0;padding:0 12px 0 8px;border:0;border-radius:10px;background:none;box-shadow:none;outline:none;color:var(--bencho-ink-4);font-family:var(--bencho-font-ui);font-size:12px;font-weight:500;letter-spacing:0;white-space:nowrap;cursor:pointer;transition:color 220ms ease,background-color 220ms ease,transform 220ms cubic-bezier(.24,1.34,.38,1)}
+.bn-trend-pick:hover:not(#vsp){background:color-mix(in srgb,var(--bencho-fill-on) 6%,transparent);color:var(--bencho-fill-on)}
+.bn-trend-pick[data-on]:not(#vsp){color:var(--bencho-fill-on)}
+.bn-trend-pick:active:not(#vsp){transform:scale(.96)}
+.bn-trend-pick:focus-visible:not(#vsp){box-shadow:inset 0 0 0 2px rgba(var(--bencho-fill-on-rgb),.45)}
+.bn-trend-box{position:relative;flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bencho-fill-on) 30%,transparent);transition:background-color 200ms ease,box-shadow 200ms ease}
+.bn-trend-pick:hover .bn-trend-box{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bencho-fill-on) 52%,transparent)}
+.bn-trend-pick[data-on] .bn-trend-box{background:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.bn-trend-tick{display:grid;place-items:center;color:#fff}
+.bn-trend-tick svg{display:block;stroke-width:3}
+
+/* the data in words and in a table, for anyone not watching the line */
+.bn-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+ .bn-trend-tip,.bn-trend-guide{transition-duration:160ms}
+ .bn-trend-pick:not(#vsp){transition:color 160ms ease}
+ .bn-trend-pick:active:not(#vsp){transform:none}
+}
+
+/* ── the overlay beside the ring: Bencho's tooltip (stacked bars), following the pointer ── */
+.bn-trend-over{position:absolute;z-index:6;top:clamp(0px,calc(var(--pad-y) + (100% - 2 * var(--pad-y)) * var(--tip,0) - 34px),calc(100% - 118px));display:flex;flex-direction:column;gap:4px;min-width:164px;padding:8px 10px;margin-left:14px;border-radius:10px;background:var(--bencho-fill-slab);border:1px solid color-mix(in srgb,var(--bencho-fill-on) 10%,var(--bencho-fill-slab));box-shadow:0 10px 24px -12px rgb(var(--bencho-shadow-rgb) / .35);font-size:12px;line-height:1.3;color:var(--bencho-ink-3);pointer-events:none;white-space:nowrap;animation:bn-trend-over-in 160ms cubic-bezier(.22,1,.36,1) both}
+.bn-trend-over.left{margin-left:0;translate:calc(-100% - 14px) 0}
+.bn-trend-over-when{display:flex;justify-content:space-between;gap:10px;margin-bottom:2px;color:var(--bencho-ink-4)}
+/* the second column: each measure's average for the period, quieter than the reading beside it */
+.bn-trend-over u{flex:none;min-width:58px;padding-left:12px;text-align:right;text-decoration:none;font-variant-numeric:tabular-nums;color:var(--bencho-ink-4)}
+.bn-trend-over-when em{font-style:normal;color:var(--bencho-ink-5)}
+.bn-trend-over-row{display:flex;align-items:center;gap:6px}
+.bn-trend-over-row i{flex:none;width:6px;height:6px;border-radius:999px;background:color-mix(in srgb,var(--bencho-fill-on) 22%,var(--bencho-fill-slab))}
+.bn-trend-over-row b{margin-left:auto;padding-left:14px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--bencho-ink-2)}
+.bn-trend-over-row[data-on]{color:var(--bencho-fill-on)}
+.bn-trend-over-row[data-on] b{color:var(--bencho-fill-on)}
+.bn-trend-over-row[data-lead] b{font-weight:500}
+.bn-trend-over-diff{margin-top:2px;color:var(--bencho-ink-4)}
+.bn-trend-over-diff[data-up=true]{color:var(--bencho-ok)}
+.bn-trend-over-diff[data-up=false]{color:var(--bencho-ember)}
+@keyframes bn-trend-over-in{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+@media (prefers-reduced-motion:reduce){.bn-trend-over{animation:none}}
+
+/* several lines: a figure for each, side by side, its dot in the line's colour */
+.bn-trend-heads{display:flex;flex-wrap:wrap;gap:14px 40px}
+.bn-trend-head{min-width:0}
+.bn-trend-head .bn-trend-key i{background:var(--c)}
+.bn-trend .bn-trend-head .bn-trend-sum{font-size:24px}
+.bn-trend-head .bn-trend-dec{font-size:16px}
+.bn-trend .bn-trend-head .bn-trend-move{margin-top:7px}

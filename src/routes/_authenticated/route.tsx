@@ -1,8 +1,9 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
 import { supabase, isDatabaseConfigured } from "@/integrations/supabase/client";
 import { initializeCompany, getCompanyId } from "@/lib/company-context";
 import { routeWithoutWorkspace } from "@/lib/onboarding";
 import { AppShell } from "@/components/AppShell";
+import { PageLoader } from "@/components/auth/page-loader";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -47,7 +48,32 @@ export const Route = createFileRoute("/_authenticated")({
     return { user: data.user, company: selectedCompany };
   },
   component: CompanyLayout,
+  // The splash while the session and the company load, shown at once so no half-drawn shell flashes.
+  pendingMs: 0,
+  pendingComponent: () => <PageLoader label="Opening your workspace" />,
+  errorComponent: LoadFailed,
 });
+
+function LoadFailed({ reset }: { reset: () => void }) {
+  const router = useRouter();
+  return (
+    <PageLoader
+      error="Your workspace could not be opened."
+      actions={
+        <button
+          type="button"
+          className="c-button primary"
+          onClick={() => {
+            reset();
+            void router.invalidate();
+          }}
+        >
+          Retry
+        </button>
+      }
+    />
+  );
+}
 
 function CompanyLayout() {
   const { company } = Route.useRouteContext();

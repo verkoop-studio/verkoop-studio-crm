@@ -1716,3 +1716,82 @@ Object.assign(FR, {
 });
 FR_PATTERNS.unshift([/^(\d+) days$/, (m) => `${m[1]} jours`]);
 FR_PATTERNS.unshift([/^In (\d+) days$/, (m) => `Dans ${m[1]} jours`], [/^(\d+) days? late$/, (m) => `${m[1]} ${m[1] === "1" ? "jour" : "jours"} de retard`]);
+
+Object.assign(FR, { "open pipeline": "pipeline ouvert", "no value": "sans valeur" });
+Object.assign(FR, {
+  Priority: "Prioritaire",
+  "No owner yet": "Pas encore de responsable",
+  "Loading the board": "Chargement du tableau",
+  Ads: "Publicités",
+  Referral: "Recommandation",
+});
+FR_PATTERNS.unshift([/^(\d+) days quiet$/, (m) => `${m[1]} jours sans contact`]);
+Object.assign(FR, { weighted: "pondéré", "No next step yet": "Pas encore de prochaine étape" });
+FR_PATTERNS.unshift([/^(\d+)% likely$/, (m) => `${m[1]} % de chances`]);
+Object.assign(FR, { "Sort by": "Trier par", Order: "Ordre", Ascending: "Croissant", Descending: "Décroissant", "Latest upload": "Dernier envoi", "Deal value": "Valeur du deal", Company: "Entreprise" });
+Object.assign(FR, { "What each role can do": "Ce que chaque rôle peut faire", "Everyone sees the same pipeline. The role decides who can change someone else’s lead, invite people and import.": "Tout le monde voit le même pipeline. Le rôle décide qui peut modifier le lead d’un autre, inviter et importer." });
+Object.assign(FR, { "How the plan works": "Comment fonctionne l’abonnement" });
+Object.assign(FR, { "Leads with at least one quote or contract uploaded.": "Leads avec au moins un devis ou contrat importé." });
+Object.assign(FR, { Add: "Ajouter", "PDF or Word. It shows up on the Documents page too.": "PDF ou Word. Il apparaît aussi sur la page Documents.", Everyone: "Tout le monde", Me: "Moi", "Nobody yet": "Personne encore", Team: "Équipe", Channel: "Canal", All: "Tous", "All channels": "Tous les canaux" });
+FR_PATTERNS.unshift([/^(\d+) of (\d+) filled$/, (m) => `${m[1]} sur ${m[2]} remplis`]);
+
+// Insight pages: Coming up, Activities, Team, Forecast, Sources.
+Object.assign(FR, {
+  "Coming up": "À venir", Activities: "Activités", Forecast: "Prévisions", Sources: "Sources", Insights: "Analyses",
+  "Invite teammates": "Inviter des collègues", "Invite someone": "Inviter quelqu’un",
+  Overdue: "En retard", "Due today": "Aujourd’hui", "This week": "Cette semaine", "No next step": "Sans prochaine étape",
+  "past their day": "date dépassée", "on today's list": "sur la liste du jour", "today to Sunday": "d’aujourd’hui à dimanche",
+  Today: "Aujourd’hui", Tomorrow: "Demain", "Later this week": "Plus tard cette semaine", Later: "Plus tard",
+  "No next step yet": "Pas encore de prochaine étape", "All leads": "Tous les leads", Plan: "Planifier",
+  "Nothing planned": "Rien de prévu", "Every open lead has a plan.": "Chaque lead ouvert a un plan.",
+  "Step done": "Étape faite", "Move to tomorrow": "Reporter à demain", "Move to next Monday": "Reporter à lundi", Done: "Fait",
+  "No step written": "Aucune étape écrite", "Reading your next steps…": "Lecture de vos prochaines étapes…",
+  Person: "Personne", Kind: "Type", "All kinds": "Tous les types", Period: "Période",
+  Logged: "Enregistré", Calls: "Appels", Emails: "E-mails", Meetings: "Rendez-vous",
+  "Activity per day": "Activité par jour", "Activity per week": "Activité par semaine", "By kind": "Par type", Log: "Journal",
+  Inbound: "Entrant", "Nothing logged yet": "Rien d’enregistré", "Nothing logged in this period.": "Rien d’enregistré sur cette période.",
+  Yesterday: "Hier", "Reading the activity log…": "Lecture du journal…",
+  People: "Personnes", Won: "Gagné", "Quiet leads": "Leads silencieux", "7 days or more": "7 jours ou plus",
+  Leaderboard: "Classement", "Open leads": "Leads ouverts", "Open value": "Valeur ouverte", Quiet: "Silencieux",
+  "Activity per person": "Activité par personne", "Who holds the pipeline": "Qui porte le pipeline",
+  "Leading this period": "En tête sur la période", "Reading the team…": "Lecture de l’équipe…",
+  "Open pipeline": "Pipeline ouvert", Weighted: "Pondéré", "Won this quarter": "Gagné ce trimestre", "Win rate": "Taux de réussite",
+  "closed in 90 days": "clôturés en 90 jours", "value × chance to close": "valeur × chance de conclure",
+  "By stage": "Par étape", "By owner": "Par responsable", "Most likely to land": "Les plus probables",
+  Owner: "Responsable", Leads: "Leads", Open: "Ouverts",
+  "Reading the pipeline…": "Lecture du pipeline…", "Most value won": "Plus de valeur gagnée", "Best win rate": "Meilleur taux",
+  Campaigns: "Campagnes", "By channel": "Par canal", "By campaign": "Par campagne", Campaign: "Campagne",
+  "Value won": "Valeur gagnée", "nothing won yet": "rien de gagné", "needs 2 closed deals": "2 affaires clôturées requises",
+  "Reading where leads come from…": "Lecture des sources…", Priority: "Priorité", Company: "Entreprise", Contact: "Contact",
+  "Star this lead": "Marquer ce lead", Starred: "Marqué", "Remove the star": "Retirer la marque",
+  "Key account": "Compte clé", High: "Haute", Medium: "Moyenne", Low: "Basse", Cold: "Froid",
+});
+FR_PATTERNS.unshift(
+  [/^(\d+) next steps planned, (\d+) overdue$/, (m) => `${m[1]} prochaines étapes prévues, ${m[2]} en retard`],
+  [/^of (\d+) open leads$/, (m) => `sur ${m[1]} leads ouverts`],
+  [/^(\d+) days? late$/, (m) => `${m[1]} j de retard`],
+  [/^Moved to (.+)$/, (m) => `Reporté à ${m[1] === "tomorrow" ? "demain" : "lundi prochain"}`],
+  [/^and (\d+) more, by value$/, (m) => `et ${m[1]} de plus, par valeur`],
+  [/^(\d+) logged in the last (\d+) days$/, (m) => `${m[1]} enregistrés sur ${m[2]} jours`],
+  [/^Last (\d+) days$/, (m) => `${m[1]} derniers jours`],
+  [/^last (\d+) days$/, (m) => `${m[1]} derniers jours`],
+  [/^(\d+) in (\d+) days$/, (m) => `${m[1]} en ${m[2]} jours`],
+  [/^in (\d+) days$/, (m) => `en ${m[1]} jours`],
+  [/^(\d+) items$/, (m) => `${m[1]} éléments`],
+  [/^Show (\d+) more$/, (m) => `Afficher ${m[1]} de plus`],
+  [/^(\d+) people working leads$/, (m) => `${m[1]} personnes sur des leads`],
+  [/^(\d+) in the workspace$/, (m) => `${m[1]} dans l’espace`],
+  [/^(\d+) deals? in (\d+) days$/, (m) => `${m[1]} affaires en ${m[2]} jours`],
+  [/^won from (\d+) deals?$/, (m) => `gagné sur ${m[1]} affaires`],
+  [/^(\d+) deals$/, (m) => `${m[1]} affaires`],
+  [/^(.+) expected from (.+) open$/, (m) => `${m[1]} attendus sur ${m[2]} ouverts`],
+  [/^(\d+) channels, (\d+) campaigns$/, (m) => `${m[1]} canaux, ${m[2]} campagnes`],
+  [/^(\d+) channels$/, (m) => `${m[1]} canaux`],
+  [/^(\d+) leads without one$/, (m) => `${m[1]} leads sans`],
+  [/^(\d+)% of closed$/, (m) => `${m[1]} % des clôturés`],
+);
+Object.assign(FR, { called: "a appelé", emailed: "a écrit à", "messaged on LinkedIn": "a contacté sur LinkedIn", met: "a rencontré", "logged an inbound from": "a reçu une demande de", "added a note on": "a noté sur", Someone: "Quelqu’un", "a removed lead": "un lead supprimé" });
+FR_PATTERNS.unshift([/^Week of (.+)$/, (m) => `Semaine du ${m[1]}`]);
+Object.assign(FR, { logged: "enregistrés", won: "gagné", lead: "lead", leads: "leads" });
+FR_PATTERNS.unshift([/^won from 1 deal$/, () => "gagné sur 1 affaire"]);
+Object.assign(FR, { "1 deal": "1 affaire" });

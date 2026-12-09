@@ -1131,3 +1131,99 @@ Object.assign(SALES_NL, {
   "One list for every lead, a board for every stage, and a next step on each, so nothing goes quiet.":
     "Eén lijst voor elke lead, een bord voor elke fase en een volgende stap bij elk, zodat niets stilvalt.",
 });
+
+// Dashboard lines built from numbers and dates.
+const MONTH_NL: Record<string, string> = {
+  Jan: "jan", Feb: "feb", Mar: "mrt", Apr: "apr", May: "mei", Jun: "jun",
+  Jul: "jul", Aug: "aug", Sep: "sep", Oct: "okt", Nov: "nov", Dec: "dec",
+};
+const dayMonth = (value = "") => value.replace(/\b([A-Z][a-z]{2})\b/, (month) => MONTH_NL[month] ?? month);
+SALES_PATTERNS.unshift(
+  [/^Updated just now$/, () => "Net bijgewerkt"],
+  [/^Updated (\d+) min ago$/, (m) => `${m[1]} min geleden bijgewerkt`],
+  [/^Week of (.+)$/, (m) => `Week van ${dayMonth(m[1])}`],
+  [/^(\d+) in the week of (.+)$/, (m) => `${m[1]} in de week van ${dayMonth(m[2])}`],
+  [/^(\d+) without a value$/, (m) => `${m[1]} zonder bedrag`],
+  [/^(\d+) open leads$/, (m) => `${m[1]} open leads`],
+  [/^(\d+) won, last 90 days$/, (m) => `${m[1]} gewonnen, laatste 90 dagen`],
+  [/^(\d+) this week$/, (m) => `${m[1]} deze week`],
+);
+Object.assign(SALES_NL, { Documents: "Documenten" });
+Object.assign(SALES_NL, { "no value": "geen bedrag" });
+Object.assign(SALES_NL, {
+  Priority: "Prioriteit",
+  "No owner yet": "Nog geen eigenaar",
+  "Loading the board": "Bord laden",
+  Ads: "Advertenties",
+  Referral: "Doorverwijzing",
+});
+SALES_PATTERNS.unshift([/^(\d+) days quiet$/, (m) => `${m[1]} dagen stil`]);
+Object.assign(SALES_NL, { weighted: "gewogen", "No next step yet": "Nog geen volgende stap" });
+SALES_PATTERNS.unshift([/^(\d+)% likely$/, (m) => `${m[1]}% kans`]);
+Object.assign(SALES_NL, { "Sort by": "Sorteren op", Order: "Volgorde", Ascending: "Oplopend", Descending: "Aflopend", "Latest upload": "Laatste upload", "Deal value": "Dealwaarde", Company: "Bedrijf" });
+Object.assign(SALES_NL, { "What each role can do": "Wat elke rol mag", "Everyone sees the same pipeline. The role decides who can change someone else’s lead, invite people and import.": "Iedereen ziet dezelfde pipeline. De rol bepaalt wie andermans lead mag wijzigen, mensen mag uitnodigen en mag importeren." });
+Object.assign(SALES_NL, { "How the plan works": "Hoe het abonnement werkt" });
+Object.assign(SALES_NL, { "Leads with at least one quote or contract uploaded.": "Leads met minstens één geüploade offerte of contract." });
+Object.assign(SALES_NL, { Add: "Toevoegen", "PDF or Word. It shows up on the Documents page too.": "PDF of Word. Het verschijnt ook op de pagina Documenten.", Everyone: "Iedereen", Me: "Ik", "Nobody yet": "Nog niemand", Team: "Team", Channel: "Kanaal", All: "Alle", "All channels": "Alle kanalen" });
+SALES_PATTERNS.unshift([/^(\d+) of (\d+) filled$/, (m) => `${m[1]} van ${m[2]} ingevuld`]);
+
+// Insight pages: Coming up, Activities, Team, Forecast, Sources.
+Object.assign(SALES_NL, {
+  "Coming up": "Binnenkort", Activities: "Activiteiten", Forecast: "Prognose", Sources: "Bronnen", Insights: "Inzichten",
+  "Invite teammates": "Collega's uitnodigen", "Invite someone": "Iemand uitnodigen",
+  Overdue: "Te laat", "Due today": "Vandaag", "This week": "Deze week", "No next step": "Geen volgende stap",
+  "past their day": "over hun dag", "on today's list": "op de lijst van vandaag", "today to Sunday": "vandaag tot zondag",
+  Today: "Vandaag", Tomorrow: "Morgen", "Later this week": "Later deze week", Later: "Later",
+  "No next step yet": "Nog geen volgende stap", "All leads": "Alle leads", Plan: "Plannen",
+  "Nothing planned": "Niets gepland", "Every open lead has a plan.": "Elke open lead heeft een plan.",
+  "Step done": "Stap klaar", "Move to tomorrow": "Naar morgen", "Move to next Monday": "Naar volgende maandag", Done: "Klaar",
+  "No step written": "Geen stap beschreven", "Reading your next steps…": "Je volgende stappen lezen…",
+  Person: "Persoon", Kind: "Soort", "All kinds": "Alle soorten", Period: "Periode",
+  Logged: "Gelogd", Calls: "Gesprekken", Emails: "E-mails", Meetings: "Afspraken",
+  "Activity per day": "Activiteit per dag", "Activity per week": "Activiteit per week", "By kind": "Per soort", Log: "Logboek",
+  Inbound: "Inkomend", "Nothing logged yet": "Nog niets gelogd", "Nothing logged in this period.": "Niets gelogd in deze periode.",
+  Yesterday: "Gisteren", "Reading the activity log…": "Het logboek lezen…",
+  People: "Mensen", Won: "Gewonnen", "Quiet leads": "Stille leads", "7 days or more": "7 dagen of meer",
+  Leaderboard: "Klassement", "Open leads": "Open leads", "Open value": "Open waarde", Quiet: "Stil",
+  "Activity per person": "Activiteit per persoon", "Who holds the pipeline": "Wie de pipeline heeft",
+  "Leading this period": "Koploper deze periode", "Reading the team…": "Het team lezen…",
+  "Open pipeline": "Open pipeline", Weighted: "Gewogen", "Won this quarter": "Gewonnen dit kwartaal", "Win rate": "Winstratio",
+  "closed in 90 days": "afgesloten in 90 dagen", "value × chance to close": "waarde × kans op sluiten",
+  "By stage": "Per fase", "By owner": "Per eigenaar", "Most likely to land": "Meest waarschijnlijk binnen",
+  "Open value ": "Open waarde ", Owner: "Eigenaar", Leads: "Leads", Open: "Open",
+  "Reading the pipeline…": "De pipeline lezen…", "Most value won": "Meeste waarde gewonnen", "Best win rate": "Beste winstratio",
+  Campaigns: "Campagnes", "By channel": "Per kanaal", "By campaign": "Per campagne", Campaign: "Campagne",
+  "Value won": "Waarde gewonnen", "nothing won yet": "nog niets gewonnen", "needs 2 closed deals": "vraagt 2 afgesloten deals",
+  "Reading where leads come from…": "Lezen waar leads vandaan komen…", Priority: "Prioriteit", Company: "Bedrijf", Contact: "Contact",
+  "Star this lead": "Deze lead markeren", Starred: "Gemarkeerd", "Remove the star": "Markering weghalen",
+  "Key account": "Sleutelklant", High: "Hoog", Medium: "Gemiddeld", Low: "Laag", Cold: "Koud",
+});
+SALES_PATTERNS.unshift(
+  [/^(\d+) next steps planned, (\d+) overdue$/, (m) => `${m[1]} volgende stappen gepland, ${m[2]} te laat`],
+  [/^of (\d+) open leads$/, (m) => `van ${m[1]} open leads`],
+  [/^(\d+) days? late$/, (m) => `${m[1]} ${m[1] === "1" ? "dag" : "dagen"} te laat`],
+  [/^Moved to (.+)$/, (m) => `Verplaatst naar ${m[1] === "tomorrow" ? "morgen" : "volgende maandag"}`],
+  [/^and (\d+) more, by value$/, (m) => `en nog ${m[1]}, op waarde`],
+  [/^(\d+) logged in the last (\d+) days$/, (m) => `${m[1]} gelogd in de laatste ${m[2]} dagen`],
+  [/^Last (\d+) days$/, (m) => `Laatste ${m[1]} dagen`],
+  [/^last (\d+) days$/, (m) => `laatste ${m[1]} dagen`],
+  [/^(\d+) in (\d+) days$/, (m) => `${m[1]} in ${m[2]} dagen`],
+  [/^in (\d+) days$/, (m) => `in ${m[1]} dagen`],
+  [/^(\d+) items$/, (m) => `${m[1]} items`],
+  [/^Show (\d+) more$/, (m) => `Toon nog ${m[1]}`],
+  [/^(\d+) people working leads$/, (m) => `${m[1]} mensen werken leads`],
+  [/^(\d+) in the workspace$/, (m) => `${m[1]} in de werkruimte`],
+  [/^(\d+) deals? in (\d+) days$/, (m) => `${m[1]} deals in ${m[2]} dagen`],
+  [/^won from (\d+) deals?$/, (m) => `gewonnen uit ${m[1]} deals`],
+  [/^(\d+) deals$/, (m) => `${m[1]} deals`],
+  [/^(.+) expected from (.+) open$/, (m) => `${m[1]} verwacht uit ${m[2]} open`],
+  [/^(\d+) channels, (\d+) campaigns$/, (m) => `${m[1]} kanalen, ${m[2]} campagnes`],
+  [/^(\d+) channels$/, (m) => `${m[1]} kanalen`],
+  [/^(\d+) leads without one$/, (m) => `${m[1]} leads zonder`],
+  [/^(\d+)% of closed$/, (m) => `${m[1]}% van afgesloten`],
+);
+Object.assign(SALES_NL, { called: "belde", emailed: "mailde", "messaged on LinkedIn": "stuurde een LinkedIn-bericht aan", met: "had een afspraak met", "logged an inbound from": "registreerde een aanvraag van", "added a note on": "schreef een notitie bij", Someone: "Iemand", "a removed lead": "een verwijderde lead" });
+SALES_PATTERNS.unshift([/^Week of (.+)$/, (m) => `Week van ${m[1]}`]);
+Object.assign(SALES_NL, { logged: "gelogd", won: "gewonnen", lead: "lead", leads: "leads" });
+SALES_PATTERNS.unshift([/^won from 1 deal$/, () => "gewonnen uit 1 deal"]);
+Object.assign(SALES_NL, { "1 deal": "1 deal" });

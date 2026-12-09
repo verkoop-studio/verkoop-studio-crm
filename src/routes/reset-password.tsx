@@ -1,9 +1,18 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { motion, useReducedMotion } from "motion/react";
 import { supabase } from "@/integrations/supabase/client";
-import { Mark } from "@/components/brand";
-import { PasswordField, passwordStrength, primaryClass } from "@/components/AuthSplit";
+import { AuthPage, AuthHead } from "@/components/auth/auth-page";
+import { PageLoader } from "@/components/auth/page-loader";
+import {
+  EMAIL_PATTERN,
+  EyeButton,
+  PASSWORD_MIN,
+  PASSWORD_SHORT,
+  PasswordMeter,
+} from "@/components/auth/auth-parts";
+import { Field } from "@/components/bencho/field";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -14,15 +23,18 @@ export const Route = createFileRoute("/reset-password")({
 /**
  * Where the "Forgot it?" email lands. Supabase puts a recovery session in
  * place when the link opens, which is the only thing that lets this page set
- * a new password; without one it says so instead of pretending.
+ * a new password; without one it says so and offers a fresh link instead.
  */
 function ResetPassword() {
   const navigate = useNavigate();
   const [ready, setReady] = useState<"checking" | "yes" | "no">("checking");
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
-  const strength = passwordStrength(password);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState("");
+  const still = useReducedMotion() ?? false;
 
   useEffect(() => {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -34,84 +46,116 @@ function ResetPassword() {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  const submit = async (event: React.FormEvent) => {
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
+    if (password.length < PASSWORD_MIN) return setError(PASSWORD_SHORT);
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      setError(error.message);
       return;
     }
     toast.success("New password saved.");
     navigate({ to: "/dashboard" });
   };
 
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-page px-4 py-12">
-      <div className="panel flex w-full max-w-[420px] flex-col gap-4 p-7">
-        <Mark size={32} />
-        <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[22px] font-bold tracking-normal text-ink-strong">
-            Choose a new password.
-          </h1>
-          <p className="m-0 text-[13px] text-body-quiet">
-            {ready === "no"
-              ? "This link has expired or was already used. Ask for a new one from the sign-in page."
-              : "Pick something you have not used anywhere else. You stay signed in afterwards."}
-          </p>
+  const resend = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError("");
+    const address = email.trim();
+    if (!EMAIL_PATTERN.test(address)) return setError("Enter your work email.");
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(address, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setBusy(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setSent(address);
+  };
+
+  if (ready === "checking") return <PageLoader label="Checking your link" />;
+
+  const backToSignIn = (
+    <div className="auth-links">
+      <Link to="/auth" className="auth-text-button">
+        Back to sign in
+      </Link>
+    </div>
+  );
+
+  if (sent)
+    return (
+      <AuthPage>
+        <div className="account-form">
+          <AuthHead title="Check your inbox" intro={<>We sent a new link to <strong>{sent}</strong>.</>} />
+          {backToSignIn}
         </div>
+      </AuthPage>
+    );
 
-        {ready === "yes" && (
-          <form onSubmit={submit} className="flex flex-col gap-3.5">
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="new-pw" className="text-[12px] font-semibold text-body">
-                New password
-              </label>
-              <PasswordField
-                id="new-pw"
-                value={password}
-                onChange={setPassword}
-                autoComplete="new-password"
-                placeholder="At least 15 characters"
-                minLength={12}
-                shown={shown}
-                onToggle={() => setShown(!shown)}
-              />
-              <span className="flex items-center gap-2 pt-0.5">
-                <span aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-sm bg-chip">
-                  <span
-                    className="block h-full rounded-sm"
-                    style={{ width: strength.width, background: strength.ink }}
+  const expired = ready === "no";
+
+  return (
+    <AuthPage>
+      <form className="account-form" onSubmit={expired ? resend : save} noValidate>
+        <AuthHead
+          title={expired ? "This link has expired" : "Choose a new password"}
+          intro={
+            expired
+              ? "It was already used or is too old. We can send you a new one."
+              : "Use one you don't use anywhere else. You stay signed in."
+          }
+        />
+        <motion.div layout={!still} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }} className="ob-card auth-card">
+          <div className="auth-fields">
+            {expired ? (
+              <Field label="Work email">
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="username"
+                  required
+                  maxLength={254}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  spellCheck={false}
+                />
+              </Field>
+            ) : (
+              <>
+                <Field label="New password" after={<EyeButton shown={shown} onToggle={() => setShown(!shown)} />}>
+                  <input
+                    name="password"
+                    type={shown ? "text" : "password"}
+                    autoComplete="new-password"
+                    required
+                    minLength={PASSWORD_MIN}
+                    maxLength={128}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    aria-describedby="reset-password-hint"
                   />
-                </span>
-                <span className="text-[11px] font-semibold" style={{ color: strength.ink }}>
-                  {strength.label}
-                </span>
-              </span>
-            </span>
-            <button
-              type="submit"
-              disabled={busy || password.length < 12}
-              className={primaryClass}
-              style={{ background: "var(--vsp-accent)" }}
-            >
-              {busy ? "Saving…" : "Save it and go in"}
+                </Field>
+                <PasswordMeter value={password} id="reset-password-hint" />
+              </>
+            )}
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="c-button primary full-width" disabled={busy}>
+              {expired ? (busy ? "Sending…" : "Send a new link") : busy ? "Saving…" : "Save password"}
             </button>
-          </form>
-        )}
-
-        {ready === "no" && (
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/auth" })}
-            className={primaryClass}
-            style={{ background: "var(--vsp-accent)" }}
-          >
-            Back to signing in
-          </button>
-        )}
-      </div>
-    </main>
+          </div>
+        </motion.div>
+        {backToSignIn}
+      </form>
+    </AuthPage>
   );
 }

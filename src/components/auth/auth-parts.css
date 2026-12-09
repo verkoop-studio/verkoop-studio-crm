@@ -1,0 +1,21 @@
+/* Small pieces shared by the sign-in family: the password meter, the navy role chip, the status steps. */
+.auth-meter{display:flex;flex-direction:column;gap:6px;margin-top:-6px}
+.auth-meter .password-hint:not(#vsp){margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;line-height:1.45;color:var(--vsp-caption)}
+.auth-meter .password-hint b{flex:none;font-weight:600}
+.auth-meter-bar{display:block;height:4px;border-radius:99px;background:var(--vsp-chip);overflow:hidden}
+.auth-meter-bar i{display:block;width:0;height:100%;border-radius:inherit;transition:width .3s cubic-bezier(.22,1,.36,1),background-color .2s}
+.auth-meter[data-level="1"] .auth-meter-bar i{width:28%;background:var(--vsp-bad-ink)}
+.auth-meter[data-level="2"] .auth-meter-bar i{width:64%;background:#a16207}
+.auth-meter[data-level="3"] .auth-meter-bar i{width:100%;background:var(--vsp-good-ink)}
+.auth-meter[data-level="1"] .password-hint b{color:var(--vsp-bad-ink)}
+.auth-meter[data-level="2"] .password-hint b{color:#a16207}
+.auth-meter[data-level="3"] .password-hint b{color:var(--vsp-good-ink)}
+
+.auth-role{display:inline-flex;align-items:center;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.6;color:#fff;white-space:nowrap;vertical-align:1px;
+ background:linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(168 186 255 / .28)}
+
+.auth-steps li:hover{transform:none}
+.auth-steps li[data-done] .bw-next-n{background:var(--vsp-good-bg);color:var(--vsp-good-ink)}
+.auth-note:not(#vsp){margin:0;font-size:13px;line-height:1.5;color:var(--vsp-caption)}
+
+@media (prefers-reduced-motion:reduce){.auth-meter-bar i{transition:none}}

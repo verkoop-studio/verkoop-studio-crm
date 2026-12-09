@@ -2,17 +2,19 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { motion, useReducedMotion } from "motion/react";
 import { supabase, isDatabaseConfigured } from "@/integrations/supabase/client";
+import { GoogleMark } from "@/components/AuthSplit";
+import { AuthPage, AuthHead } from "@/components/auth/auth-page";
 import {
-  AuthSplit,
-  Chain,
-  GoogleMark,
-  Or,
-  PasswordField,
-  fieldClass,
-  passwordStrength,
-  primaryClass,
-} from "@/components/AuthSplit";
+  EMAIL_PATTERN,
+  EyeButton,
+  PASSWORD_MIN,
+  PASSWORD_SHORT,
+  PasswordMeter,
+} from "@/components/auth/auth-parts";
+import { Field } from "@/components/bencho/field";
+import { ArrowRight, Building2 } from "@/components/kit/icons";
 import { FREE_LEADS } from "@/lib/billing";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -53,7 +55,7 @@ function Unavailable() {
  * Nobody buys a seat here and nobody signs up into an empty workspace: you
  * ask, an admin at your company says yes, and you land in their leads. "I
  * already have an account" goes back to signing in; the self-serve flow,
- * which is a different thing entirely, gets its own quieter pointer.
+ * which is a different thing entirely, gets its own door at the foot.
  */
 function RequestAccess() {
   const navigate = useNavigate();
@@ -63,7 +65,8 @@ function RequestAccess() {
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
-  const strength = passwordStrength(password);
+  const [error, setError] = useState("");
+  const still = useReducedMotion() ?? false;
 
   const { data: googleEnabled = false } = useQuery({
     queryKey: ["auth", "google-enabled"],
@@ -81,6 +84,10 @@ function RequestAccess() {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
+    if (!name.trim()) return setError("Enter your name.");
+    if (!EMAIL_PATTERN.test(email.trim())) return setError("Enter your work email.");
+    if (password.length < PASSWORD_MIN) return setError(PASSWORD_SHORT);
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email,
@@ -94,14 +101,14 @@ function RequestAccess() {
     });
     if (error) {
       setBusy(false);
-      toast.error(error.message);
+      setError(error.message);
       return;
     }
     // Signing in straight away is what files the request against a company.
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (signInError) {
-      toast.success("Account created. Confirm it from your email, then come back and sign in.");
+      toast.success("Account created. Confirm it from your email, then sign in.");
       navigate({ to: "/auth" });
       return;
     }
@@ -110,186 +117,94 @@ function RequestAccess() {
   };
 
   const google = async () => {
+    setError("");
     const result = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth` },
     });
-    if (result.error) toast.error("Google sign-in failed. Use your email instead.");
+    if (result.error) setError("Google sign-in failed. Use your email instead.");
   };
 
   return (
-    <AuthSplit
-      left={
-        <>
-          <h1 className="m-0 max-w-[22ch] text-balance text-[31px] font-bold leading-[1.2] tracking-normal text-white">
-            Accounts are given out by your own team.
-          </h1>
-          <p className="m-0 max-w-[40ch] text-[14px] leading-[1.65] text-dark-text">
-            Nobody buys a seat here and nobody signs up into an empty workspace. You ask, an admin
-            at your company says yes, and you land in their leads with the access they gave you.
-          </p>
-
-          <Chain
-            items={[
-              {
-                number: "1",
-                title: "You send this",
-                note: "name, work email, a password you choose",
-              },
-              {
-                number: "2",
-                title: "An admin sees it in Settings",
-                note: "they approve it and pick what you may do",
-              },
-              {
-                number: "3",
-                title: "You get an email and sign in",
-                note: "straight into their leads, nothing to set up",
-              },
-            ]}
-          />
-
-          <p className="m-0 mt-auto border-t border-dark-line pt-3.5 text-[12px] leading-[1.6] text-dark-muted">
-            Already been sent an invitation? Open the link in that email instead. It skips all of
-            this and puts you straight into the right company.
-          </p>
-        </>
-      }
-      right={
-        <>
-          <div className="flex flex-col gap-1.5">
-            <h2 className="m-0 text-[24px] font-bold tracking-normal text-ink-strong">
-              Ask for an account.
-            </h2>
-            <p className="m-0 text-[13px] text-body-quiet">
-              Use your work address, so the admin recognises you.
-            </p>
-          </div>
-
-          {googleEnabled && (
-            <>
-              <button
-                type="button"
-                onClick={google}
-                className="flex min-h-12 items-center justify-center gap-2.5 rounded-control border border-border-control bg-panel px-4 text-[14px] font-semibold text-ink-strong"
-              >
-                <GoogleMark />
-                Ask with Google
-              </button>
-              <Or />
-            </>
-          )}
-
-          <form onSubmit={submit} className="flex flex-col gap-3.5">
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="su-name" className="text-[12px] font-semibold text-body">
-                Your name
-              </label>
+    <AuthPage fine={<>Invited by your team? Open the link in the invitation instead. It puts you straight into the right company.</>}>
+      <form className="account-form" onSubmit={submit} noValidate>
+        <AuthHead
+          title="Ask for an account"
+          intro="An admin at your company approves it. We email you when they do."
+        />
+        <motion.div layout={!still} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }} className="ob-card auth-card">
+          <div className="auth-fields">
+            {googleEnabled && (
+              <>
+                <button type="button" onClick={google} className="c-button full-width auth-google">
+                  <GoogleMark />
+                  Ask with Google
+                </button>
+                <div className="bw-or"><b>or</b></div>
+              </>
+            )}
+            <Field label="Your name">
               <input
-                id="su-name"
+                name="name"
                 autoComplete="name"
                 required
+                maxLength={200}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="Your full name"
-                className={fieldClass}
               />
-            </span>
-
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="su-email" className="text-[12px] font-semibold text-body">
-                Work email
-              </label>
+            </Field>
+            <Field label="Work email" hint="We match the domain to your company, so its admin gets the request.">
               <input
-                id="su-email"
+                name="email"
                 type="email"
                 autoComplete="username"
                 required
+                maxLength={254}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@yourcompany.be"
-                className={fieldClass}
+                spellCheck={false}
               />
-              <span className="text-[11px] text-caption">
-                We match the domain to a company, so an admin there gets the request.
-              </span>
-            </span>
-
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="su-pw" className="text-[12px] font-semibold text-body">
-                Password
-              </label>
-              <PasswordField
-                id="su-pw"
-                value={password}
-                onChange={setPassword}
+            </Field>
+            <Field label="Password" after={<EyeButton shown={shown} onToggle={() => setShown(!shown)} />}>
+              <input
+                name="password"
+                type={shown ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder="At least 15 characters"
-                minLength={12}
-                shown={shown}
-                onToggle={() => setShown(!shown)}
+                required
+                minLength={PASSWORD_MIN}
+                maxLength={128}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                aria-describedby="request-password-hint"
               />
-              <span className="flex items-center gap-2 pt-0.5">
-                <span aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-sm bg-chip">
-                  <span
-                    className="block h-full rounded-sm"
-                    style={{ width: strength.width, background: strength.ink }}
-                  />
-                </span>
-                <span className="text-[11px] font-semibold" style={{ color: strength.ink }}>
-                  {strength.label}
-                </span>
-              </span>
-            </span>
-
-            <button
-              type="submit"
-              disabled={busy}
-              className={primaryClass}
-              style={{ background: "var(--vsp-accent)" }}
-            >
-              {busy ? "Sending…" : "Send my request"}
+            </Field>
+            <PasswordMeter value={password} id="request-password-hint" />
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="c-button primary full-width" disabled={busy}>
+              {busy ? "Sending…" : "Send request"}
             </button>
-          </form>
-
-          <span className="flex items-start gap-2.5 rounded-panel-inner bg-warn-bg px-3.5 py-3">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--vsp-warn)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="mt-px shrink-0"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-            <span className="text-[12px] leading-[1.6] text-warn">
-              You cannot sign in until someone approves this. We will email you the moment they do,
-              usually the same day.
-            </span>
-          </span>
-
-          <div className="flex flex-col gap-2 border-t border-hairline pt-4">
-            <p className="m-0 text-center text-[13px] text-body-quiet">
-              <Link to="/auth" className="font-semibold">
-                I already have an account
-              </Link>
-            </p>
-            <p className="m-0 text-center text-[12px] text-caption">
-              Nobody at your company uses this yet?{" "}
-              <Link to="/onboarding/account" className="font-semibold">
-                Set it up yourself
-              </Link>{" "}
-              {`instead, free up to ${FREE_LEADS} leads.`}
-            </p>
           </div>
-        </>
-      }
-    />
+        </motion.div>
+        <div className="auth-links">
+          <Link to="/auth" className="auth-text-button">
+            I already have an account
+          </Link>
+        </div>
+        <Link to="/onboarding/account" className="auth-door">
+          <span className="auth-door-icon" aria-hidden="true">
+            <Building2 size={18} />
+          </span>
+          <span className="auth-door-say">
+            <strong>Nobody at your company uses it yet?</strong>
+            <small>{`Start a company, free up to ${FREE_LEADS} leads.`}</small>
+          </span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </form>
+    </AuthPage>
   );
 }

@@ -130,7 +130,7 @@ function Account() {
             <span className="text-[30px] font-bold tracking-normal text-white">Free</span>
             <span
               className="rounded-pill px-2.5 py-1 text-[12px] font-semibold"
-              style={{ background: "var(--vsp-good)", color: "var(--vsp-good-bright)" }}
+              style={{ background: "var(--vsp-good-ink)", color: "var(--vsp-good-bright)" }}
             >
               No card needed
             </span>
@@ -311,7 +311,7 @@ function Account() {
                 height="16"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="var(--vsp-good)"
+                stroke="var(--vsp-good-ink)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"

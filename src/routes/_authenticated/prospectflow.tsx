@@ -30,7 +30,7 @@ const COLUMN_DOT: Record<Stage, string> = {
   engaged: "var(--vsp-stage-engaged)",
   meeting: "var(--vsp-stage-meeting)",
   proposal: "var(--vsp-stage-closing)",
-  won: "var(--vsp-good)",
+  won: "var(--vsp-good-ink)",
   lost: "var(--vsp-bad)",
 };
 
@@ -225,13 +225,13 @@ function ProspectFlow() {
                     />
                     <span
                       className="min-w-0 flex-1 text-[13px] font-bold tracking-normal"
-                      style={closing ? { color: "var(--vsp-good)" } : undefined}
+                      style={closing ? { color: "var(--vsp-good-ink)" } : undefined}
                     >
                       {STAGE_META[step].short}
                     </span>
                     <span
                       className="text-[12px] font-semibold vsp-nums"
-                      style={{ color: closing ? "var(--vsp-good)" : "var(--vsp-text)" }}
+                      style={{ color: closing ? "var(--vsp-good-ink)" : "var(--vsp-text)" }}
                     >
                       {who === "mine" ? `${cards.length} of ${everyone.length}` : cards.length}
                     </span>
@@ -379,7 +379,7 @@ function ProspectFlow() {
             <span
               aria-hidden="true"
               className="size-[7px] rounded-full"
-              style={{ background: "var(--vsp-good)" }}
+              style={{ background: "var(--vsp-good-ink)" }}
             />
             <span className="text-[12px] text-good">Won</span>
             <strong className="text-[14px] font-bold text-good">{won.length}</strong>

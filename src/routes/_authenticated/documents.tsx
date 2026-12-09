@@ -277,7 +277,7 @@ function DocumentsPage() {
               ? "signed and unsigned"
               : `on ${data.filter((g) => g.documents.some((d) => d.category === "contract")).length} companies`
           }
-          ink="var(--vsp-good)"
+          ink="var(--vsp-good-ink)"
         />
       </Panel>
 
@@ -381,7 +381,7 @@ function DocumentsPage() {
                 </Link>
                 <span
                   className="text-[11px]"
-                  style={{ color: won ? "var(--vsp-good)" : "var(--vsp-caption)" }}
+                  style={{ color: won ? "var(--vsp-good-ink)" : "var(--vsp-caption)" }}
                 >
                   {STAGE_META[group.stage as Stage]?.short ?? group.stage}
                   {group.value != null ? ` · ${euro(group.value)}` : ""}
@@ -392,7 +392,7 @@ function DocumentsPage() {
               {group.documents.map((document) => {
                 const skin =
                   document.category === "contract"
-                    ? { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good)" }
+                    ? { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good-ink)" }
                     : { bg: "var(--vsp-accent-tint)", ink: "var(--vsp-accent-ink)" };
                 const by = uploader();
                 return (

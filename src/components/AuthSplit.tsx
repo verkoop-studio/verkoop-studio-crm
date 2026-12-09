@@ -41,7 +41,7 @@ export function Chain({
                   width: item.number ? 30 : 34,
                   height: item.number ? 30 : 34,
                   borderRadius: item.number ? "50%" : 10,
-                  background: last ? "var(--vsp-good)" : "var(--vsp-dark-raised-2)",
+                  background: last ? "var(--vsp-good-ink)" : "var(--vsp-dark-raised-2)",
                   color: last ? "var(--vsp-good-bright)" : "var(--vsp-dark-bright)",
                   fontSize: 12,
                   fontWeight: 700,
@@ -191,5 +191,5 @@ export function passwordStrength(value: string) {
   if (length === 0) return { width: "0%", label: "", ink: "var(--vsp-caption)" };
   if (length < 12) return { width: "28%", label: "Too short", ink: "var(--vsp-bad-ink)" };
   if (length < 15 || variety < 2) return { width: "64%", label: "Good", ink: "#8a5a12" };
-  return { width: "100%", label: "Strong", ink: "var(--vsp-good)" };
+  return { width: "100%", label: "Strong", ink: "var(--vsp-good-ink)" };
 }

@@ -90,11 +90,11 @@
   --vsp-page: #f7f7f8; /* the page behind every panel */
   --vsp-panel: #ffffff; /* a panel */
   --vsp-panel-quiet: #fafafb; /* a panel cell that wants to recede a touch */
-  --vsp-panel-warm: #fffaf2; /* a panel cell reporting a gap */
+  --vsp-panel-warm: #fdf3f3; /* a panel cell reporting a gap */
   --vsp-sunken: #f4f4f6; /* table heads, footers, inputs at rest */
   --vsp-row-hover: #fafafb; /* a table row under the pointer */
   --vsp-border: #e8e8eb; /* the 1px edge of a panel or control */
-  --vsp-border-control: #d9d9de; /* the 1px edge of an input or secondary button */
+  --vsp-border-control: var(--vsp-line-strong); /* the 1px edge of an input or secondary button */
   --vsp-hairline: #efeff1; /* an internal divider: a line, never a gap */
   --vsp-chip: #efeff1; /* segmented tracks, meter tracks, tag fills */
   --vsp-chip-quiet: #f4f4f6; /* a tag fill with no colour of its own */
@@ -122,7 +122,7 @@
   --vsp-ring: #8f8f96;
 
   /* Semantics. good/warn/bad are read as text, so each clears 4.5:1 on its own fill. */
-  --vsp-good: #17663a;
+  --vsp-good: #15924a;
   --vsp-good-bg: #e7f6ed;
   --vsp-good-wash: #f1f9f4;
   --vsp-good-line: #c3e8d1;
@@ -159,17 +159,17 @@
   --vsp-navy-lift: 0 10px 22px -14px rgb(20 19 39 / 0.8);
 
   /* Dark surfaces · summary panels and the sign-in page. Dark in both themes. */
-  --vsp-dark: #141327;
-  --vsp-dark-raised: #1a1942;
-  --vsp-dark-raised-2: #26236a;
-  --vsp-dark-line: #2f2c6e;
-  --vsp-dark-muted: #9aa3e0;
-  --vsp-dark-text: #c1cbff;
-  --vsp-dark-bright: #a8baff;
+  --vsp-dark: #161616;
+  --vsp-dark-raised: #1e1e1e;
+  --vsp-dark-raised-2: #2a2a2a;
+  --vsp-dark-line: #2a2a2a;
+  --vsp-dark-muted: #a4a4a4;
+  --vsp-dark-text: #cfcfcf;
+  --vsp-dark-bright: #b7aee9;
 
   /* Radii */
-  --vsp-radius-panel: 14px;
-  --vsp-radius-panel-inner: 12px;
+  --vsp-radius-panel: 12px;
+  --vsp-radius-panel-inner: 10px;
   --vsp-radius-card: 12px;
   --vsp-radius-raised: 10px;
   --vsp-radius-control: 8px;
@@ -177,30 +177,25 @@
   --vsp-radius-pill: 999px;
 
   /* Controls */
-  --vsp-control-h: 34px; /* minimum height of any control */
-  --vsp-control-h-small: 28px; /* inside a segmented group */
-  --vsp-control-h-primary: 36px; /* a primary button */
-  --vsp-nav-h: 32px;
+  --vsp-control-h: 32px; /* minimum height of any control */
+  --vsp-control-h-small: 26px; /* inside a segmented group */
+  --vsp-control-h-primary: 32px; /* a primary button */
+  --vsp-nav-h: 30px;
 
   /* Elevation. A panel carries a 1px ring, not a drop. */
-  --vsp-shadow-card: 0 1px 2px rgb(16 16 20 / 0.04), 0 0 0 1px rgb(16 16 20 / 0.07);
-  --vsp-shadow-panel: 0 0 0 1px rgb(16 16 20 / 0.06), 0 1px 3px rgb(16 16 20 / 0.04);
-  --vsp-shadow-raised:
-    0 0 0 1px rgb(16 16 20 / 0.08), 0 1px 2px rgb(16 16 20 / 0.06),
-    inset 0 1px 0 rgb(255 255 255 / 0.8);
-  --vsp-shadow-pressed: 0 0 0 1px rgb(16 16 20 / 0.1), inset 0 1px 2px rgb(16 16 20 / 0.08);
-  --vsp-shadow-primary:
-    0 2px 6px rgb(65 36 251 / 0.25), inset 0 4px 6px rgb(255 255 255 / 0.18),
-    inset 0 -8px 14px rgb(0 0 0 / 0.12);
-  --vsp-shadow-menu: 0 16px 40px rgb(16 16 20 / 0.14), 0 0 0 1px rgb(16 16 20 / 0.08);
-  --vsp-shadow-dialog: 0 24px 64px rgb(16 16 20 / 0.18), 0 0 0 1px rgb(16 16 20 / 0.08);
+  --vsp-shadow-card: 0 1px 2px rgb(16 16 20/.04),0 0 0 1px rgb(16 16 20/.07);
+  --vsp-shadow-panel: 0 0 0 1px rgb(16 16 20/.06),0 1px 3px rgb(16 16 20/.04);
+  --vsp-shadow-raised: 0 0 0 1px rgb(16 16 20/.08),0 1px 2px rgb(16 16 20/.06),inset 0 1px 0 rgb(255 255 255/.8);
+  --vsp-shadow-pressed: 0 0 0 1px rgb(16 16 20/.1),inset 0 1px 2px rgb(16 16 20/.08);
+  --vsp-shadow-primary: 0 2px 6px rgb(65 36 251/.25),inset 0 4px 6px rgb(255 255 255/.18),inset 0 -8px 14px rgb(0 0 0/.12);
+  --vsp-shadow-menu: 0 16px 40px rgb(16 16 20/.14),0 0 0 1px rgb(16 16 20/.08);
+  --vsp-shadow-dialog: 0 24px 64px rgb(16 16 20/.18),0 0 0 1px rgb(16 16 20/.08);
   --vsp-shadow-sheet: -18px 0 48px rgb(16 16 20 / 0.16), 0 0 0 1px rgb(16 16 20 / 0.08);
 
   /* Type */
-  --vsp-font:
-    "Clash Display", "Clash Display Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --vsp-font-figure: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --vsp-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --vsp-font: "Clash Display", "Clash Display Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vsp-font-figure: 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;
+  --vsp-mono: 'Geist Mono Variable','Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --vsp-size-caption: 11px;
   --vsp-size-small: 12px;
   --vsp-size-body: 13px;
@@ -210,19 +205,94 @@
   /* Clash Display is drawn tight already, so no step takes negative tracking. */
   --vsp-track-title: 0;
   --vsp-track-heading: 0;
-  --vsp-type-page-size: clamp(24px, 1.2vw + 12px, 30px);
+  --vsp-type-page-size: clamp(26px,1.4vw + 12px,34px);
 
   /* Motion */
-  --vsp-ease-out: cubic-bezier(0.25, 1, 0.5, 1); /* the house ease */
-  --vsp-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
-  --vsp-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
-  --vsp-ease-snap: cubic-bezier(0.22, 1, 0.36, 1); /* entrances */
+  --vsp-ease-out: cubic-bezier(.25,1,.5,1); /* the house ease */
+  --vsp-ease-in: cubic-bezier(.5,0,.75,0);
+  --vsp-ease-in-out: cubic-bezier(.76,0,.24,1);
+  --vsp-ease-snap: cubic-bezier(.22,1,.36,1); /* entrances */
   --vsp-fast: 150ms;
   --vsp-mid: 260ms;
   --vsp-slow: 420ms;
 
   /* Layout */
   --vsp-sidebar-w: 244px;
+  /* The rest of the dashboard's set, so components copied from it find every token. */
+  --vsp-panel-hover: #fafafb;
+  --vsp-line-strong: #d9d9de;
+  --vsp-good-ink: #17663a;
+  --vsp-trend: #00a35a;
+  --vsp-trend-muted: #b9e2cb;
+  --vsp-tag-neutral-bg: #f0f0f2;
+  --vsp-tag-neutral-line: #e0e0e4;
+  --vsp-tag-neutral: #3f3f46;
+  --vsp-tag-green-bg: #e7f6ed;
+  --vsp-tag-green-line: #c3e8d1;
+  --vsp-tag-green: #17663a;
+  --vsp-tag-blue-bg: #e8f0fd;
+  --vsp-tag-blue-line: #c9dafa;
+  --vsp-tag-blue: #1e4fae;
+  --vsp-tag-purple-bg: #eeebff;
+  --vsp-tag-purple-line: #d6cffd;
+  --vsp-tag-purple: #3f2bc2;
+  --vsp-tag-amber-bg: #fdf1e3;
+  --vsp-tag-amber-line: #f6d7b4;
+  --vsp-tag-amber: #8a4b0f;
+  --vsp-tag-red-bg: #fdecec;
+  --vsp-tag-red-line: #f7cccc;
+  --vsp-tag-red: #a32727;
+  --vsp-ch-tiktok: #111827;
+  --vsp-series-revenue: #4124fb;
+  --vsp-series-spend: #b4b4b9;
+  --vsp-bar-mid: #a89cfc;
+  --vsp-chart-1: #4124fb;
+  --vsp-chart-2: #00a35a;
+  --vsp-chart-3: #e8a10c;
+  --vsp-chart-4: #e25c5c;
+  --vsp-chart-5: #a4a4a4;
+  --vsp-grid: #ececef;
+  --vsp-dark-good: #22c55e;
+  --vsp-dark-accent: #b7aee9;
+  --vsp-code-text: #d0d4dd;
+  --vsp-code-comment: #8a8a8a;
+  --vsp-code-tag: #ffffff;
+  --vsp-code-attr: #b7aee9;
+  --vsp-code-string: #b1ebc5;
+  --vsp-code-macro: #fed7aa;
+  --vsp-side-ink: #55555b;
+  --vsp-side-active: #ffffff;
+  --vsp-side-active-shadow: var(--vsp-shadow-raised);
+  --vsp-blur: .36em;
+  --vsp-font-display: var(--vsp-font);
+  --vsp-type-page-weight: 500;
+  --vsp-type-page-lh: 1.05;
+  --vsp-type-page-track: 0;
+  --vsp-type-dialog-size: 24px;
+  --vsp-type-dialog-weight: 500;
+  --vsp-type-dialog-lh: 1.15;
+  --vsp-type-dialog-track: 0;
+  --vsp-type-section-size: 20px;
+  --vsp-type-section-weight: 500;
+  --vsp-type-section-lh: 1.2;
+  --vsp-type-section-track: 0;
+  --vsp-type-card-size: 14px;
+  --vsp-type-card-weight: 600;
+  --vsp-type-card-lh: 1.35;
+  --vsp-type-card-track: 0;
+  --vsp-type-label-size: 12px;
+  --vsp-type-label-weight: 500;
+  --vsp-type-label-lh: 1.3;
+  --vsp-type-label-track: 0;
+  --vsp-type-meta-size: 13px;
+  --vsp-type-meta-weight: 400;
+  --vsp-type-meta-lh: 1.35;
+  --vsp-type-meta-track: 0;
+  --vsp-type-figure-size: 24px;
+  --vsp-type-figure-weight: 500;
+  --vsp-type-figure-lh: 1.1;
+  --vsp-type-figure-track: -0.02em;
+  --vsp-sidebar-rail: 60px;
 }
 
 /* Dark: designed on its own, not inverted. */
@@ -232,12 +302,12 @@
   --vsp-page: #161616;
   --vsp-panel: #1c1c1c;
   --vsp-panel-quiet: #1d1f23;
-  --vsp-panel-warm: #2a221b;
+  --vsp-panel-warm: #2a1d1e;
   --vsp-sunken: #1a1a1a;
   --vsp-row-hover: #21242a;
-  --vsp-border: #262626;
-  --vsp-border-control: #333333;
-  --vsp-hairline: #262626;
+  --vsp-border: #232323;
+  --vsp-border-control: var(--vsp-line-strong);
+  --vsp-hairline: #232323;
   --vsp-chip: #2a2a2a;
   --vsp-chip-quiet: #232323;
   --vsp-wash: #232323;
@@ -260,7 +330,7 @@
   --vsp-accent-soft: #6a55ff;
   --vsp-ring: #676767;
 
-  --vsp-good: #86e0a8;
+  --vsp-good: #22c55e;
   --vsp-good-bg: #1f3a2d;
   --vsp-good-wash: #1a2a22;
   --vsp-good-line: #275137;
@@ -284,20 +354,54 @@
   --vsp-bar-low: #2e2a4a;
   --vsp-bar-peak: #6a55ff;
 
-  --vsp-shadow-card:
-    0 4px 4px rgb(15 15 15 / 0.24), 0 0 0 1px #0e0e0e, inset 0 1px 0 rgb(255 255 255 / 0.06),
-    inset 0 0 0 1px rgb(255 255 255 / 0.06);
-  --vsp-shadow-panel: 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 3px rgb(0 0 0 / 0.4);
-  --vsp-shadow-raised:
-    0 0 0 1px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.1),
-    inset 0 0 0 1px rgb(255 255 255 / 0.06);
-  --vsp-shadow-pressed: 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 1px 2px rgb(0 0 0 / 0.4);
-  --vsp-shadow-primary:
-    0 4px 10px rgb(0 0 0 / 0.35), inset 0 4px 6px rgb(255 255 255 / 0.16),
-    inset 0 -8px 14px rgb(0 0 0 / 0.15);
-  --vsp-shadow-menu: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 0 1px #0e0e0e;
-  --vsp-shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.6), 0 0 0 1px #0e0e0e;
+  --vsp-shadow-card: 0 4px 4px rgb(15 15 15/.24),0 0 0 1px #0e0e0e,inset 0 1px 0 rgb(255 255 255/.06),inset 0 0 0 1px rgb(255 255 255/.06);
+  --vsp-shadow-panel: 0 0 0 1px rgb(255 255 255/.05),0 1px 3px rgb(0 0 0/.4);
+  --vsp-shadow-raised: 0 0 0 1px rgb(0 0 0/.4),inset 0 1px 0 rgb(255 255 255/.1),inset 0 0 0 1px rgb(255 255 255/.06);
+  --vsp-shadow-pressed: 0 0 0 1px rgb(0 0 0/.5),inset 0 1px 2px rgb(0 0 0/.4);
+  --vsp-shadow-primary: 0 4px 10px rgb(0 0 0/.35),inset 0 4px 6px rgb(255 255 255/.16),inset 0 -8px 14px rgb(0 0 0/.15);
+  --vsp-shadow-menu: 0 16px 40px rgb(0 0 0/.5),0 0 0 1px #0e0e0e;
+  --vsp-shadow-dialog: 0 24px 64px rgb(0 0 0/.6),0 0 0 1px #0e0e0e;
   --vsp-shadow-sheet: -18px 0 48px rgb(0 0 0 / 0.5), 0 0 0 1px #0e0e0e;
+  /* The rest of the dashboard's set, so components copied from it find every token. */
+  --vsp-panel-hover: #21242a;
+  --vsp-line-strong: #2e2e2e;
+  --vsp-good-ink: #86e0a8;
+  --vsp-trend: #00b562;
+  --vsp-trend-muted: #395e4d;
+  --vsp-tag-neutral-bg: #2a2a2a;
+  --vsp-tag-neutral-line: #363636;
+  --vsp-tag-neutral: #cfcfcf;
+  --vsp-tag-green-bg: #1f3a2d;
+  --vsp-tag-green-line: #275137;
+  --vsp-tag-green: #b1ebc5;
+  --vsp-tag-blue-bg: #1d2b3e;
+  --vsp-tag-blue-line: #23354c;
+  --vsp-tag-blue: #bfdbfe;
+  --vsp-tag-purple-bg: #231f3a;
+  --vsp-tag-purple-line: #4b437b;
+  --vsp-tag-purple: #b7aee9;
+  --vsp-tag-amber-bg: #31221b;
+  --vsp-tag-amber-line: #6c4830;
+  --vsp-tag-amber: #fed7aa;
+  --vsp-tag-red-bg: #3e1d1e;
+  --vsp-tag-red-line: #4c2324;
+  --vsp-tag-red: #febfc6;
+  --vsp-ch-tiktok: #e9e9ee;
+  --vsp-series-revenue: #6a55ff;
+  --vsp-series-spend: #5a5a5e;
+  --vsp-bar-mid: #4b437b;
+  --vsp-chart-1: #6a55ff;
+  --vsp-chart-2: #00b562;
+  --vsp-chart-3: #fbbf24;
+  --vsp-chart-4: #f97373;
+  --vsp-chart-5: #a4a4a4;
+  --vsp-grid: #262626;
+  --vsp-dark: #111112;
+  --vsp-dark-raised: #1b1d20;
+  --vsp-dark-raised-2: #2a2a2a;
+  --vsp-side-ink: #8f8f8f;
+  --vsp-side-active: #2a2a2a;
+  --vsp-side-active-shadow: 0 0 0 1px rgb(0 0 0/.4),inset 0 1px 0 rgb(255 255 255/.1),inset 0 0 0 1px rgb(255 255 255/.06);
 }
 
 /*
@@ -322,7 +426,7 @@
   --accent-foreground: var(--vsp-accent-ink);
   --destructive: var(--vsp-bad);
   --destructive-foreground: #ffffff;
-  --success: var(--vsp-good);
+  --success: var(--vsp-good-ink);
   --success-foreground: #ffffff;
   --warning: var(--vsp-warn-bg);
   --warning-foreground: var(--vsp-warn);
@@ -426,7 +530,7 @@
   --color-accent-tint-line: var(--vsp-accent-tint-line);
   --color-accent-ink: var(--vsp-accent-ink);
   --color-accent-soft: var(--vsp-accent-soft);
-  --color-good: var(--vsp-good);
+  --color-good: var(--vsp-good-ink);
   --color-good-bg: var(--vsp-good-bg);
   --color-good-wash: var(--vsp-good-wash);
   --color-good-line: var(--vsp-good-line);

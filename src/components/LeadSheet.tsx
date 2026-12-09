@@ -423,7 +423,7 @@ function ValueAndStage({
                 style={{
                   background:
                     lead.stage === "won"
-                      ? "var(--vsp-good)"
+                      ? "var(--vsp-good-ink)"
                       : index < current
                         ? "var(--vsp-stage-bar)"
                         : index === current && !closed
@@ -453,7 +453,7 @@ function ValueAndStage({
                 style={{
                   background: on
                     ? good
-                      ? "var(--vsp-good)"
+                      ? "var(--vsp-good-ink)"
                       : "var(--vsp-bad-bg)"
                     : "var(--vsp-panel)",
                   borderColor: good ? "var(--vsp-good-line)" : "var(--vsp-bad-line)",
@@ -462,7 +462,7 @@ function ValueAndStage({
                       ? "#ffffff"
                       : "var(--vsp-bad-ink)"
                     : good
-                      ? "var(--vsp-good)"
+                      ? "var(--vsp-good-ink)"
                       : "var(--vsp-bad-ink)",
                 }}
               >
@@ -845,7 +845,7 @@ function Paperwork({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
       {documents.map((document) => {
         const skin =
           document.category === "contract"
-            ? { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good)" }
+            ? { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good-ink)" }
             : { bg: "var(--vsp-accent-tint)", ink: "var(--vsp-accent-ink)" };
         return (
           <button

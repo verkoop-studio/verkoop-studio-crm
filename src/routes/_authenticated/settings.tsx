@@ -418,13 +418,13 @@ function PerformanceRow({ isAdmin }: { isAdmin: boolean }) {
             className="flex items-center gap-[7px] rounded-pill px-[11px] py-[5px] text-[12px] font-semibold"
             style={{
               background: connected ? "var(--vsp-good-bg)" : "var(--vsp-chip-quiet)",
-              color: connected ? "var(--vsp-good)" : "var(--vsp-caption)",
+              color: connected ? "var(--vsp-good-ink)" : "var(--vsp-caption)",
             }}
           >
             <span
               aria-hidden="true"
               className="size-1.5 rounded-full"
-              style={{ background: connected ? "var(--vsp-good)" : "var(--vsp-caption)" }}
+              style={{ background: connected ? "var(--vsp-good-ink)" : "var(--vsp-caption)" }}
             />
             {connected ? "Connected" : "Not connected"}
           </span>
@@ -750,7 +750,7 @@ function PendingRow({ requests }: { requests: PendingRequest[] }) {
             type="button"
             onClick={() => setOpen(!open)}
             className="min-h-10 rounded-control px-[13px] text-[12px] font-semibold text-white"
-            style={{ background: "var(--vsp-good)" }}
+            style={{ background: "var(--vsp-good-ink)" }}
           >
             {open ? "Close" : "Review them"}
           </button>
@@ -793,7 +793,7 @@ function PendingRow({ requests }: { requests: PendingRequest[] }) {
                   decide.mutate({ requestId: request.id, userId: request.user_id, yes: true })
                 }
                 className="min-h-10 rounded-control px-[13px] text-[12px] font-semibold text-white"
-                style={{ background: "var(--vsp-good)" }}
+                style={{ background: "var(--vsp-good-ink)" }}
               >
                 Give them an account
               </button>
@@ -1195,7 +1195,7 @@ function Confirm({
               onClick={onConfirm}
               className="min-h-11 rounded-control px-4 text-[13px] font-semibold text-white"
               style={{
-                background: tone === "bad" ? "var(--vsp-bad)" : "var(--vsp-good)",
+                background: tone === "bad" ? "var(--vsp-bad)" : "var(--vsp-good-ink)",
               }}
             >
               {confirmLabel}

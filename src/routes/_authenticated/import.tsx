@@ -316,7 +316,7 @@ function ImportPage() {
           className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px]"
           style={{
             background: file ? "var(--vsp-good-bg)" : "var(--vsp-chip-quiet)",
-            color: file ? "var(--vsp-good)" : "var(--vsp-caption)",
+            color: file ? "var(--vsp-good-ink)" : "var(--vsp-caption)",
           }}
         >
           <svg

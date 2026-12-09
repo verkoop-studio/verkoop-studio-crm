@@ -119,8 +119,8 @@ export const STAGE_SKIN: Record<Stage, StageSkin> = {
     dot: "var(--vsp-stage-engaged)",
   },
   meeting: { bg: "var(--vsp-warn-bg)", ink: "var(--vsp-warn)", dot: "var(--vsp-stage-meeting)" },
-  proposal: { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good)", dot: "var(--vsp-stage-closing)" },
-  won: { bg: "var(--vsp-good)", ink: "#ffffff", dot: "var(--vsp-good-bright)" },
+  proposal: { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good-ink)", dot: "var(--vsp-stage-closing)" },
+  won: { bg: "var(--vsp-good-ink)", ink: "#ffffff", dot: "var(--vsp-good-bright)" },
   lost: { bg: "var(--vsp-bad-bg)", ink: "var(--vsp-bad-ink)", dot: "var(--vsp-bad)" },
 };
 
@@ -150,7 +150,7 @@ export function StageBadge({ stage }: { stage: string }) {
 
 const OWNER_SKINS: { bg: string; ink: string }[] = [
   { bg: "var(--vsp-chip)", ink: "var(--vsp-accent-ink)" },
-  { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good)" },
+  { bg: "var(--vsp-good-bg)", ink: "var(--vsp-good-ink)" },
   { bg: "var(--vsp-warn-bg)", ink: "var(--vsp-warn)" },
   { bg: "var(--vsp-accent-tint)", ink: "var(--vsp-accent-ink)" },
 ];

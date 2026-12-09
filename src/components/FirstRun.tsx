@@ -244,7 +244,7 @@ export function FirstRun() {
               <span
                 aria-hidden="true"
                 className="flex size-6 shrink-0 items-center justify-center rounded-control bg-white"
-                style={{ color: step.done ? "var(--vsp-good)" : "var(--vsp-accent-ink)" }}
+                style={{ color: step.done ? "var(--vsp-good-ink)" : "var(--vsp-accent-ink)" }}
               >
                 <svg
                   width="13"
@@ -304,7 +304,7 @@ export function FirstRun() {
             <span
               className="text-[12px] leading-[1.5]"
               style={{
-                color: kpi.kind === "fine" ? "var(--vsp-good)" : "var(--vsp-caption)",
+                color: kpi.kind === "fine" ? "var(--vsp-good-ink)" : "var(--vsp-caption)",
               }}
             >
               {kpi.why}

@@ -207,7 +207,7 @@ function Dashboard() {
           label="Win rate"
           value={closed.length ? `${Math.round((won.length / closed.length) * 100)}%` : "—"}
           note={`${won.length} won / ${closed.length} closed`}
-          ink="var(--vsp-good)"
+          ink="var(--vsp-good-ink)"
         />
         <Kpi
           label="Needs follow-up"

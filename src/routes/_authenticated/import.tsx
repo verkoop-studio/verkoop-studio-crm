@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "motion/react";
+import { Check } from "@/components/kit/icons";
+import { Select } from "@/components/kit/select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -64,9 +67,14 @@ async function loadImportCandidates() {
  * thirty days: every row it creates carries its batch, and undoing the batch
  * puts those leads in the bin with their history intact.
  */
+const SLIDE = { type: "spring" as const, stiffness: 520, damping: 40, mass: 0.6 };
+
 function ImportPage() {
+  const still = useReducedMotion() ?? false;
+  const [tab, setTab] = useState<"new" | "history">("new");
   const queryClient = useQueryClient();
   const { data: me } = useCurrentUser();
+  const [dragOver, setDragOver] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<{ name: string; delimiter: string } | null>(null);
@@ -278,39 +286,66 @@ function ImportPage() {
   return (
     <div className="flex flex-col gap-3.5">
       {/* Head */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to="/leads"
-          aria-label="Back to leads"
-          className="flex size-9 shrink-0 items-center justify-center rounded-control border border-border bg-panel text-body no-underline"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M19 12H6M11 18l-6-6 6-6" />
-          </svg>
-        </Link>
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-px">
-          <h1 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">
-            Import a list
-          </h1>
-          <span className="text-[12px] text-body-quiet">
-            A CSV from a trade show, LinkedIn or a scraper. Map it once and we remember the mapping
-            for next time.
-          </span>
+      <header className="c-page-head">
+        <div>
+          <h1 className="c-page-title">Import</h1>
+          <p className="c-page-sub">A CSV or Excel file. Map the columns once and we remember them.</p>
         </div>
+        <Link to="/leads" className="c-button quiet">
+          Back to leads
+        </Link>
+      </header>
+
+      <div className="c-tabs c-tabs-ruled" role="tablist" aria-label="Import">
+        {(
+          [
+            ["new", "New import"],
+            ["history", "History"],
+          ] as const
+        ).map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} className="c-tab" onClick={() => setTab(key)}>
+            <span className="c-tab-label" data-text={label}>
+              {label}
+            </span>
+            {key === "history" && <span className="c-tab-count">{batches.length}</span>}
+            {tab === key && <motion.span layoutId="import-tab-line" className="c-tab-line" transition={still ? { duration: 0 } : SLIDE} />}
+          </button>
+        ))}
       </div>
 
+      {tab === "new" && (
+        <ol className="imp-steps" aria-label="Import steps">
+          {["Choose a file", "Match the columns", "Import"].map((label, i) => {
+            const at = !file ? 0 : mapping.includes("company") ? 2 : 1;
+            return (
+              <li key={label} data-state={i < at ? "done" : i === at ? "now" : "next"}>
+                <b>{i < at ? <Check size={11} /> : i + 1}</b>
+                {label}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {tab === "new" && (
+      <>
       {/* The file */}
-      <div className="flex flex-wrap items-center gap-3.5 rounded-panel border border-border bg-panel px-[18px] py-[15px]">
+      <div
+        className="imp-drop"
+        data-file={file ? "" : undefined}
+        data-over={dragOver || undefined}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragOver(false);
+          const dropped = event.dataTransfer.files?.[0];
+          if (dropped) void onFile(dropped);
+        }}
+      >
         <span
           aria-hidden="true"
           className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px]"
@@ -354,7 +389,7 @@ function ImportPage() {
               ? `${rows.length} rows, ${headers.length} columns, separated by ${
                   DELIMITER_NAME[file.delimiter] ?? "commas"
                 }`
-              : "A CSV export, up to a few thousand rows at a time."}
+              : "Drop a CSV here, or choose one. Up to a few thousand rows at a time."}
           </span>
         </span>
         <input
@@ -370,7 +405,7 @@ function ImportPage() {
         />
         <label
           htmlFor="csv"
-          className="min-h-10 cursor-pointer rounded-control border border-border-control bg-panel px-3.5 py-2.5 text-[13px] font-semibold text-ink"
+          className={file ? "c-button" : "c-button primary"}
         >
           {file ? "Choose another file" : "Choose a file"}
         </label>
@@ -453,7 +488,7 @@ function ImportPage() {
                           <label htmlFor={`map-${index}`} className="sr-only">
                             What {header} becomes
                           </label>
-                          <select
+                          <Select
                             id={`map-${index}`}
                             value={field}
                             onChange={(event) => {
@@ -461,14 +496,7 @@ function ImportPage() {
                               next[index] = event.target.value as ImportFieldKey | "";
                               remember(next);
                             }}
-                            className="min-h-[38px] w-full max-w-[230px] rounded-control border bg-panel pl-[11px] pr-9 text-[13px]"
-                            style={{
-                              borderColor: required
-                                ? "var(--vsp-accent)"
-                                : "var(--vsp-border-control)",
-                              color: out ? "var(--vsp-ink)" : "var(--vsp-disabled)",
-                              fontWeight: required ? 600 : 500,
-                            }}
+                            className={`c-select-fill${required ? " is-key" : ""}${out ? "" : " is-skip"}`}
                           >
                             <option value="">Leave it out</option>
                             {IMPORT_FIELDS.map((item) => (
@@ -480,7 +508,7 @@ function ImportPage() {
                                 {item.label}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         </td>
                       </tr>
                     );
@@ -501,11 +529,11 @@ function ImportPage() {
                 <label htmlFor="im-owner" className="sr-only">
                   Owner
                 </label>
-                <select
+                <Select
                   id="im-owner"
                   value={owner}
                   onChange={(event) => setOwner(event.target.value)}
-                  className="min-h-10 flex-[0_1_200px] rounded-control border border-border-control bg-panel pl-3 pr-9 text-[13px]"
+                  className="c-select-fill"
                 >
                   <option value="split">Split across the team</option>
                   {members.map((member) => (
@@ -514,7 +542,7 @@ function ImportPage() {
                     </option>
                   ))}
                   <option value="nobody">Nobody yet</option>
-                </select>
+                </Select>
               </SettingRow>
 
               <SettingRow
@@ -524,18 +552,18 @@ function ImportPage() {
                 <label htmlFor="im-stage" className="sr-only">
                   Stage
                 </label>
-                <select
+                <Select
                   id="im-stage"
                   value={stage}
                   onChange={(event) => setStage(event.target.value as Stage)}
-                  className="min-h-10 flex-[0_1_200px] rounded-control border border-border-control bg-panel pl-3 pr-9 text-[13px]"
+                  className="c-select-fill"
                 >
                   {PIPELINE_STEPS.slice(0, 2).map((step) => (
                     <option key={step} value={step}>
                       {STAGE_META[step].short}
                     </option>
                   ))}
-                </select>
+                </Select>
               </SettingRow>
 
               <SettingRow
@@ -633,8 +661,15 @@ function ImportPage() {
         </>
       )}
 
+      </>
+      )}
+
+      {tab === "history" && batches.length === 0 && (
+        <p className="c-empty-row">Nothing imported yet. Lists you import show here, with an undo for 30 days.</p>
+      )}
+
       {/* Import history, which is what makes the undo line true */}
-      {batches.length > 0 && (
+      {tab === "history" && batches.length > 0 && (
         <Panel className="flex flex-col">
           <span className="block border-b border-hairline px-[18px] pb-3 pt-[15px] text-[15px] font-semibold tracking-normal">
             What you imported before

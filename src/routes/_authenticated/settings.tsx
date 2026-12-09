@@ -1,4 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "motion/react";
+import { Field } from "@/components/bencho/field";
+import { SlideConfirm } from "@/components/bencho/slide-confirm";
+import { DEFAULT_THEMES, ThemeSelector } from "@/components/rare/theme-selector";
+import { Eye, EyeOff } from "@/components/kit/icons";
+import { applyTheme, readTheme } from "@/components/theme";
+import { Select } from "@/components/kit/select";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -26,13 +34,17 @@ import {
 } from "@/lib/team.functions";
 import { OPEN_STAGES, ROLES, labelFor, type Role, type Stage } from "@/lib/sales";
 
+type SettingsTab = "general" | "team" | "integrations";
+
 export const Route = createFileRoute("/_authenticated/settings")({
+  validateSearch: (search: Record<string, unknown>): { tab?: SettingsTab | undefined } =>
+    search["tab"] === "team" || search["tab"] === "integrations" ? { tab: search["tab"] } : {},
   head: () => ({
     meta: [
-      { title: "Settings and team | Sales" },
+      { title: "Settings | Sales" },
       {
         name: "description",
-        content: "Everything about this company, in one list. Nothing is hidden behind a tab.",
+        content: "Your account, your company, your team and what connects to it.",
       },
     ],
   }),
@@ -67,72 +79,203 @@ function SettingsPage() {
     },
   });
 
+  const tab: SettingsTab = Route.useSearch().tab ?? "general";
+  const navigate = Route.useNavigate();
+  const still = useReducedMotion() ?? false;
+  const tabs: [SettingsTab, string, number | null][] = [
+    ["general", "General", null],
+    ["team", "Team", isAdmin && pendingRequests.length ? pendingRequests.length : null],
+    ["integrations", "Integrations", null],
+  ];
+
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-0.5">
-          <h1 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">
-            Settings and team
-          </h1>
-          <span className="text-[12px] text-body-quiet">
-            {`Everything about ${
-              company?.name ?? "this company"
-            }, in one list. Nothing is hidden behind a tab.`}
-          </span>
+    <div className="c-page-stack">
+      <header className="c-page-head">
+        <div>
+          <h1 className="c-page-title">Settings</h1>
+          <p className="c-page-sub">{company?.name ?? ""}</p>
         </div>
-        {pendingRequests.length > 0 && (
-          <span className="flex items-center gap-[7px] rounded-control border border-warn-line bg-warn-bg px-3 py-[7px] text-[12px] text-warn">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 9v4M12 17h.01" />
-              <circle cx="12" cy="12" r="9" />
-            </svg>
-            {`${pendingRequests.length} ${
-              pendingRequests.length === 1 ? "person is" : "people are"
-            } waiting for an account`}
-          </span>
+      </header>
+
+      <div className="c-tabs c-tabs-ruled" role="tablist" aria-label="Settings">
+        {tabs.map(([key, label, count]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className="c-tab"
+            onClick={() => void navigate({ search: key === "general" ? {} : { tab: key } })}
+          >
+            <span className="c-tab-label" data-text={label}>
+              {label}
+            </span>
+            {count != null && <span className="c-tab-count is-alert">{count}</span>}
+            {tab === key && (
+              <motion.span
+                layoutId="settings-tab-line"
+                className="c-tab-line"
+                transition={still ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40, mass: 0.6 }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <motion.div
+        key={tab}
+        className="set-pane"
+        initial={still ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {tab === "general" && (
+          <>
+            <section className="set-card">
+              <GroupLabel first>You</GroupLabel>
+              <YouRows />
+            </section>
+            <section className="set-card">
+              <GroupLabel first>Company</GroupLabel>
+              <CompanyNameRow name={company?.name ?? ""} isAdmin={isAdmin} />
+              <LanguageRow />
+              <PlanRow />
+            </section>
+            <section className="set-card set-danger">
+              <RemoveCompanyRow companyName={company?.name ?? "this company"} isAdmin={isAdmin} />
+            </section>
+          </>
         )}
-      </div>
-
-      <div className="flex flex-col overflow-hidden rounded-panel border border-border bg-panel">
-        <GroupLabel first>Company</GroupLabel>
-        <CompanyNameRow name={company?.name ?? ""} isAdmin={isAdmin} />
-        <LanguageRow />
-        <WebsiteFormRow isAdmin={isAdmin} />
-        <PerformanceRow isAdmin={isAdmin} />
-
-        <GroupLabel>Plan</GroupLabel>
-        <PlanRow />
-
-        <GroupLabel>People</GroupLabel>
-        <RolesRow />
-        <PeopleRows isAdmin={isAdmin} meId={me?.id ?? null} />
-        {isAdmin && pendingRequests.length > 0 && <PendingRow requests={pendingRequests} />}
-        {isAdmin && <InviteRow />}
-        {isAdmin && <OpenInvitationsRow />}
-
-        <GroupLabel>Assistants</GroupLabel>
-        <AssistantsRow />
-        <ScopesRow />
-
-        <RemoveCompanyRow companyName={company?.name ?? "this company"} isAdmin={isAdmin} />
-      </div>
-
-      <span className="text-[11px] leading-[1.6] text-caption">
-        Team used to be its own page. It is one group in this list now, because a company with three
-        people does not need a second screen to manage them, and the app still redirects the old
-        link here.
-      </span>
+        {tab === "team" && (
+          <section className="set-card">
+            <GroupLabel first>People</GroupLabel>
+            <RolesRow />
+            <PeopleRows isAdmin={isAdmin} meId={me?.id ?? null} />
+            {isAdmin && pendingRequests.length > 0 && <PendingRow requests={pendingRequests} />}
+            {isAdmin && <InviteRow />}
+            {isAdmin && <OpenInvitationsRow />}
+          </section>
+        )}
+        {tab === "integrations" && (
+          <>
+            <section className="set-card" id="website-form">
+              <GroupLabel first>Lead sources</GroupLabel>
+              <WebsiteFormRow isAdmin={isAdmin} />
+              <PerformanceRow isAdmin={isAdmin} />
+            </section>
+            <section className="set-card">
+              <GroupLabel first>Assistants</GroupLabel>
+              <AssistantsRow />
+              <ScopesRow />
+            </section>
+          </>
+        )}
+      </motion.div>
     </div>
+  );
+}
+
+/* ── You: profile, password, other devices, appearance ────────────────────── */
+
+function YouRows() {
+  const { data: me } = useCurrentUser();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [password, setPassword] = useState("");
+  const [shown, setShown] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  useEffect(() => setTheme(readTheme()), []);
+
+  const changePassword = async () => {
+    setError("");
+    if (password.length < 12) {
+      setError("Use at least 12 characters.");
+      return;
+    }
+    setSaving(true);
+    const { error: failed } = await supabase.auth.updateUser({ password });
+    setSaving(false);
+    if (failed) {
+      setError(failed.message);
+      return;
+    }
+    setPassword("");
+    toast.success("Password changed");
+  };
+
+  const signOutOthers = async () => {
+    const { error: failed } = await supabase.auth.signOut({ scope: "others" });
+    if (failed) toast.error(failed.message);
+    else toast.success("Signed out on every other device");
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    queryClient.clear();
+    void navigate({ to: "/auth" });
+  };
+
+  return (
+    <>
+      <Row title={me?.fullName ?? "Your name"} note={me?.email ?? ""}>
+        <span className="set-role">{me?.roles.includes("admin") ? "Admin" : "Sales rep"}</span>
+      </Row>
+      <Row title="Password" note="At least 12 characters. 15 or more is stronger.">
+        <span className="set-password">
+          <Field
+            label="New password"
+            after={
+              <button
+                type="button"
+                className="c-field-eye"
+                data-show={shown}
+                aria-label={shown ? "Hide password" : "Show password"}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => setShown(!shown)}
+              >
+                <Eye size={16} aria-hidden="true" />
+                <EyeOff size={16} aria-hidden="true" />
+              </button>
+            }
+          >
+            <input
+              type={shown ? "text" : "password"}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </Field>
+          <button type="button" className="c-button" disabled={saving || !password} onClick={() => void changePassword()}>
+            {saving ? "Saving…" : "Change"}
+          </button>
+        </span>
+        {error && (
+          <p className="auth-error set-error" role="alert">
+            {error}
+          </p>
+        )}
+      </Row>
+      <Row title="Other devices" note="Sign out everywhere except here.">
+        <button type="button" className="c-button" onClick={() => void signOutOthers()}>
+          Sign out other devices
+        </button>
+      </Row>
+      <Row title="Appearance" note="Light or dark, on this device.">
+        <ThemeSelector
+          themes={DEFAULT_THEMES}
+          value={theme}
+          onChange={(value) => {
+            applyTheme(value as "light" | "dark");
+            setTheme(value as "light" | "dark");
+          }}
+        />
+      </Row>
+      <Row title="Sign out" note="On this device. Your data stays as it is.">
+        <SlideConfirm label="Slide to sign out" doneLabel="Signing out" onConfirm={() => void signOut()} />
+      </Row>
+    </>
   );
 }
 
@@ -177,8 +320,7 @@ function Row({
 
 const control =
   "min-h-10 rounded-control border border-border-control bg-panel px-3 text-[13px] text-ink";
-const quietButton =
-  "min-h-10 rounded-control border border-border-control bg-panel px-[13px] text-[12px] font-semibold text-ink";
+const quietButton = "c-button";
 
 /* ── Company ──────────────────────────────────────────────────────────────── */
 
@@ -231,15 +373,16 @@ function LanguageRow() {
       <label htmlFor="st-lang" className="sr-only">
         Language
       </label>
-      <select
+      <Select
         id="st-lang"
         value={language}
-        onChange={(event) => setLanguage(event.target.value as "nl" | "en")}
-        className={`${control} flex-[0_1_260px] pr-9`}
+        onChange={(event) => setLanguage(event.target.value as "nl" | "en" | "fr")}
+        className="c-select-fill"
       >
-        <option value="nl">Nederlands</option>
         <option value="en">English</option>
-      </select>
+        <option value="fr">Français</option>
+        <option value="nl">Nederlands</option>
+      </Select>
     </Row>
   );
 }
@@ -593,19 +736,19 @@ function PeopleRows({ isAdmin, meId }: { isAdmin: boolean; meId: string | null }
             <label htmlFor={`role-${member.id}`} className="sr-only">
               Role for {name}
             </label>
-            <select
+            <Select
               id={`role-${member.id}`}
               value={member.role}
               disabled={!isAdmin || you || setRole.isPending}
               onChange={(e) => setRole.mutate({ userId: member.id, role: e.target.value as Role })}
-              className={`${control} min-h-[38px] flex-[0_1_170px] pr-9`}
+              className="c-select-fill"
             >
               {ROLES.map((role) => (
                 <option key={role.value} value={role.value}>
                   {role.label}
                 </option>
               ))}
-            </select>
+            </Select>
             <button
               type="button"
               aria-label={you ? "You cannot remove yourself" : `Remove ${name}`}
@@ -741,16 +884,14 @@ function PendingRow({ requests }: { requests: PendingRequest[] }) {
           <button
             type="button"
             onClick={() => setDeclineAll(true)}
-            className={quietButton}
-            style={{ color: "var(--vsp-text)" }}
+            className="c-button quiet small"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="min-h-10 rounded-control px-[13px] text-[12px] font-semibold text-white"
-            style={{ background: "var(--vsp-good-ink)" }}
+            className="c-button primary small"
           >
             {open ? "Close" : "Review them"}
           </button>
@@ -792,8 +933,7 @@ function PendingRow({ requests }: { requests: PendingRequest[] }) {
                 onClick={() =>
                   decide.mutate({ requestId: request.id, userId: request.user_id, yes: true })
                 }
-                className="min-h-10 rounded-control px-[13px] text-[12px] font-semibold text-white"
-                style={{ background: "var(--vsp-good-ink)" }}
+                className="c-button primary small"
               >
                 Give them an account
               </button>
@@ -880,23 +1020,22 @@ function InviteRow() {
           <label htmlFor="st-invite-role" className="sr-only">
             Their role
           </label>
-          <select
+          <Select
             id="st-invite-role"
             value={role}
             onChange={(e) => setRole(e.target.value as Role)}
-            className={`${control} flex-[0_1_140px] pr-9`}
+            className="c-select-fill"
           >
             {ROLES.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </Select>
           <button
             type="submit"
             disabled={!email.trim() || send.isPending}
-            className="min-h-10 rounded-control px-[15px] text-[13px] font-semibold text-white shadow-raised disabled:opacity-50"
-            style={{ background: "var(--vsp-accent)" }}
+            className="c-button primary"
           >
             {send.isPending ? "Sending…" : "Send the invite"}
           </button>

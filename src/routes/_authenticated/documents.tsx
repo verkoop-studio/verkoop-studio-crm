@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "motion/react";
+import { Search, Upload } from "@/components/kit/icons";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -30,7 +32,10 @@ const GROUPS_SHOWN = 8;
  * and appears here, so there is no second filing system to keep in step. Each
  * group therefore names its lead, its stage and its value, and links back.
  */
+const SLIDE = { type: "spring" as const, stiffness: 520, damping: 40, mass: 0.6 };
+
 function DocumentsPage() {
+  const still = useReducedMotion() ?? false;
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("all");
   const [ascending, setAscending] = useState(true);
@@ -159,101 +164,48 @@ function DocumentsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
-      {/*
-       * The canvas gives this screen no visible title — it opens straight on
-       * its controls — but a page still needs a heading to be navigable by
-       * anything other than sight. Hidden, so the drawing is unchanged and
-       * the document still has a top to it.
-       */}
-      <h1 className="sr-only">Quotes and contracts</h1>
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="relative flex min-w-[190px] flex-[0_1_300px]">
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--vsp-caption)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.2-3.2" />
-          </svg>
-          <label htmlFor="doc-search" className="sr-only">
-            Search company or document
-          </label>
+    <div className="c-page-stack">
+      <header className="c-page-head">
+        <h1 className="c-page-title">Documents</h1>
+        <Link to="/leads" className="c-button primary">
+          <Upload size={15} aria-hidden="true" />
+          Upload to a lead
+        </Link>
+      </header>
+
+      <div className="c-tabs c-tabs-ruled" role="tablist" aria-label="Document type">
+        {(
+          [
+            ["all", "All", everything.length],
+            ["quotes", "Quotes", quotes],
+            ["contracts", "Contracts", contracts],
+          ] as const
+        ).map(([key, label, count]) => (
+          <button key={key} type="button" role="tab" aria-selected={kind === key} className="c-tab" onClick={() => setKind(key)}>
+            <span className="c-tab-label" data-text={label}>
+              {label}
+            </span>
+            <span className="c-tab-count">{count}</span>
+            {kind === key && <motion.span layoutId="doc-tab-line" className="c-tab-line" transition={still ? { duration: 0 } : SLIDE} />}
+          </button>
+        ))}
+      </div>
+
+      <div className="c-toolbar">
+        <label className="c-search">
+          <Search size={15} aria-hidden="true" />
           <input
             id="doc-search"
             type="search"
+            aria-label="Search company or document"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search company or document"
-            className="min-h-10 w-full rounded-control border border-border bg-panel py-2.5 pl-[34px] pr-[13px] text-[13px] text-ink"
           />
-        </span>
-
-        <Segmented<Kind>
-          label="Document type"
-          value={kind}
-          onChange={setKind}
-          options={[
-            { value: "all", label: "Everything" },
-            { value: "quotes", label: "Quotes" },
-            { value: "contracts", label: "Contracts" },
-          ]}
-        />
-
-        <button
-          type="button"
-          onClick={() => setAscending(!ascending)}
-          aria-pressed={!ascending}
-          className="flex min-h-10 items-center gap-2 rounded-control border border-border bg-panel px-[13px] py-2.5 text-[13px] font-medium text-body"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            style={{ transform: ascending ? "none" : "scaleY(-1)" }}
-          >
-            <path d="M4 7h10M4 12h7M4 17h4" />
-            <path d="M17 5v14M14 16l3 3 3-3" />
-          </svg>
+        </label>
+        <button type="button" className="c-button" onClick={() => setAscending(!ascending)} aria-pressed={!ascending}>
           {ascending ? "Company A to Z" : "Company Z to A"}
         </button>
-
-        <Link
-          to="/leads"
-          className="ml-auto flex min-h-10 items-center gap-2 rounded-control px-[15px] py-2.5 text-[13px] font-semibold text-white no-underline shadow-raised"
-          style={{ background: "var(--vsp-accent)" }}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 19V7M7 12l5-5 5 5" />
-            <path d="M4 21h16" />
-          </svg>
-          Upload to a lead
-        </Link>
       </div>
 
       {/* Counts */}
@@ -300,8 +252,13 @@ function DocumentsPage() {
         </span>
 
         {isPending && (
-          <span role="status" className="px-[18px] py-8 text-[13px] text-body-quiet">
-            Loading documents…
+          <span role="status" aria-label="Loading documents" className="sk-cards">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="sk-company">
+                <span className="sk sk-tile" style={{ animationDelay: `${i * 60}ms` }} />
+                <span className="sk sk-line" style={{ width: `${140 + ((i * 53) % 90)}px`, animationDelay: `${i * 60}ms` }} />
+              </span>
+            ))}
           </span>
         )}
         {isError && (

@@ -25,3 +25,4 @@
  .c-tabs{gap:14px}
  .c-tab{min-height:0;height:42px}
 }
+.c-tab:focus-visible{outline-offset:-3px;border-radius:6px}

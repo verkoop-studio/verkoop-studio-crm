@@ -294,7 +294,7 @@ select.vsp-input {
 .vsp-tag.good {
   background: var(--vsp-good-bg);
   box-shadow: inset 0 0 0 1px var(--vsp-good-line);
-  color: var(--vsp-good);
+  color: var(--vsp-good-ink);
 }
 .vsp-tag.warn {
   background: var(--vsp-warn-bg);

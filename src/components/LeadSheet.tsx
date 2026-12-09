@@ -1,14 +1,16 @@
-import { useRef, useState } from "react";
-import { Select } from "@/components/kit/select";
+import { useRef, useState, type ReactNode } from "react";
+import { Field } from "@/components/bencho/field";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/rare/toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { DateField } from "@/components/kit/date-picker";
 import { SidePanel } from "@/components/kit/side-panel";
-import { Trash2 } from "@/components/kit/icons";
-import { motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight, Building2 as Building, Flag, Globe, Mail, MapPin, Megaphone, Pencil, Phone, Tag, Trash2, Users } from "@/components/kit/icons";
+import { FilterPill, MenuItem, MenuLabel } from "@/components/kit/menu";
+import { PlatformMark } from "@/components/kit/brand";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import type { Lead } from "@/hooks/use-pipeline-leads";
 import {
   CHANNELS,
@@ -29,8 +31,10 @@ import {
   type DocumentKind,
 } from "@/lib/lead-documents";
 import {
+  ChannelGlyph,
   CompanyTile,
   OwnerAvatar,
+  Segmented,
   StageBadge,
   channelMark,
   euro,
@@ -99,6 +103,9 @@ export function LeadSheet({
   const queryClient = useQueryClient();
   const { data: me } = useCurrentUser();
   const canEdit = Boolean(me) && !lead.deleted_at;
+  // Team leaders and admins hand leads out; reps see the owner but cannot change it.
+  const canAssign = canEdit && Boolean(me?.roles.some((role) => role === "admin" || role === "team_leader"));
+  const people = profiles;
 
   const patch = useMutation({
     mutationFn: async (update: LeadUpdate) => {
@@ -154,7 +161,7 @@ export function LeadSheet({
         ) : (
           <button
             type="button"
-            className="c-button quiet sheet-bin"
+            className="c-button danger sheet-bin"
             disabled={!canEdit || patch.isPending}
             onClick={() => {
               void save({ deleted_at: new Date().toISOString() }).then(() => {
@@ -170,12 +177,87 @@ export function LeadSheet({
       }
     >
       <div className="sheet-tags">
+        <button
+          type="button"
+          className="sheet-star"
+          aria-pressed={lead.flagged}
+          aria-label={lead.flagged ? "Remove the star" : "Star this lead"}
+          title={lead.flagged ? "Starred" : "Star this lead"}
+          disabled={!canEdit}
+          onClick={() => void save({ flagged: !lead.flagged })}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" />
+          </svg>
+        </button>
         <StageBadge stage={lead.stage} />
-        <span className="c-chip sheet-tag" data-tone={lead.priority >= 4 ? "high" : lead.priority === 3 ? "mid" : undefined}>{priorityLabel(lead.priority)}</span>
-        <span className="c-chip sheet-tag sheet-owner">
-          <OwnerAvatar id={lead.owner_id} name={ownerName} size={18} />
-          {ownerName ? <span translate="no">{ownerName.split(" ")[0]}</span> : "No owner"}
-        </span>
+        <FilterPill
+          className="sheet-pick"
+          value={
+            <span className="c-chip sheet-tag" data-tone={lead.priority >= 4 ? "high" : lead.priority === 3 ? "mid" : undefined}>
+              {priorityLabel(lead.priority)}
+            </span>
+          }
+        >
+          {(close) => (
+            <>
+              <MenuLabel>Priority</MenuLabel>
+              {[5, 4, 3, 2, 1].map((level) => (
+                <MenuItem
+                  key={level}
+                  selected={lead.priority === level}
+                  disabled={!canEdit}
+                  onSelect={() => {
+                    void save({ priority: level });
+                    close();
+                  }}
+                >
+                  {priorityLabel(level)}
+                </MenuItem>
+              ))}
+            </>
+          )}
+        </FilterPill>
+        <FilterPill
+          className="sheet-pick"
+          value={
+            <span className="c-chip sheet-tag sheet-owner">
+              <OwnerAvatar id={lead.owner_id} name={ownerName} size={18} />
+              {ownerName ? <span translate="no">{ownerName.split(" ")[0]}</span> : "No owner"}
+            </span>
+          }
+        >
+          {(close) => (
+            <>
+              <MenuLabel>Owner</MenuLabel>
+              {people.map((person) => (
+                <MenuItem
+                  key={person.id}
+                  selected={lead.owner_id === person.id}
+                  disabled={!canAssign}
+                  icon={<OwnerAvatar id={person.id} name={person.full_name ?? person.email} size={20} />}
+                  onSelect={() => {
+                    void save({ owner_id: person.id });
+                    close();
+                  }}
+                >
+                  <span translate="no">{person.full_name ?? person.email}</span>
+                </MenuItem>
+              ))}
+              <MenuItem
+                selected={!lead.owner_id}
+                disabled={!canAssign}
+                icon={<OwnerAvatar id={null} name={null} size={18} />}
+                onSelect={() => {
+                  void save({ owner_id: null });
+                  close();
+                }}
+              >
+                Nobody yet
+              </MenuItem>
+            </>
+          )}
+        </FilterPill>
         <span className="sheet-touch">{`Last touch ${touch.text.toLowerCase()}`}</span>
       </div>
 
@@ -280,11 +362,9 @@ function NextStep({
         <span className="sheet-next-title">Next step</span>
         {due && <span className="sheet-next-due">{due.text}</span>}
       </div>
-      <div className="sheet-next-row">
+      <div className="sheet-next-row c-field-row">
+        <Field label="Next step" className="sheet-next-field">
         <input
-          className="sheet-next-input"
-          aria-label="Next step"
-          placeholder="Send the quote, call back, visit the showroom"
           value={text}
           disabled={!canEdit}
           maxLength={160}
@@ -296,6 +376,7 @@ function NextStep({
             }
           }}
         />
+        </Field>
         <DateField value={day} min={isoDay(new Date())} onChange={setDay} />
       </div>
       {canEdit && (
@@ -375,9 +456,7 @@ function ValueAndStage({
       <div className="min-w-0 flex-[1_1_230px]">
         {editing ? (
           <div className="flex flex-col gap-1.5 px-4 py-3.5">
-            <label htmlFor="deal-value" className="text-[12px] text-body-quiet">
-              Deal value
-            </label>
+            <Field label="Deal value">
             <input
               id="deal-value"
               autoFocus
@@ -391,22 +470,21 @@ function ValueAndStage({
                 if (e.key === "Enter") void commit();
                 if (e.key === "Escape") setEditing(false);
               }}
-              placeholder="24000"
-              className="w-full rounded-control border border-border-control bg-panel px-3 py-2 text-[20px] font-bold tracking-normal vsp-nums"
+              className="vsp-nums"
             />
+            </Field>
             <span className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => void commit()}
-                className="rounded-control px-3 py-1.5 text-[12px] font-semibold text-white"
-                style={{ background: "var(--vsp-accent)" }}
+                className="c-button primary small"
               >
                 Save
               </button>
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="rounded-control px-2 py-1.5 text-[12px] font-semibold text-body"
+                className="c-button quiet small"
               >
                 Cancel
               </button>
@@ -515,22 +593,8 @@ function ValueAndStage({
                 disabled={!canEdit}
                 aria-pressed={on}
                 onClick={() => void onSave({ stage: on ? ("proposal" as Stage) : outcome })}
-                className="rounded-pill border px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50"
-                style={{
-                  background: on
-                    ? good
-                      ? "var(--vsp-good-ink)"
-                      : "var(--vsp-bad-bg)"
-                    : "var(--vsp-panel)",
-                  borderColor: good ? "var(--vsp-good-line)" : "var(--vsp-bad-line)",
-                  color: on
-                    ? good
-                      ? "#ffffff"
-                      : "var(--vsp-bad-ink)"
-                    : good
-                      ? "var(--vsp-good-ink)"
-                      : "var(--vsp-bad-ink)",
-                }}
+                className="outcome-btn"
+                data-tone={good ? "good" : "bad"}
               >
                 {on ? `Marked ${outcome}` : `Mark ${outcome}`}
               </button>
@@ -548,6 +612,7 @@ function LogSomething({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
   const queryClient = useQueryClient();
   const { data: me } = useCurrentUser();
   const [kind, setKind] = useState<Channel>("call");
+  const still = useReducedMotion() ?? false;
   const [body, setBody] = useState("");
 
   const log = useMutation({
@@ -583,7 +648,8 @@ function LogSomething({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
         Log what just happened
       </span>
       <div className="flex flex-col gap-[11px] px-4 pb-3.5">
-        <div role="group" aria-label="Kind of contact" className="flex flex-wrap gap-[7px]">
+        <LayoutGroup id={`log-${lead.id}`}>
+        <div role="group" aria-label="Kind of contact" className="log-chips">
           {KIND_ORDER.map((option) => {
             const on = kind === option.value;
             return (
@@ -592,14 +658,16 @@ function LogSomething({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setKind(option.value)}
-                className="flex min-h-[38px] items-center gap-[7px] rounded-pill border px-3 py-2 text-[13px]"
-                style={{
-                  background: on ? "var(--vsp-accent-tint)" : "var(--vsp-panel)",
-                  borderColor: on ? "var(--vsp-accent)" : "var(--vsp-border-control)",
-                  color: on ? "var(--vsp-accent-ink)" : "var(--vsp-text)",
-                  fontWeight: on ? 600 : 500,
-                }}
+                className="log-chip"
               >
+                {on && (
+                  <motion.span
+                    layoutId="log-chip-fill"
+                    className="log-chip-fill"
+                    aria-hidden="true"
+                    transition={still ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38, mass: 0.7 }}
+                  />
+                )}
                 <svg
                   width="14"
                   height="14"
@@ -610,34 +678,32 @@ function LogSomething({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                  className="shrink-0"
+                  className="log-chip-icon"
                 >
                   <path d={KIND_ICON[option.value]} />
                 </svg>
-                {option.value === "ads" ? "Ads or inbound" : option.label}
+                <span className="log-chip-text">{option.value === "ads" ? "Ads or inbound" : option.label}</span>
               </button>
             );
           })}
         </div>
-        <label htmlFor="log-note" className="sr-only">
-          What happened
-        </label>
-        <textarea
-          id="log-note"
-          rows={2}
-          value={body}
-          disabled={!canEdit}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder={PLACEHOLDER[kind]}
-          className="w-full resize-y rounded-panel-inner border border-border-control bg-panel px-[13px] py-[11px] text-[13px] leading-[1.6] text-ink"
-        />
+        </LayoutGroup>
+        <Field label="What happened" hint={PLACEHOLDER[kind]}>
+          <textarea
+            id="log-note"
+            rows={2}
+            value={body}
+            disabled={!canEdit}
+            onChange={(e) => setBody(e.target.value)}
+          />
+        </Field>
         <span className="flex flex-wrap items-center gap-[11px]">
           <button
             type="button"
             disabled={!canEdit || log.isPending}
             onClick={() => log.mutate()}
-            className="min-h-[42px] rounded-control px-4 py-2.5 text-[13px] font-semibold text-white shadow-raised disabled:opacity-50"
-            style={{ background: "var(--vsp-accent)" }}
+            className="c-button primary"
+            aria-busy={log.isPending || undefined}
           >
             {log.isPending ? "Logging…" : "Log it"}
           </button>
@@ -662,45 +728,56 @@ function WhoTheyAre({
   canEdit: boolean;
   onSave: (patch: LeadUpdate) => Promise<unknown>;
 }) {
+  const web = (url: string | null) => (url ? (/^https?:\/\//i.test(url) ? url : `https://${url}`) : undefined);
   const fields: {
     label: string;
     value: string | null;
     column: keyof LeadUpdate;
-    basis: string;
+    icon: ReactNode;
+    tone: string;
+    href?: string | undefined;
     options?: readonly { value: string; label: string }[] | undefined;
   }[] = [
-    { label: "Job title", value: lead.job_title, column: "job_title", basis: "180px" },
-    { label: "Email", value: lead.email, column: "email", basis: "230px" },
-    { label: "Phone", value: lead.phone, column: "phone", basis: "180px" },
-    { label: "LinkedIn", value: lead.linkedin_url, column: "linkedin_url", basis: "180px" },
-    { label: "Website", value: lead.website, column: "website", basis: "180px" },
-    { label: "City", value: lead.city, column: "city", basis: "180px" },
-    { label: "Country", value: lead.country, column: "country", basis: "180px" },
-    {
-      label: "Channel",
-      value: lead.source,
-      column: "source",
-      basis: "180px",
-      options: SOURCES,
-    },
-    { label: "Campaign", value: lead.campaign, column: "campaign", basis: "180px" },
+    { label: "Company", value: lead.company, column: "company", icon: <Building size={15} />, tone: "brand" },
+    { label: "Contact", value: lead.contact_name, column: "contact_name", icon: <Users size={15} />, tone: "violet" },
+    { label: "Email", value: lead.email, column: "email", icon: <Mail size={15} />, tone: "blue", href: lead.email ? `mailto:${lead.email}` : undefined },
+    { label: "Phone", value: lead.phone, column: "phone", icon: <Phone size={15} />, tone: "green", href: lead.phone ? `tel:${lead.phone.replace(/\s+/g, "")}` : undefined },
+    { label: "Job title", value: lead.job_title, column: "job_title", icon: <Tag size={15} />, tone: "violet" },
+    { label: "LinkedIn", value: lead.linkedin_url, column: "linkedin_url", icon: <PlatformMark name="LinkedIn" size={15} />, tone: "brand", href: web(lead.linkedin_url) },
+    { label: "Website", value: lead.website, column: "website", icon: <Globe size={15} />, tone: "teal", href: web(lead.website) },
+    { label: "City", value: lead.city, column: "city", icon: <MapPin size={15} />, tone: "amber" },
+    { label: "Country", value: lead.country, column: "country", icon: <Flag size={15} />, tone: "red" },
+    { label: "Channel", value: lead.source, column: "source", icon: <ChannelGlyph source={lead.source} size={14} />, tone: "brand", options: SOURCES },
+    { label: "Campaign", value: lead.campaign, column: "campaign", icon: <Megaphone size={15} />, tone: "violet" },
   ];
+  const filled = fields.filter((field) => field.value).length;
 
   return (
     <div className="overflow-hidden rounded-panel border border-border bg-panel">
-      <span className="block border-b border-hairline px-4 pb-[11px] pt-[13px] text-[13px] font-semibold tracking-normal">
-        Who they are
+      <span className="who-head">
+        <span>Who they are</span>
+        <span className="who-meter" title={`${filled} of ${fields.length} filled`}>
+          <span className="vsp-nums">{`${filled} of ${fields.length} filled`}</span>
+          <i style={{ "--fill": `${(filled / fields.length) * 100}%` } as React.CSSProperties} />
+        </span>
       </span>
-      <div className="flex flex-wrap">
+      <div className="who-grid">
         {fields.map((field) => (
           <EditableCell
             key={field.label}
             label={field.label}
             value={field.value}
-            basis={field.basis}
+            icon={field.icon}
+            tone={field.tone}
+            href={field.href}
             canEdit={canEdit}
             options={field.options}
-            onSave={(next) => onSave({ [field.column]: next === "" ? null : next } as LeadUpdate)}
+            onSave={(next) =>
+              // A lead always has a company name; clearing it would be refused, so an empty edit keeps the old one.
+              field.column === "company" && next.trim() === ""
+                ? Promise.resolve()
+                : onSave({ [field.column]: next === "" ? null : next } as LeadUpdate)
+            }
           />
         ))}
       </div>
@@ -726,15 +803,12 @@ function Notes({
   const value = draft ?? lead.notes ?? "";
   return (
     <div className="flex flex-col gap-1.5 px-4 py-3">
-      <label htmlFor={`notes-${lead.id}`} className="text-[11px] text-caption">
-        Anything else worth knowing
-      </label>
+      <Field label="Anything else worth knowing" optional>
       <textarea
         id={`notes-${lead.id}`}
         rows={2}
         value={value}
         disabled={!canEdit}
-        placeholder="What came in with them, what they asked for, what to watch out for."
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => {
           if (draft != null && draft !== (lead.notes ?? "")) {
@@ -742,8 +816,8 @@ function Notes({
           }
           setDraft(null);
         }}
-        className="w-full resize-y rounded-panel-inner border border-border-control bg-panel px-[13px] py-2.5 text-[13px] leading-[1.6] text-ink"
       />
+      </Field>
     </div>
   );
 }
@@ -751,14 +825,18 @@ function Notes({
 function EditableCell({
   label,
   value,
-  basis,
+  icon,
+  tone,
+  href,
   canEdit,
   options,
   onSave,
 }: {
   label: string;
   value: string | null;
-  basis: string;
+  icon: ReactNode;
+  tone: string;
+  href?: string | undefined;
   canEdit: boolean;
   options?: readonly { value: string; label: string }[] | undefined;
   onSave: (value: string) => Promise<unknown>;
@@ -766,107 +844,88 @@ function EditableCell({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
-
-  const shown = options ? labelFor(options, value) : (value ?? "—");
-
-  if (editing && options) {
-    return (
-      <span
-        className="flex min-w-0 flex-1 flex-col gap-px border-b border-r border-hairline px-4 py-[11px]"
-        style={{ flexBasis: basis }}
-      >
-        <label htmlFor={`f-${label}`} className="text-[11px] text-caption">
-          {label}
-        </label>
-        <select
-          id={`f-${label}`}
-          autoFocus
-          defaultValue={value ?? ""}
-          onBlur={() => setEditing(false)}
-          onChange={(e) => {
-            void onSave(e.target.value);
-            setEditing(false);
-          }}
-          className="rounded-chip border border-border-control bg-panel px-2 py-1 pr-9 text-[13px]"
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </span>
-    );
-  }
-
-  if (editing) {
-    return (
-      <span
-        className="flex min-w-0 flex-1 flex-col gap-px border-b border-r border-hairline px-4 py-[11px]"
-        style={{ flexBasis: basis }}
-      >
-        <label htmlFor={`f-${label}`} className="text-[11px] text-caption">
-          {label}
-        </label>
-        <input
-          id={`f-${label}`}
-          ref={input}
-          autoFocus
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") input.current?.blur();
-            if (e.key === "Escape") setEditing(false);
-          }}
-          onBlur={() => {
-            if (draft !== (value ?? "")) void onSave(draft);
-            setEditing(false);
-          }}
-          className="rounded-chip border border-border-control bg-panel px-2 py-1 text-[13px]"
-        />
-      </span>
-    );
-  }
+  const shown = options ? labelFor(options, value) : (value ?? "");
+  const id = `f-${label.replace(/\s+/g, "-").toLowerCase()}`;
 
   return (
-    <button
-      type="button"
-      disabled={!canEdit}
-      onClick={() => {
-        setDraft(value ?? "");
-        setEditing(true);
-      }}
-      className="vsp-field flex min-w-0 flex-1 flex-col gap-px border-b border-r border-hairline px-4 py-[11px] text-left disabled:cursor-default"
-      style={{ flexBasis: basis }}
-    >
-      <span className="flex items-center gap-2">
-        <span className="text-[11px] text-caption">{label}</span>
-        {canEdit && (
-          <span aria-hidden="true" className="vsp-pen ml-auto text-disabled">
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+    <div className="who-cell" data-tone={tone} data-editing={editing || undefined}>
+      <span className="who-icon" aria-hidden="true">
+        {icon}
+      </span>
+      {editing ? (
+        <span className="who-main">
+          <label htmlFor={id} className="who-label">
+            {label}
+          </label>
+          {options ? (
+            <select
+              id={id}
+              autoFocus
+              defaultValue={value ?? ""}
+              onBlur={() => setEditing(false)}
+              onChange={(e) => {
+                void onSave(e.target.value);
+                setEditing(false);
+              }}
+              className="who-input"
             >
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-            </svg>
+              {options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              id={id}
+              ref={input}
+              autoFocus
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") input.current?.blur();
+                if (e.key === "Escape") setEditing(false);
+              }}
+              onBlur={() => {
+                if (draft !== (value ?? "")) void onSave(draft);
+                setEditing(false);
+              }}
+              className="who-input"
+            />
+          )}
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="who-main"
+          disabled={!canEdit}
+          onClick={() => {
+            setDraft(value ?? "");
+            setEditing(true);
+          }}
+        >
+          <span className="who-label">
+            {label}
+            {canEdit && <Pencil size={11} aria-hidden="true" className="who-pen" />}
           </span>
-        )}
-      </span>
-      <span
-        translate={options ? undefined : "no"}
-        className="truncate text-[13px]"
-        style={{ color: value ? "var(--vsp-ink)" : "var(--vsp-disabled)" }}
-      >
-        {shown}
-      </span>
-    </button>
+          <span translate={options || !value ? undefined : "no"} className="who-value" data-empty={!value || undefined}>
+            {value ? shown : canEdit ? "Add" : "—"}
+          </span>
+        </button>
+      )}
+      {href && !editing && (
+        <a
+          className="who-go"
+          href={href}
+          target={href.startsWith("http") ? "_blank" : undefined}
+          rel="noreferrer"
+          aria-label={`Open ${label}`}
+          title={`Open ${label}`}
+        >
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -970,16 +1029,16 @@ function Paperwork({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
           </button>
         );
       })}
-      <span className="flex flex-wrap items-center gap-[11px] px-4 py-3">
-        <Select
-          aria-label="What kind of document"
+      <span className="sheet-upload">
+        <Segmented<DocumentKind>
+          label="What kind of document"
           value={kind}
-          onChange={(e) => setKind(e.target.value as DocumentKind)}
-          className="c-select-fill"
-        >
-          <option value="quote">Quote</option>
-          <option value="contract">Contract</option>
-        </Select>
+          onChange={setKind}
+          options={[
+            { value: "quote", label: "Quote" },
+            { value: "contract", label: "Contract" },
+          ]}
+        />
         <input
           ref={picker}
           type="file"
@@ -993,7 +1052,7 @@ function Paperwork({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
         />
         <label
           htmlFor={`upload-${lead.id}`}
-          className="flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-border-control bg-panel px-3.5 py-2.5 text-[13px] font-semibold text-ink"
+          className="c-button primary"
           aria-disabled={!canEdit}
         >
           <svg
@@ -1012,9 +1071,7 @@ function Paperwork({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
           </svg>
           {upload.isPending ? "Uploading…" : "Upload a file"}
         </label>
-        <span className="text-[11px] text-caption">
-          PDF or Word. It shows up on the Quotes and contracts page too.
-        </span>
+        <span className="sheet-upload-note">PDF or Word. It shows up on the Documents page too.</span>
       </span>
     </div>
   );

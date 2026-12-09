@@ -1,0 +1,15 @@
+/* Sign-in form pieces from the dashboard: the form, its error card, text buttons, hints. */
+.full-width{width:100%;min-height:42px;font-size:13px}
+.account-form{display:grid;gap:18px;width:100%;min-width:0}
+.account-form h2{font-size:30px;line-height:1.2;margin:0 0 12px}
+.account-form p{font-size:15px;line-height:1.6;color:var(--vsp-text-quiet)}
+.account-form label{display:grid;gap:8px;font-size:14px;font-weight:600;color:var(--vsp-ink)}
+.account-form input:not([type=checkbox]){width:100%;min-width:0;font:inherit;font-size:16px;padding:13px 15px;border:1px solid var(--vsp-border);border-radius:12px;background:#fff;color:var(--vsp-ink)}
+.account-form input[readonly]{background:var(--vsp-sunken);color:var(--vsp-text-quiet)}
+.account-form .password-hint{font-size:13px;margin-top:-12px}
+.account-form .button{justify-content:center;min-height:48px;font-size:15px}
+.auth-icon{width:48px;height:48px;display:grid;place-items:center;background:var(--vsp-accent-tint);color:var(--vsp-accent-ink);border-radius:15px;margin-bottom:20px}
+.auth-text-button{color:var(--vsp-accent-ink);font-size:14px;font-weight:600;text-align:center;line-height:1.5}
+.account-form .auth-error{padding:12px 14px;background:var(--vsp-bad-bg);color:var(--vsp-bad-ink);border-radius:10px;font-size:14px}
+.recovery-code{display:block;white-space:normal;overflow-wrap:anywhere;user-select:all;padding:18px;border:1px dashed var(--vsp-accent);border-radius:12px;background:var(--vsp-accent-tint);font-size:16px;line-height:1.8;letter-spacing:1px}
+@media(max-width:720px){.account-form h2{font-size:27px}}

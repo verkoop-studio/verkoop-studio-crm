@@ -1,20 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { supabase, isDatabaseConfigured } from "@/integrations/supabase/client";
 import { safeNext } from "@/lib/auth-redirect";
 import { routeWithoutWorkspace } from "@/lib/onboarding";
-import {
-  AuthSplit,
-  Chain,
-  GoogleMark,
-  Or,
-  PasswordField,
-  fieldClass,
-  primaryClass,
-} from "@/components/AuthSplit";
-import { SIBLING_PRODUCT as SIBLING } from "@/components/brand";
+import { GoogleMark } from "@/components/AuthSplit";
+import { AuthPage, AuthHead } from "@/components/auth/auth-page";
+import { PageLoader } from "@/components/auth/page-loader";
+import { Field } from "@/components/bencho/field";
+import { ArrowRight, Building2, Eye, EyeOff } from "@/components/kit/icons";
+import { motion, useReducedMotion } from "motion/react";
 import { FREE_LEADS } from "@/lib/billing";
 
 export const Route = createFileRoute("/auth")({
@@ -82,9 +77,13 @@ function SignIn() {
     },
   });
 
+  const [checking, setChecking] = useState(true);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) return;
+      if (!data.session) {
+        setChecking(false);
+        return;
+      }
       if (redirectTo) window.location.href = redirectTo;
       else navigate({ to: "/dashboard" });
     });
@@ -108,13 +107,20 @@ function SignIn() {
     navigate({ to: routeWithoutWorkspace(auth.user) });
   };
 
+  const [mode, setMode] = useState<"login" | "forgot">("login");
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState("");
+  const still = useReducedMotion() ?? false;
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
+    if (mode === "forgot") return sendReset();
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      setError(error.message === "Invalid login credentials" ? "That email and password don't match." : error.message);
       return;
     }
     await afterAuth();
@@ -127,12 +133,12 @@ function SignIn() {
       provider: "google",
       options: { redirectTo: callback.toString() },
     });
-    if (result.error) toast.error("Google sign-in failed. Try your email instead.");
+    if (result.error) setError("Google sign-in failed. Try your email instead.");
   };
 
   const sendReset = async () => {
     if (!email.trim()) {
-      toast.error("Put your work email in first, then press Forgot it.");
+      setError("Enter your work email first.");
       return;
     }
     setResetting(true);
@@ -141,193 +147,136 @@ function SignIn() {
     });
     setResetting(false);
     if (error) {
-      toast.error(error.message);
+      setError(error.message);
       return;
     }
-    toast.success("Check your email. The link in it lets you choose a new password.");
+    setSent(email.trim());
   };
 
+  const go = (next: "login" | "forgot") => {
+    setMode(next);
+    setError("");
+    setSent("");
+    setPassword("");
+  };
+
+  if (checking) return <PageLoader label="Opening your workspace" />;
+
+  if (sent)
+    return (
+      <AuthPage>
+        <div className="account-form">
+          <AuthHead title="Check your inbox" intro={<>We sent a link to <strong>{sent}</strong>. It lets you choose a new password.</>} />
+          <div className="auth-links">
+            <button type="button" className="auth-text-button" onClick={() => go("login")}>
+              Back to sign in
+            </button>
+          </div>
+        </div>
+      </AuthPage>
+    );
+
   return (
-    <AuthSplit
-      left={
-        <>
-          <h1 className="m-0 max-w-[22ch] text-balance text-[31px] font-bold leading-[1.2] tracking-normal text-white">
-            From first hello to closed deal.
-          </h1>
-
-          <Chain
-            items={[
-              {
-                title: "A form on your site, at 23:40",
-                note: "lands in New, with the campaign it came from",
-                icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20",
-              },
-              {
-                title: "You call them on Tuesday",
-                note: "logged in one tap, the follow-up clock resets",
-                icon: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z",
-              },
-              {
-                title: "The quote goes out",
-                note: "the file lives on the lead, not in your mailbox",
-                icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h4",
-              },
-              {
-                title: "Won, and the deal has a value",
-                note: `and ${SIBLING} finally credits the ad that started it`,
-                icon: "m5 13 4 4L19 7",
-              },
-            ]}
-          />
-
-          <div className="mt-auto flex flex-col gap-3">
-            <p className="m-0 text-[13px] leading-[1.65] text-dark-text">
-              A deal you win here goes back to {SIBLING} as revenue, so the ad that started it
-              finally gets the credit.
-            </p>
-            <p className="m-0 border-t border-dark-line pt-3.5 text-[12px] leading-[1.6] text-dark-muted">
-              Invited by someone on your team? Open the link in the invitation instead. It puts you
-              straight into the right company.
-            </p>
-          </div>
-        </>
-      }
-      right={
-        <>
-          <div className="flex flex-col gap-1.5">
-            <h2 className="m-0 text-[24px] font-bold tracking-normal text-ink-strong">
-              Welcome back.
-            </h2>
-            <p className="m-0 text-[13px] text-body-quiet">
-              Sign in to the Verkoop Studio sales workspace.
-            </p>
-          </div>
-
-          {googleEnabled && (
-            <>
-              <button
-                type="button"
-                onClick={google}
-                className="flex min-h-12 items-center justify-center gap-2.5 rounded-control border border-border-control bg-panel px-4 text-[14px] font-semibold text-ink-strong"
-              >
-                <GoogleMark />
-                Continue with Google
-              </button>
-              <Or />
-            </>
-          )}
-
-          <form onSubmit={submit} className="flex flex-col gap-3.5">
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="au-email" className="text-[12px] font-semibold text-body">
-                Work email
-              </label>
+    <AuthPage
+      fine={<>Invited by your team? Open the link in the invitation. It puts you straight into the right company.</>}
+    >
+      <form className="account-form" onSubmit={submit} noValidate>
+        <AuthHead
+          key={`head-${mode}`}
+          title={mode === "login" ? "Welcome back" : "Reset your password"}
+          intro={mode === "login" ? "Sign in to your companies and leads." : "We send a link to your email."}
+        />
+        <motion.div layout={!still} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }} className="ob-card auth-card">
+          <div key={`fields-${mode}`} className="auth-fields">
+            {mode === "login" && googleEnabled && (
+              <>
+                <button type="button" onClick={google} className="c-button full-width auth-google">
+                  <GoogleMark />
+                  Continue with Google
+                </button>
+                <div className="bw-or"><b>or</b></div>
+              </>
+            )}
+            <Field label="Work email">
               <input
-                id="au-email"
+                name="email"
                 type="email"
                 autoComplete="username"
                 required
+                maxLength={254}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@yourcompany.be"
-                className={fieldClass}
+                spellCheck={false}
               />
-            </span>
-
-            <span className="flex flex-col gap-1.5">
-              <span className="flex items-baseline gap-2.5">
-                <label htmlFor="au-pw" className="text-[12px] font-semibold text-body">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  disabled={resetting}
-                  onClick={sendReset}
-                  className="ml-auto text-[12px] font-semibold text-link"
-                >
-                  {resetting ? "Sending…" : "Forgot it?"}
-                </button>
-              </span>
-              <PasswordField
-                id="au-pw"
-                value={password}
-                onChange={setPassword}
-                autoComplete="current-password"
-                placeholder="Your password"
-                shown={shown}
-                onToggle={() => setShown(!shown)}
-              />
-            </span>
-
-            <button
-              type="submit"
-              disabled={busy}
-              className={primaryClass}
-              style={{ background: "var(--vsp-accent)" }}
-            >
-              {busy ? "Signing in…" : "Sign in"}
-            </button>
-          </form>
-
-          <span className="flex items-start gap-2.5 rounded-panel-inner bg-good-wash px-3.5 py-3">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--vsp-good-ink)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="mt-px shrink-0"
-            >
-              <rect x="3" y="11" width="18" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
-            <span className="text-[12px] leading-[1.6] text-good">
-              You only see the companies you were given access to. Switching between them never
-              mixes their leads.
-            </span>
-          </span>
-
-          {/* Two doors, and they are not alike. */}
-          <div className="flex flex-col gap-3.5 border-t border-hairline pt-4">
-            <p className="m-0 text-[13px] text-body-quiet">
-              Your team already uses this?{" "}
-              <Link to="/request-access" className="font-semibold">
-                Ask them for an account
-              </Link>
-              .
-            </p>
-            <Link
-              to="/onboarding/account"
-              className="flex items-center gap-3 rounded-panel border border-accent-tint-line bg-accent-tint-quiet px-4 py-3.5 no-underline"
-            >
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[13px] font-semibold text-ink">Nobody here uses it yet?</span>
-                <span className="text-[12px] text-body-quiet">
-                  {`Start a company, free up to ${FREE_LEADS} leads`}
-                </span>
-              </span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--vsp-accent-ink)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="shrink-0"
+            </Field>
+            {mode === "login" && (
+              <Field
+                label="Password"
+                after={
+                  <button
+                    type="button"
+                    className="c-field-eye"
+                    data-show={shown}
+                    aria-label={shown ? "Hide password" : "Show password"}
+                    aria-pressed={shown}
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={() => setShown(!shown)}
+                  >
+                    <Eye size={16} aria-hidden="true" />
+                    <EyeOff size={16} aria-hidden="true" />
+                  </button>
+                }
               >
-                <path d="M5 12h13M13 6l6 6-6 6" />
-              </svg>
-            </Link>
+                <input
+                  name="password"
+                  type={shown ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  maxLength={128}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </Field>
+            )}
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="c-button primary full-width" disabled={busy || resetting}>
+              {busy ? "Signing in…" : resetting ? "Sending…" : mode === "login" ? "Sign in" : "Send reset link"}
+            </button>
           </div>
-        </>
-      }
-    />
+        </motion.div>
+        <div className="auth-links">
+          {mode === "login" ? (
+            <>
+              <button type="button" className="auth-text-button" onClick={() => go("forgot")}>
+                Forgot your password?
+              </button>
+              <Link to="/request-access" className="auth-text-button">
+                Your team uses Sales? Ask them for an account
+              </Link>
+            </>
+          ) : (
+            <button type="button" className="auth-text-button" onClick={() => go("login")}>
+              Back to sign in
+            </button>
+          )}
+        </div>
+        {mode === "login" && (
+          <Link to="/onboarding/account" className="auth-door">
+            <span className="auth-door-icon" aria-hidden="true">
+              <Building2 size={18} />
+            </span>
+            <span className="auth-door-say">
+              <strong>Nobody at your company uses it yet?</strong>
+              <small>{`Start a company, free up to ${FREE_LEADS} leads.`}</small>
+            </span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        )}
+      </form>
+    </AuthPage>
   );
 }

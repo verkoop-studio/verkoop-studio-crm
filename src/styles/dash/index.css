@@ -5,6 +5,8 @@
 @import "./base.css";
 @import "./components.css";
 @import "./onboarding.css";
+@import "./auth.css";
+@import "./loader.css";
 @import "./info.css";
 @import "./parts-components.css";
 @import "./motion.css";

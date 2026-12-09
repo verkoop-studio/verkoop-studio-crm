@@ -1,0 +1,389 @@
+/* Surfaces.
+   One flat ground. Regions are separated by a hairline, never by a shadow, a tray or a
+   second colour. A card is a hairline box with no fill of its own; a stat tile is the same
+   with a smaller radius. Section titles are small capitals. The sidebar is a list of quiet
+   rows: 14px text and a 14px thin icon in grey, and only the current row is raised.
+   Hover changes a border or a text colour, and nothing lifts. */
+
+/* ── the shell: flat, split by hairlines ───────────────── */
+.c-shell{background:var(--vsp-page)}
+.c-shell .c-main{margin:0;border-radius:0;box-shadow:none;background:var(--vsp-page);min-height:100vh}
+.c-shell .c-side{background:var(--vsp-canvas);border-right:1px solid var(--vsp-border);gap:0;padding:0}
+.c-shell .c-side-top{padding:12px 12px 10px;border-bottom:1px solid var(--vsp-border)}
+.c-shell .c-nav{padding:0;gap:0}
+.c-shell .c-nav-group{padding:12px 12px;gap:0;border-bottom:1px solid var(--vsp-border)}
+.c-shell .c-nav-group:last-child{border-bottom:0}
+.c-shell .c-side-foot{padding:10px 12px 12px;border-top:1px solid var(--vsp-border)}
+.c-shell .c-nav-label{padding:2px 0 8px;font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--vsp-nav-label)}
+.c-shell .c-nav-item{height:30px;padding:0 8px;gap:6px;border-radius:8px;font-size:14px;font-weight:500;color:var(--vsp-nav-text)}
+.c-shell .c-nav-item:hover{color:var(--vsp-ink)}
+.c-shell .c-nav-item[aria-current]{height:32px;color:var(--vsp-ink)}
+.c-shell .c-nav-icon{width:14px;height:14px;color:var(--vsp-nav-icon);transition:color .15s}
+.c-shell .c-nav-item:hover .c-nav-icon,.c-shell .c-nav-item[aria-current] .c-nav-icon{color:var(--vsp-ink)}
+.c-shell .c-nav-plate{background:var(--vsp-nav-active);box-shadow:var(--vsp-raised-flat)}
+.c-shell .c-nav-item .c-nav-text{translate:none!important}
+.c-shell .c-head{background:var(--vsp-page);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+.c-shell .c-head h1{font-size:16px;font-weight:500;letter-spacing:0}
+.c-shell .c-biz-chev,.c-shell .c-me-chev{color:var(--vsp-nav-icon)}
+:root{--vsp-nav-text:#6f6f76;--vsp-nav-icon:#8f8f96;--vsp-nav-label:#a3a3aa;--vsp-nav-active:#ffffff;--vsp-raised-flat:0 0 0 1px rgb(16 16 20 / .08),0 1px 2px rgb(16 16 20 / .05)}
+:root[data-theme=dark]{--vsp-nav-text:#8f8f8f;--vsp-nav-icon:#676767;--vsp-nav-label:#454545;--vsp-nav-active:#2a2a2a;--vsp-raised-flat:0 0 0 1px rgb(0 0 0 / .4),inset 0 1px 0 rgb(255 255 255 / .1),inset 0 0 0 1px rgb(255 255 255 / .06)}
+:root:not([data-theme=dark]){--vsp-canvas:#fafafa;--vsp-page:#ffffff}
+
+/* ── cards and stat tiles: a hairline box ──────────────── */
+.c-shell :is(.c-card,.c-strip,.biz-card,.cr-advice,.pf-card,.st-one-list){background:transparent;border:1px solid var(--vsp-border);border-radius:8px;box-shadow:none;transition:border-color .15s}
+.c-shell .c-kpi,:root:not([data-theme=dark]) .c-shell .c-kpi{background:transparent;border:1px solid var(--vsp-border);border-radius:6px;box-shadow:none;transition:border-color .15s}
+.c-shell :is(.c-card,.c-kpi,.c-strip,.biz-card,.cr-advice,.pf-card,.st-one-list)::before,
+.c-shell :is(.c-card,.c-kpi,.c-strip,.biz-card,.cr-advice,.pf-card,.st-one-list)::after{display:none!important}
+.c-shell :is(.c-card,.c-kpi,.c-strip,.biz-card,.cr-advice,.pf-card):hover{translate:none;box-shadow:none}
+.c-shell :is(.c-kpi,.biz-card,.pf-card):hover{border-color:var(--vsp-line-strong)}
+.c-shell .c-kpi:hover strong{scale:none}
+.c-shell .st-one-list>.c-card{border:0;border-radius:0}
+.c-shell .st-one-list>.c-card+.c-card{border-top:1px solid var(--vsp-border)}
+.c-shell .c-card :is(.c-card,.c-kpi,.c-strip){border-color:var(--vsp-border)}
+.c-shell :is(.c-standout,.pf-ids-banner){box-shadow:none}
+/* section titles: small capitals */
+.c-shell .c-card-head h2,.c-shell .st-one-list>.c-card>:is(.st-card-head,.c-card-head) h2,.c-shell .c-strip-head h2{font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--vsp-text-quiet,var(--vsp-ink))}
+.c-shell .c-kpi>span:first-child{font-size:13px;color:var(--vsp-caption)}
+.c-shell .c-kpi strong{font-size:22px;font-weight:500;letter-spacing:-.01em}
+/* spacing */
+.c-shell main.c-page{gap:12px}
+.c-shell .c-kpis{gap:8px}
+.c-shell .c-grid,.c-shell .c-split{gap:12px}
+.c-shell .biz-grid,.c-shell .pf-grid{gap:12px}
+
+/* ── rows and chips: quiet ─────────────────────────────── */
+.c-shell .c-table tbody tr>td:first-child{box-shadow:none!important}
+.c-shell tr:hover :is(.c-tag,.c-roas),.c-shell li:hover>:is(.c-tag,.cal-state,.tm-role){scale:none}
+.c-shell :is(.c-recent,.cu-rank)>li:hover,.c-shell .c-recent li:hover{translate:none}
+.c-shell tr:hover .c-brand,.c-shell li:hover>.c-brand{scale:none;rotate:none}
+
+/* Advice: the summary is the page's headline card, on a deep ground in both themes. */
+.c-shell .c-summary{overflow:hidden;border-color:transparent;background:linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%)}
+
+/* ── controls ──────────────────────────────────────────── */
+.c-shell .c-menu,.c-menu{animation:c-menu-pop .14s cubic-bezier(.2,.8,.2,1) both}
+.c-menu>*,.c-menu>*:nth-child(n){animation:none}
+@keyframes c-menu-pop{from{transform:scale(.96)}to{transform:none}}
+.c-menu-check svg{animation-duration:.2s}
+.c-shell .c-button.primary,.c-button.primary{--sweep:color-mix(in srgb,var(--vsp-accent) 72%,#000);--on-sweep:#fff}
+.c-shell .c-button.primary:hover:not(:disabled),.c-button.primary:focus-visible{color:#fff;box-shadow:0 0 0 1px var(--sweep)}
+.c-button::before{inset:-1px}
+.c-button:disabled{opacity:.45;cursor:not-allowed}
+.c-shell .c-button:not(.primary),.c-button:not(.primary){transition:color .1s linear .12s,background-color .45s var(--vsp-spring),box-shadow .3s var(--vsp-spring),scale .12s cubic-bezier(.3,1.6,.5,1),filter .12s}
+.c-shell .c-button.primary,.c-button.primary{transition:background-color .45s var(--vsp-spring),box-shadow .3s var(--vsp-spring),scale .12s cubic-bezier(.3,1.6,.5,1),filter .12s}
+.c-shell .c-button:active:not(:disabled),.c-button:active:not(:disabled){scale:.95;filter:brightness(.86);transition-duration:.08s}
+.c-shell .c-icon-button:active:not(:disabled){filter:brightness(.86)}
+.c-shell .c-button,.c-shell .c-pill-trigger{font-size:12px;font-weight:500}
+.c-button svg,.c-link svg{flex:none}
+.c-shell .c-button:hover:not(:disabled) svg,.c-shell .c-icon-button:hover:not(:disabled) svg{transform:none}
+.c-shell :is(.c-icon-button,.c-pill-trigger,.c-button) svg{color:inherit}
+[data-theme-switching] *,[data-theme-switching] *::before,[data-theme-switching] *::after{transition:none!important}
+
+/* ── calendar ──────────────────────────────────────────── */
+.cal-day{z-index:calc(60 - var(--i));background:color-mix(in srgb,var(--vsp-accent) var(--heat),transparent);box-shadow:inset 0 0 0 1px var(--vsp-border);border-radius:8px}
+.cal-day:hover{z-index:80;translate:none;box-shadow:inset 0 0 0 1px var(--vsp-line-strong)}
+.cal-day.today{box-shadow:inset 0 0 0 1.5px var(--vsp-accent)}
+/* Dark: the card and an empty day are almost the same grey, so a day sits a step darker than the card
+   and has a lit edge. Without both, the grid dissolves into the card. */
+:root[data-theme=dark] .cal-day{background:color-mix(in srgb,var(--vsp-accent) var(--heat),#141414);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .11)}
+:root[data-theme=dark] .cal-day:hover{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .26)}
+:root[data-theme=dark] .cal-day.today{box-shadow:inset 0 0 0 1.5px #8171ff}
+.cal-bar.own{background:var(--vsp-tag-blue-bg);color:var(--vsp-tag-blue);box-shadow:inset 0 0 0 1px var(--vsp-tag-blue-line)}
+.cal-bar em{overflow:visible;text-overflow:clip;position:relative;z-index:1}
+.cal-legend .own::before{background:var(--vsp-tag-blue)}
+.cal-item.own .cal-item-icon{background:var(--vsp-tag-blue-bg);color:var(--vsp-tag-blue)}
+@media (min-width:901px){.cal-scrim{align-items:flex-start}}
+
+/* ── chart: flat fills ─────────────────────────────────── */
+
+/* ── empty states: an illustration of what will be here, then the way out ── */
+.c-shell .c-empty{border:0;background:transparent;padding:44px 24px 48px;gap:8px}
+.c-shell .c-card>.c-empty,.c-shell .c-empty:not(.c-card .c-empty){border:1px solid var(--vsp-border);border-radius:8px}
+.c-shell .c-card>.c-empty{border:0}
+.c-empty-art{position:relative;width:176px;height:92px;margin-bottom:14px}
+.c-empty-card{position:absolute;left:50%;top:14px;display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto;column-gap:9px;row-gap:5px;align-items:center;width:132px;padding:10px 11px;border-radius:10px;
+ background:var(--vsp-panel);box-shadow:0 0 0 1px var(--vsp-line-strong),0 10px 18px -14px rgb(0 0 0 / .45);translate:-50% 0;transition:rotate .5s var(--vsp-spring),translate .5s var(--vsp-spring);animation:c-empty-in .6s var(--vsp-spring) both}
+.c-empty-card i{grid-row:1/3;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--vsp-chip);overflow:hidden;font-style:normal}
+.c-empty-card i>*{scale:.82}
+.c-empty-card b{display:block;height:5px;border-radius:99px;background:var(--vsp-chip)}
+.c-empty-card b:last-child{width:62%;opacity:.7}
+.c-empty-card.back{rotate:-9deg;translate:calc(-50% - 34px) 4px;opacity:.85;animation-delay:.05s}
+.c-empty-card.mid{rotate:7deg;translate:calc(-50% + 34px) 2px;opacity:.92;animation-delay:.12s}
+.c-empty-card.front{top:22px;z-index:1;animation-delay:.2s;box-shadow:0 0 0 1px var(--vsp-line-strong),0 16px 26px -16px rgb(0 0 0 / .6)}
+.c-shell .c-empty-card .c-empty-icon{width:22px;height:22px;border-radius:7px;background:var(--vsp-accent);color:#fff;box-shadow:none}
+.c-shell .c-empty-card .c-empty-icon svg{width:13px;height:13px;scale:1}
+.c-empty:hover .c-empty-card.back{rotate:-13deg;translate:calc(-50% - 40px) 2px}
+.c-empty:hover .c-empty-card.mid{rotate:11deg;translate:calc(-50% + 40px) 0}
+.c-empty:hover .c-empty-card.front{translate:-50% -3px}
+@keyframes c-empty-in{from{opacity:0;rotate:0deg;translate:-50% 12px}}
+.c-shell .c-empty h3{font-size:14px;font-weight:600;color:var(--vsp-ink);margin-top:2px}
+.c-shell .c-empty p{font-size:13px;line-height:1.5;color:var(--vsp-caption);max-width:36ch}
+.c-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.c-shell .c-empty .c-reason{font-size:11px}
+@media (prefers-reduced-motion:reduce){.c-empty-card{animation:none;transition:none}}
+
+/* The business menu opens directly under the business it belongs to, over the search box. */
+
+/* Links are set in weight, not underlined: semibold in the accent, and a shade deeper on hover. */
+.c-shell .c-link,.c-link{background:none!important;background-size:0!important;text-decoration:none!important;font-weight:600;transition:color .15s,opacity .15s}
+.c-shell .c-link:hover,.c-link:hover{text-decoration:none!important;color:color-mix(in srgb,var(--vsp-accent) 70%,var(--vsp-ink))}
+:root[data-theme=dark] .c-link{color:#a99bff}
+:root[data-theme=dark] .c-link:hover{color:#c8beff}
+.c-shell a:not(.c-button):not(.c-me-item):not(.c-menu-item):hover{text-decoration:none}
+
+/* Filter pills: the label names the filter and stays still; the value is the part you press,
+   so the hover and the press belong to it alone. */
+.c-shell .c-pill-trigger{padding:0;background:transparent;box-shadow:0 0 0 1px var(--vsp-border);overflow:hidden;scale:none!important}
+.c-shell .c-pill-trigger:hover,.c-shell .c-pill-trigger[aria-expanded=true]{background:transparent;box-shadow:0 0 0 1px var(--vsp-border)}
+.c-shell .c-pill-label{border-right:0}
+.c-pill-hit{display:inline-flex;align-items:center;height:100%;padding:0 10px 0 0;border-radius:99px;background:var(--vsp-panel);box-shadow:var(--vsp-raised-flat);transition:background-color .15s,scale .12s cubic-bezier(.3,1.6,.5,1),filter .12s}
+.c-pill-trigger:hover .c-pill-hit,.c-pill-trigger[aria-expanded=true] .c-pill-hit{background:var(--vsp-chip)}
+.c-pill-trigger:active .c-pill-hit{scale:.96;filter:brightness(.9)}
+.c-shell .c-pill-trigger>svg:first-child+.c-pill-hit,.c-shell .c-pill-trigger>.c-pill-hit:first-child{margin-left:0}
+@media (prefers-reduced-motion:reduce){.c-pill-hit{transition:none}.c-pill-trigger:active .c-pill-hit{scale:none}}
+
+/* ── people: an avatar wherever a person is named ── */
+.c-who{display:inline-flex;align-items:center;gap:9px;min-width:0;vertical-align:middle}
+.c-who>span{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.c-av-with{position:relative;flex:none;display:inline-grid}
+.c-av-badge{position:absolute;right:-8px;bottom:-6px;display:grid;place-items:center;border-radius:6px;box-shadow:0 0 0 2px var(--vsp-page)}
+.c-av-badge .c-brand{width:14px;height:14px;border-radius:5px}
+.c-av-badge .c-brand svg{width:9px;height:9px}
+.c-shell .c-recent li button{gap:12px}
+.c-shell .tm-list>li>.tm-edit{grid-column:1/-1}
+.c-av.tm-pending{filter:grayscale(1);opacity:.6}
+.c-shell .c-av{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14)}
+.c-shell.hide-amounts .c-av.c-person{filter:blur(var(--vsp-blur))}
+
+/* ── stat tiles: the change sits in a small badge ── */
+.c-shell .c-kpi .c-delta{padding:1px 6px 1px 4px;border-radius:99px;font-size:11.5px;font-weight:500;gap:2px;background:var(--vsp-chip);color:var(--vsp-text-quiet)}
+.c-shell .c-kpi .c-delta.good{background:var(--vsp-good-bg);color:var(--vsp-good-ink,var(--vsp-good))}
+.c-shell .c-kpi .c-delta.bad{background:var(--vsp-bad-bg);color:var(--vsp-bad-ink,var(--vsp-bad))}
+.c-shell .c-kpi small{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+/* ── stat tiles: a finer edge and, where a figure has a daily series, its shape ── */
+.c-shell .c-kpi,:root:not([data-theme=dark]) .c-shell .c-kpi{border-radius:10px;border-color:var(--vsp-border);overflow:hidden;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-ink) 3.5%,transparent) 0%,transparent 46%);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--vsp-ink) 7%,transparent)}
+.c-shell .c-kpi:hover{border-color:var(--vsp-line-strong);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--vsp-ink) 12%,transparent)}
+.c-kpi-spark{position:absolute;right:14px;top:30px;width:40%;max-width:128px;height:34px;pointer-events:none;color:var(--vsp-spark);
+ -webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
+.c-kpi-spark svg{display:block;width:100%;height:100%;overflow:visible}
+.c-kpi-spark svg{animation:c-spark-draw 1.1s cubic-bezier(.22,1,.36,1) .2s both}
+.c-kpi-spark .dot{position:absolute;right:-3px;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent);opacity:0;animation:c-spark-fill .3s ease-out 1.2s forwards}
+.c-kpi.tone-good .c-kpi-spark{color:var(--vsp-good)}
+.c-kpi.tone-bad .c-kpi-spark{color:var(--vsp-bad)}
+:root{--vsp-spark:var(--vsp-accent)}
+:root[data-theme=dark]{--vsp-spark:#8b7bff}
+@keyframes c-spark-draw{from{clip-path:inset(-4px 100% -4px 0)}to{clip-path:inset(-4px -4px -4px 0)}}
+@keyframes c-spark-fill{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.c-kpi-spark svg{animation:none}.c-kpi-spark .dot{animation:none;opacity:1}}
+@media (max-width:900px){.c-kpi-spark{display:none}}
+
+/* ── the gradient ground, on every card ──────────────────
+   A card is lit from its top edge: a faint wash that fades out a little way down, and a
+   hairline of light along the top. A stat tile that says something good or bad takes
+   that colour into its wash. */
+.c-shell :is(.c-card,.c-strip,.biz-card,.cr-advice,.pf-card,.st-one-list){
+ background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-ink) 3.5%,transparent) 0,transparent 132px);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--vsp-ink) 7%,transparent)}
+.c-shell .st-one-list>.c-card,.c-shell .c-card :is(.c-card,.c-strip){background:none;box-shadow:none}
+.c-shell .c-kpi.tone-good{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-good) 9%,transparent) 0%,transparent 62%);border-color:color-mix(in srgb,var(--vsp-good) 26%,var(--vsp-border))}
+.c-shell .c-kpi.tone-bad{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-bad) 9%,transparent) 0%,transparent 62%);border-color:color-mix(in srgb,var(--vsp-bad) 26%,var(--vsp-border))}
+.c-shell .c-kpi.tone-info{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-accent) 8%,transparent) 0%,transparent 62%)}
+.c-shell .c-empty-card{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-ink) 4%,var(--vsp-panel)),var(--vsp-panel))}
+
+/* ── the page's own ground ───────────────────────────────
+   Behind the cards the page is not a flat sheet: a soft light falls from under the top bar
+   and fades out down the page, over a faint grid of dots that fades with it. It stays put
+   while the page scrolls, and it is quiet enough that text never sits on a pattern. */
+.c-shell .c-main{background:
+  radial-gradient(1100px 460px at 62% 96px,color-mix(in srgb,var(--vsp-accent) var(--vsp-ground-glow),transparent),transparent 72%),
+  radial-gradient(700px 360px at 4% 96px,color-mix(in srgb,var(--vsp-ink) 3%,transparent),transparent 70%),
+  var(--vsp-page);background-attachment:fixed,fixed,scroll}
+.c-shell main.c-page{position:relative;isolation:isolate}
+.c-shell main.c-page::before{content:'';position:absolute;inset:0 0 auto 0;height:520px;z-index:-1;pointer-events:none;
+ background-image:radial-gradient(circle,color-mix(in srgb,var(--vsp-ink) 9%,transparent) 1px,transparent 1.4px);background-size:22px 22px;
+ -webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent)}
+:root{--vsp-ground-glow:5%}
+:root[data-theme=dark]{--vsp-ground-glow:9%}
+/* cards sit on the ground with a little of their own surface, so the pattern does not run under their text */
+.c-shell :is(.c-card,.c-strip,.biz-card,.cr-advice,.pf-card,.st-one-list){background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-ink) 3.5%,var(--vsp-page)) 0,var(--vsp-page) 132px)}
+.c-shell .c-kpi,:root:not([data-theme=dark]) .c-shell .c-kpi{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-ink) 3.5%,var(--vsp-page)) 0%,var(--vsp-page) 46%)}
+.c-shell .c-kpi.tone-good,:root:not([data-theme=dark]) .c-shell .c-kpi.tone-good{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-good) 9%,var(--vsp-page)) 0%,var(--vsp-page) 62%)}
+.c-shell .c-kpi.tone-bad,:root:not([data-theme=dark]) .c-shell .c-kpi.tone-bad{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-bad) 9%,var(--vsp-page)) 0%,var(--vsp-page) 62%)}
+.c-shell .c-kpi.tone-info,:root:not([data-theme=dark]) .c-shell .c-kpi.tone-info{background:linear-gradient(180deg,color-mix(in srgb,var(--vsp-accent) 8%,var(--vsp-page)) 0%,var(--vsp-page) 62%)}
+.c-shell .st-one-list>.c-card,.c-shell .c-card :is(.c-card,.c-strip){background:none}
+.c-shell .c-summary{background:linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%)}
+
+/* the tile's line takes the accent (or the tile's tone), not the label's grey */
+.c-shell .c-kpi>.c-kpi-spark{color:var(--vsp-spark);-webkit-mask:none;mask:none;right:18px}
+.c-shell .c-kpi.tone-good>.c-kpi-spark{color:var(--vsp-good)}
+.c-shell .c-kpi.tone-bad>.c-kpi-spark{color:var(--vsp-bad)}
+.c-av.square{border-radius:28%}
+.b2b-who.with-av{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;align-items:center}
+.b2b-who.with-av>.c-av{grid-row:1/3}
+.c-shell .c-kpi>.c-kpi-spark svg{position:absolute;inset:0;width:100%!important;height:100%!important}
+
+/* ── the sidebar's collapse control: an angled arrow in a disc, riding on the edge ── */
+.c-side-handle{position:absolute;right:-11px;top:26px;z-index:30;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;cursor:pointer;
+ background:var(--vsp-panel);color:var(--vsp-caption);box-shadow:0 0 0 1px var(--vsp-line-strong),0 4px 10px -4px rgb(0 0 0 / .45);
+ opacity:0;scale:.8;transition:opacity .2s,scale .25s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+.c-side:hover .c-side-handle,.c-side-handle:focus-visible,.c-side.rail .c-side-handle{opacity:1;scale:1}
+.c-side-handle:hover{background:var(--vsp-ink);color:var(--vsp-page)}
+.c-side-handle:active{scale:.9}
+.c-side-handle svg{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.c-side.rail .c-side-handle svg{transform:rotate(180deg)}
+.c-side-handle:hover svg{transform:translateX(-1.5px)}
+.c-side.rail .c-side-handle:hover svg{transform:rotate(180deg) translateX(-1.5px)}
+.c-shell .c-side{overflow:visible}
+@media (max-width:900px){.c-side-handle{display:none}}
+
+/* ── tabs: the current one is marked by a line of light, and a soft wash rises behind it ── */
+.c-shell .c-tab{position:relative;isolation:isolate;transition:color .2s}
+.c-shell .c-tab-line{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent 0%,var(--vsp-spark) 22%,var(--vsp-spark) 78%,transparent 100%);box-shadow:0 0 12px 0 color-mix(in srgb,var(--vsp-spark) 70%,transparent)}
+.c-shell .c-tab::before{content:'';position:absolute;left:-6px;right:-6px;bottom:0;height:100%;z-index:-1;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse 60% 90% at 50% 100%,color-mix(in srgb,var(--vsp-spark) 22%,transparent),transparent 72%);transition:opacity .35s cubic-bezier(.22,1,.36,1)}
+.c-shell .c-tab[aria-selected=true]::before{opacity:1}
+.c-shell .c-tab:hover:not([aria-selected=true])::before{opacity:.4}
+/* the section under the tabs arrives with the switch */
+.c-shell main.c-page>*{animation:c-tab-in .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes c-tab-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.c-side-handle,.c-side-handle svg,.c-shell .c-tab::before{transition:none}.c-shell main.c-page>*{animation:none}}
+.c-shell .c-av{display:inline-grid!important;place-items:center;align-content:center;line-height:1;text-align:center}
+
+/* The info card (hover explanations and About this page) follows the theme: a solid panel
+   with a hairline, readable headings and quiet body text in both themes. */
+.c-info-card{background:var(--vsp-panel);color:var(--vsp-text-quiet,var(--vsp-ink));border-radius:12px;padding:14px 16px;gap:8px;max-width:min(340px,calc(100vw - 24px));
+ box-shadow:0 0 0 1px var(--vsp-line-strong),0 22px 40px -18px rgb(0 0 0 / .55);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:13px;line-height:1.5}
+.c-info-card strong{font-size:13.5px;font-weight:600;color:var(--vsp-ink)}
+.c-info-card>div,.c-info-card p{color:var(--vsp-text-quiet,var(--vsp-caption))}
+.c-info-card ul{gap:10px;margin-top:4px;padding-top:10px;border-top:1px solid var(--vsp-border)}
+.c-info-card li{display:grid;gap:2px}
+.c-info-card li b{display:block;color:var(--vsp-ink);font-weight:600;font-size:12.5px}
+:root[data-theme=dark] .c-info-card{background:#1c1c1c}
+
+/* ── gloss: every card and tile is lit from the top-left, with a bright top edge ── */
+.c-shell :is(.c-card,.c-strip,.biz-card,.cr-advice,.pf-card,.st-one-list){
+ background:linear-gradient(135deg,rgb(255 255 255 / var(--vsp-gloss)) 0%,rgb(255 255 255 / 0) 34%),linear-gradient(180deg,color-mix(in srgb,var(--vsp-ink) 3.5%,var(--vsp-page)) 0,var(--vsp-page) 132px);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--vsp-gloss-edge)),inset 0 -18px 24px -22px rgb(0 0 0 / .22)}
+.c-shell .c-kpi,:root:not([data-theme=dark]) .c-shell .c-kpi,
+.c-shell .c-kpi:is(.tone-good,.tone-bad,.tone-info),:root:not([data-theme=dark]) .c-shell .c-kpi:is(.tone-good,.tone-bad,.tone-info){
+ border-color:var(--vsp-border);
+ background:linear-gradient(135deg,rgb(255 255 255 / var(--vsp-gloss)) 0%,rgb(255 255 255 / 0) 42%),linear-gradient(180deg,color-mix(in srgb,var(--vsp-ink) 4%,var(--vsp-page)) 0%,var(--vsp-page) 60%);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--vsp-gloss-edge)),inset 0 -16px 22px -20px rgb(0 0 0 / .25)}
+.c-shell .c-kpi:hover{border-color:var(--vsp-line-strong)}
+.c-shell .st-one-list>.c-card,.c-shell .c-card :is(.c-card,.c-strip){background:none;box-shadow:none}
+.c-shell .c-summary{background:linear-gradient(135deg,rgb(255 255 255 / .1) 0%,rgb(255 255 255 / 0) 30%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%)}
+:root{--vsp-gloss:.55;--vsp-gloss-edge:.9}
+:root[data-theme=dark]{--vsp-gloss:.055;--vsp-gloss-edge:.11}
+
+/* ── the tile graph answers the pointer: a rule on the day, and a white label with its value ── */
+.c-shell .c-kpi>.c-kpi-spark.live{pointer-events:auto;cursor:crosshair;overflow:visible}
+.c-kpi-spark .rule{position:absolute;top:-4px;bottom:-4px;width:1px;margin-left:-.5px;background:color-mix(in srgb,var(--vsp-ink) 45%,transparent)}
+.c-kpi-spark .dot{opacity:1;animation:none}
+.c-kpi-tip{position:absolute;bottom:calc(100% + 8px);z-index:5;translate:-12px 0;padding:4px 8px;border-radius:3px;background:#fff;color:#111;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;
+ box-shadow:0 8px 18px -8px rgb(0 0 0 / .55),0 0 0 1px rgb(0 0 0 / .08);animation:c-kpi-tip .14s ease-out both}
+.c-kpi-tip.left{translate:calc(-100% + 12px) 0}
+@keyframes c-kpi-tip{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.c-shell .c-kpi{overflow:visible}
+.c-shell.hide-amounts .c-kpi-tip{filter:blur(var(--vsp-blur))}
+
+/* ── glass: every section is a pane of fading grey glass over the page's ground ──
+   Lighter at the top, almost clear at the bottom, with the ground blurred behind it and a
+   bright hairline on the top edge. */
+.c-shell :is(.c-card,.c-strip,.biz-card,.cr-advice,.pf-card,.st-one-list),
+.c-shell .c-kpi,:root:not([data-theme=dark]) .c-shell .c-kpi,
+.c-shell .c-kpi:is(.tone-good,.tone-bad,.tone-info),:root:not([data-theme=dark]) .c-shell .c-kpi:is(.tone-good,.tone-bad,.tone-info){
+ background:linear-gradient(135deg,rgb(255 255 255 / var(--vsp-gloss)) 0%,rgb(255 255 255 / 0) 36%),linear-gradient(180deg,var(--vsp-glass-top) 0%,var(--vsp-glass-bottom) 100%);
+ -webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);
+ border-color:var(--vsp-glass-line);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--vsp-gloss-edge)),0 18px 30px -26px rgb(0 0 0 / .5)}
+.c-shell .st-one-list>.c-card,.c-shell .c-card :is(.c-card,.c-strip){background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root{--vsp-glass-top:rgb(255 255 255 / .82);--vsp-glass-bottom:rgb(255 255 255 / .5);--vsp-glass-line:rgb(16 16 20 / .09)}
+:root[data-theme=dark]{--vsp-glass-top:rgb(255 255 255 / .065);--vsp-glass-bottom:rgb(255 255 255 / .015);--vsp-glass-line:rgb(255 255 255 / .09)}
+:root:not([data-theme=dark]){--vsp-page:#f4f4f6}
+.c-shell .c-menu,.c-shell .c-info-card,.c-shell .cal-panel{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* ── Coming up, redrawn ──────────────────────────────────
+   One line of heading. The peak moment is a single calm band: the count, the name, the
+   date. Below it a list where every date tile is the same glass tile, the kind of item is
+   a small dot beside its name, and the time left is a chip. */
+
+/* Dark theme: the accent as text is lifted a step so it stays readable (today in the calendar, plain links). */
+:root[data-theme=dark] .cal-day.today .cal-num{color:#a99bff}
+:root[data-theme=dark] .c-shell main a:not([class]),:root[data-theme=dark] .c-shell main a.cu-profile{color:#a99bff}
+
+/* ── dropdowns that grow out of their control ────────────
+   The business control at the top of the sidebar becomes its own menu: one box, anchored at
+   its top edge, stretching downward. The filter menus open on the same spring, their rows
+   arriving a beat later with a small diagonal kick. Surfaces are solid from the first frame. */
+.c-biz-dock{position:relative}
+.c-biz-dock[data-open] .c-biz-chev{transform:rotate(180deg)}
+.c-biz-chev{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.c-biz-body{display:flex;flex-direction:column;gap:1px;padding:2px 6px 6px;border-top:1px solid var(--vsp-border)}
+.c-biz-body .c-menu-group{padding:8px 6px 4px}
+.c-side.rail .c-biz-dock[data-open] :is(.c-biz-name,.c-biz-chev){display:revert}
+/* filter menus: the same spring, and rows a beat behind */
+.c-shell .c-menu,.c-menu{animation:c-menu-spring .42s cubic-bezier(.3,1.45,.45,1) both;transform-origin:top left}
+.c-menu.right{transform-origin:top right}
+.c-menu>*,.c-menu>*:nth-child(n){animation:c-menu-row .46s cubic-bezier(.3,1.3,.45,1) both;animation-delay:calc(70ms + var(--row,0) * 26ms)}
+.c-menu>*:nth-child(2){--row:1}.c-menu>*:nth-child(3){--row:2}.c-menu>*:nth-child(4){--row:3}.c-menu>*:nth-child(5){--row:4}.c-menu>*:nth-child(6){--row:5}.c-menu>*:nth-child(n+7){--row:6}
+@keyframes c-menu-spring{from{transform:scale(.72,.5)}to{transform:none}}
+@keyframes c-menu-row{from{opacity:0;transform:translate(12px,10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.c-shell .c-menu,.c-menu,.c-menu>*{animation:none!important}.c-biz-chev{transition:none}}
+
+/* ── type ───────────────────────────────────────────────
+   One face (Geist). Emphasis comes from three greys, not from bold: ink for what you read,
+   a second grey for labels and legends, a third for hints, axes and column heads. Almost
+   everything is 12px regular; figures are 22px medium with tabular digits; a current tab,
+   a pill's value and a name step up to medium. Nothing is heavier than medium. */
+:root{--vsp-t2:#5f5f66;--vsp-t3:#6b6b73}
+:root[data-theme=dark]{--vsp-t2:#a4a4a4;--vsp-t3:#8f8f8f}
+.c-shell :is(strong,b,h1,h2,h3,th){font-weight:500}
+.c-shell :is(.c-kpi strong,.c-table td,.c-pulse-figs strong,.c-pchart-axis,.c-recent strong,.cal-figs dd,.c-fig,.c-delta,.c-roas){font-variant-numeric:tabular-nums}
+/* stat tiles */
+.c-shell .c-kpi>span:first-child{font-size:12px;font-weight:400;color:var(--vsp-t2)}
+.c-shell .c-kpi strong{font-size:22px;font-weight:500;letter-spacing:0}
+.c-shell .c-kpi small{font-size:12px;font-weight:400;color:var(--vsp-t3)}
+/* card and section titles */
+.c-shell .c-card-head h2,.c-shell .st-one-list>.c-card>:is(.st-card-head,.c-card-head) h2,.c-shell .c-strip-head h2{font-size:12px;font-weight:400;letter-spacing:1px;text-transform:uppercase;color:var(--vsp-t2)}
+.c-shell .c-card-head :is(.c-muted,p),.c-shell .c-card-head>span:not(.c-seg){font-size:12px;font-weight:400;color:var(--vsp-t3)}
+/* tables */
+.c-shell .c-table th{font-size:12px;font-weight:400;color:var(--vsp-t3);letter-spacing:0;text-transform:none}
+.c-shell .c-table td{font-size:13px;font-weight:400}
+.c-shell .c-table td :is(strong,b,.strong),.c-shell .c-table td.strong{font-weight:500}
+.c-shell .c-table td small,.c-shell .c-sub{font-size:12px;color:var(--vsp-t3)}
+/* charts */
+.c-shell .c-legend{font-size:12px;font-weight:400;color:var(--vsp-t2)}
+/* tabs, pills, buttons */
+.c-shell .c-tab{font-size:12px;font-weight:500;color:var(--vsp-t3)}
+.c-shell .c-tab[aria-selected=true]{font-size:12px;color:var(--vsp-ink)}
+.c-shell .c-tab:hover{color:var(--vsp-t2)}
+.c-shell .c-pill-label{font-size:12px;font-weight:400;color:var(--vsp-t3)}
+.c-shell .c-pill-value{font-size:12px;font-weight:500;color:var(--vsp-ink)}
+.c-shell .c-head p,.c-shell .c-head .c-sub{font-size:12px;color:var(--vsp-t3)}
+/* sidebar */
+.c-shell .c-biz-name strong{font-size:14px;font-weight:500;letter-spacing:-.14px}
+.c-shell .c-biz-name span,.c-shell .c-me-who span,.c-shell .c-pixel-text span{font-size:12px;font-weight:400;color:var(--vsp-t3)}
+.c-shell .c-me-who strong,.c-shell .c-pixel-text strong{font-size:13px;font-weight:500}
+.c-shell .c-nav-label{font-weight:400}
+/* overlays: menus, hover cards, tips */
+.c-shell .c-menu,.c-menu{font-size:12px}
+.c-menu-item{font-size:12px;font-weight:400}
+.c-menu-item small{font-size:12px;color:var(--vsp-t3)}
+.c-menu-group{font-size:12px;font-weight:400;letter-spacing:1px;color:var(--vsp-t3)}
+.c-info-card{font-size:12px}
+.c-info-card strong,.c-info-card li b{font-size:12.5px;font-weight:500}
+.c-kpi-tip{font-size:12px;font-weight:500}
+.c-me-item,.c-bell-text strong{font-size:12.5px;font-weight:500}
+.c-bell-text span,.c-me-card-text span{font-size:12px;color:var(--vsp-t3)}
+/* lists and the calendar */
+.c-shell .c-recent li,.c-shell .cal-list li strong{font-size:13px;font-weight:500}
+.c-shell .cal-item-meta,.c-shell .c-recent small{font-size:12px;font-weight:400;color:var(--vsp-t3)}
+.c-shell .cal-title h2{font-size:16px;font-weight:500;letter-spacing:0}
+.c-shell .cal-num{font-size:12px}
+.c-shell .c-empty h3{font-size:14px;font-weight:500}
+.c-shell .c-empty p{font-size:12px;color:var(--vsp-t2)}
+
+.c-shell .c-kpi strong{letter-spacing:-.025em}

@@ -1,0 +1,218 @@
+/* Menus, pickers, form fields, footnotes, tabs and per-page spacing. Loaded right after cards.css. */
+/* The page is a plain ground again: no glow and no dots. */
+.c-shell .c-main{background:var(--vsp-page)}
+.c-shell main.c-page::before{display:none}
+/* Dropdown arrows: one chevron on a small filled disc, turning over when its menu is open. */
+.c-shell :is(.c-pill-chev,.c-biz-chev,.c-me-chev){box-sizing:content-box;width:10px;height:10px;padding:3px;margin-left:8px;border-radius:50%;background:color-mix(in srgb,var(--vsp-ink) 10%,transparent);color:var(--vsp-ink);transition:transform .35s cubic-bezier(.22,1,.36,1),background-color .2s}
+.c-shell :is(.c-pill-trigger,.c-biz,.c-me):hover :is(.c-pill-chev,.c-biz-chev,.c-me-chev){background:color-mix(in srgb,var(--vsp-ink) 18%,transparent)}
+.c-shell .c-pill-trigger[aria-expanded=true] .c-pill-chev,.c-biz-dock[data-open] .c-biz-chev,.c-me-dock[data-open] .c-me-chev{transform:rotate(180deg)}
+/* Sidebar headings: plain words in the quiet grey, close to their rows. */
+.c-shell .c-nav-label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--vsp-t3);padding:0 8px 4px}
+.c-shell .c-nav-group{padding:8px 12px}
+/* Pop-ups arrive gently: a short ease with no overshoot. */
+.c-shell .c-menu,.c-menu{animation:c-menu-soft .18s cubic-bezier(.22,1,.36,1) both}
+.c-menu>*,.c-menu>*:nth-child(n){animation:c-menu-row-soft .22s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(20ms + var(--row,0) * 14ms)}
+@keyframes c-menu-soft{from{transform:translateY(-4px) scale(.985)}to{transform:none}}
+@keyframes c-menu-row-soft{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.c-info-card.placed{animation:c-info-soft .16s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes c-info-soft{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Hover cards are light on the dark theme (and dark on the light one), so they stand off the page. */
+:root[data-theme=dark] .c-info-card{background:#fff;color:#4a4a52;box-shadow:0 0 0 1px rgb(0 0 0 / .08),0 22px 40px -16px rgb(0 0 0 / .7)}
+:root[data-theme=dark] .c-info-card :is(strong,li b){color:#111}
+:root[data-theme=dark] .c-info-card>div,:root[data-theme=dark] .c-info-card p{color:#4a4a52}
+:root[data-theme=dark] .c-info-card ul{border-top-color:rgb(0 0 0 / .1)}
+:root:not([data-theme=dark]) .c-info-card{background:#18181b;color:#c9c9d1;box-shadow:0 22px 40px -16px rgb(0 0 0 / .45)}
+:root:not([data-theme=dark]) .c-info-card :is(strong,li b){color:#fff}
+:root:not([data-theme=dark]) .c-info-card>div,:root:not([data-theme=dark]) .c-info-card p{color:#c9c9d1}
+:root:not([data-theme=dark]) .c-info-card ul{border-top-color:rgb(255 255 255 / .14)}
+/* Notifications panel */
+.c-shell .c-bell-menu{width:360px;padding:0;overflow:hidden}
+.c-bell-head{display:flex;align-items:center;gap:8px;padding:14px 16px 12px;border-bottom:1px solid var(--vsp-border)}
+.c-bell-head strong{font-size:14px;font-weight:500;color:var(--vsp-ink)}
+.c-bell-count{padding:1px 7px;border-radius:99px;background:var(--vsp-chip);font-size:12px;color:var(--vsp-t2);font-variant-numeric:tabular-nums}
+.c-shell .c-bell-item{position:relative;padding:12px 30px 12px 16px;border-radius:0;border-bottom:1px solid var(--vsp-border);gap:12px}
+.c-shell .c-bell-item:hover{padding-left:16px}
+.c-bell-item::after{content:'';position:absolute;right:14px;top:18px;width:7px;height:7px;border-radius:50%;background:#ef5a5a}
+.c-bell-icon{width:32px;height:32px;border-radius:50%}
+.c-bell-go{display:none}
+.c-shell .c-bell-empty{padding:16px}
+.c-shell .c-bell-all{margin:0;border-top:0;padding:11px 16px;justify-content:flex-start;color:var(--vsp-t2);font-size:12px}
+/* The signed-in person at the right of the top bar */
+.c-userchip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 5px;border-radius:99px;background:var(--vsp-panel);box-shadow:var(--vsp-raised-flat);color:var(--vsp-ink);font-size:12px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background-color .15s}
+.c-userchip:hover{background:var(--vsp-chip);text-decoration:none}
+@media (max-width:900px){.c-userchip span:last-child{display:none}.c-userchip{padding:0 5px}}
+/* Form fields: the browser's date picker and list follow the theme, with our own arrow on a list */
+:root[data-theme=dark] .cal-form :is(input,select,textarea),:root[data-theme=dark] .c-shell :is(input,select,textarea){color-scheme:dark}
+.cal-form select,.c-shell select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.cal-form input[type=date]::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer;padding:4px;border-radius:6px}
+.cal-form input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1;background:color-mix(in srgb,var(--vsp-ink) 10%,transparent)}
+@media (prefers-reduced-motion:reduce){.c-shell .c-menu,.c-menu,.c-menu>*,.c-info-card.placed{animation:none!important}}
+.c-shell a.c-userchip,.c-shell a.c-userchip:hover{color:var(--vsp-ink);order:99}
+@media (max-width:1700px){.c-userchip span:last-child{display:none}.c-userchip{padding:0 5px}}
+
+/* ── the date picker (app/shell/date-picker.tsx) ─────────── */
+.c-dp{display:flex;flex-direction:column;gap:6px;width:252px;font-size:12px;color:var(--vsp-ink)}
+.c-dp-head{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}
+.c-dp-title{flex:1;text-align:center;font-size:13px;font-weight:500;overflow:hidden}
+.c-dp-title span{display:inline-block}
+.c-dp-nav{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--vsp-ink) 8%,transparent);color:var(--vsp-ink);cursor:pointer;transition:background-color .15s,scale .12s}
+.c-dp-nav:hover{background:color-mix(in srgb,var(--vsp-ink) 16%,transparent)}
+.c-dp-nav:active{scale:.9}
+.c-dp-week,.c-dp-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.c-dp-week span{padding:4px 0;text-align:center;font-size:11px;color:var(--vsp-t3)}
+.c-dp-grid{row-gap:2px}
+.c-dp-day{position:relative;display:grid;place-items:center;height:32px;padding:0;border:0;background:none;font:inherit;font-size:12px;font-variant-numeric:tabular-nums;color:var(--vsp-ink);cursor:pointer;outline:none;isolation:isolate}
+.c-dp-day span{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;transition:background-color .12s,color .12s,scale .12s}
+.c-dp-day:hover:not(:disabled) span{background:color-mix(in srgb,var(--vsp-ink) 9%,transparent)}
+.c-dp-day:active:not(:disabled) span{scale:.92}
+.c-dp-day:focus-visible span{box-shadow:0 0 0 2px var(--vsp-accent)}
+.c-dp-day.out{color:var(--vsp-t3)}
+.c-dp-day:disabled{color:var(--vsp-t3);opacity:.4;cursor:not-allowed}
+.c-dp-day.today span{box-shadow:inset 0 0 0 1px var(--vsp-line-strong);font-weight:500}
+.c-dp-day.on span,.c-dp-day.on:hover span{background:var(--vsp-accent);color:#fff;font-weight:500;box-shadow:0 4px 10px -4px var(--vsp-accent)}
+.c-dp-day.between::before,.c-dp-day.start::before,.c-dp-day.end::before{content:'';position:absolute;top:1px;bottom:1px;left:0;right:0;z-index:-1;background:color-mix(in srgb,var(--vsp-accent) 16%,transparent)}
+.c-dp-day.start::before{left:50%}
+.c-dp-day.end::before{right:50%}
+.c-dp-day.start.end::before{display:none}
+.c-dp-field{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 11px;border:1px solid var(--vsp-line-strong);border-radius:10px;background:var(--vsp-sunken,var(--vsp-page));color:var(--vsp-ink);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.c-dp-field svg{color:var(--vsp-t2)}
+.c-dp-field:hover{border-color:var(--vsp-t3)}
+.c-dp-field[aria-expanded=true],.c-dp-field:focus-visible{outline:none;border-color:var(--vsp-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--vsp-accent) 22%,transparent)}
+.c-dp-pop{position:fixed;z-index:120;padding:12px;border-radius:14px;background:var(--vsp-panel);box-shadow:0 0 0 1px var(--vsp-line-strong),0 24px 44px -18px rgb(0 0 0 / .55);transform-origin:top left;font-family:var(--vsp-font)}
+.c-dp-foot{display:flex;justify-content:flex-end;margin-top:6px;padding-top:8px;border-top:1px solid var(--vsp-border)}
+.c-dp-today{height:26px;padding:0 10px;border:0;border-radius:99px;background:color-mix(in srgb,var(--vsp-ink) 8%,transparent);color:var(--vsp-ink);font:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.c-dp-today:hover:not(:disabled){background:color-mix(in srgb,var(--vsp-ink) 15%,transparent)}
+.c-dp-today:disabled{opacity:.4;cursor:not-allowed}
+.c-dp-range{padding:8px 8px 4px;border-top:1px solid var(--vsp-border);margin-top:4px}
+.c-dp-range .c-dp{width:100%}
+.c-dp-hint{margin:8px 2px 2px;font-size:12px;color:var(--vsp-t3);text-align:center}
+@media (prefers-reduced-motion:reduce){.c-dp-day span,.c-dp-nav{transition:none}}
+.c-shell .c-menu:has(.c-dp-range){width:296px;max-height:min(88vh,680px)}
+
+/* ── after the page-by-page audit: less text on the page ── */
+/* A table's footnote is one quiet line; the rest opens when you point at it. */
+/* A card's footnote reads the same at rest and under the pointer: the whole note, quiet. */
+/* The page's one-line description yields to the controls instead of being cut mid-word. */
+@media (max-width:1700px){.c-shell .c-head-row>div:first-child>p,.c-shell .c-head h1+p{display:none}}
+/* Time-left chips are readable on the dark theme. */
+/* A notice that is not an error is not red. */
+.c-shell .rp-banner.c-note{margin:0 20px 14px}
+
+/* ── switching: tabs and segmented controls ease, never snap ── */
+.c-shell .c-seg button{position:relative;isolation:isolate;transition:color .2s}
+.c-shell .c-seg button[aria-pressed=true]{background:none;box-shadow:none}
+.c-seg-thumb{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--vsp-seg-thumb,var(--vsp-panel));box-shadow:var(--vsp-raised-flat)}
+.c-seg-text{position:relative;display:inline-flex;align-items:center;gap:6px}
+/* what a changed tab or control adds eases in from script (app/shell/swap.ts); what stays, stays still */
+
+/* A long code snippet shows its first lines and opens on request: it is there to be copied, not read. */
+.c-shell .code-block{position:relative}
+.c-shell .code-block pre{overflow-x:auto;white-space:pre}
+.c-shell .code-block.folded pre{max-height:104px;overflow:hidden;-webkit-mask:linear-gradient(180deg,#000 45%,transparent);mask:linear-gradient(180deg,#000 45%,transparent)}
+.code-more{position:absolute;left:50%;bottom:10px;translate:-50% 0;height:26px;padding:0 12px;border:0;border-radius:99px;background:rgb(255 255 255 / .12);color:#fff;font:inherit;font-size:12px;font-weight:500;cursor:pointer;backdrop-filter:blur(6px);transition:background-color .15s}
+.code-more:hover{background:rgb(255 255 255 / .2)}
+.c-shell .code-block:not(.folded) .code-more{position:static;translate:none;margin:8px 0 2px 14px}
+
+/* ── spacing inside Settings sections (plan, team, profit, business) ──
+   Content never touches the line under a section's title or the section's bottom edge,
+   and the blocks inside a section are a full step apart. */
+.c-shell .st-one-list>.c-card>:is(.st-card-head,.c-card-head)+*{margin-top:20px}
+.c-shell .st-one-list>.c-card>:last-child:not(.st-card-head):not(.c-card-head){margin-bottom:22px}
+.c-shell .st-one-list>.c-card{padding-bottom:1px}
+.c-shell .pl-months{margin:0 0 14px;gap:8px 28px}
+.c-shell .pl-move{margin:0 0 14px}
+.c-shell .st-one-list .c-alert,.c-shell .st-one-list .c-note{margin-top:20px;margin-bottom:22px}
+.c-shell .st-actions{align-items:center;gap:12px;margin-top:16px}
+/* Profit: the Save button sits on the inputs' line */
+.c-shell .st-fields{align-items:flex-end}
+
+/* Tracking health: a day's orders are one line that opens, not a list printed in full. */
+.th-day summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--vsp-t2)}
+.th-day summary::-webkit-details-marker{display:none}
+.th-day summary::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:-45deg;transition:rotate .2s;margin-right:4px}
+.th-day[open] summary::before{rotate:45deg}
+.th-day summary strong{color:var(--vsp-ink);font-weight:500}
+.th-day .th-orders{margin:8px 0 2px;padding:0;list-style:none;display:grid;gap:4px;font-size:12px;color:var(--vsp-t2)}
+
+/* Settings > Setup: the written instructions repeat the checklist, so they stay folded until asked for. */
+
+/* Overview: four figures lead (revenue, ad spend, return, profit); the other four follow as a quieter row. */
+.c-shell .c-over-kpis>.c-kpi:nth-child(1){order:1}.c-shell .c-over-kpis>.c-kpi:nth-child(2){order:2}
+.c-shell .c-over-kpis>.c-kpi:nth-child(3){order:3}.c-shell .c-over-kpis>.c-kpi:nth-child(5){order:4}
+.c-shell .c-over-kpis>.c-kpi:nth-child(4){order:5}.c-shell .c-over-kpis>.c-kpi:nth-child(6){order:6}
+.c-shell .c-over-kpis>.c-kpi:nth-child(7){order:7}.c-shell .c-over-kpis>.c-kpi:nth-child(8){order:8}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)){flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 14px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) strong{font-size:15px;margin-left:auto}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) small{flex-basis:100%}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) .c-kpi-spark{display:none}
+@media (max-width:900px){.c-shell .c-over-kpis>.c-kpi{order:0!important}}
+
+/* Dropdown arrows: a solid round disc about the size of the avatar
+   beside it, holding a chevron a little under half its width, drawn with a 2 stroke. The disc
+   darkens a step on hover. */
+.c-shell :is(.c-biz-chev,.c-me-chev){box-sizing:content-box;width:13px;height:13px;padding:7.5px;margin-left:auto;border-radius:999px;background:var(--vsp-disc);color:var(--vsp-t2);stroke-width:2;transition:transform .35s cubic-bezier(.22,1,.36,1),background-color .12s linear}
+.c-shell :is(.c-biz,.c-me):hover :is(.c-biz-chev,.c-me-chev){background:var(--vsp-disc-hover)}
+.c-shell .c-pill-chev{box-sizing:content-box;width:10px;height:10px;padding:5px;margin-left:8px;border-radius:999px;background:var(--vsp-disc);color:var(--vsp-t2);stroke-width:2.4}
+.c-shell .c-pill-trigger:hover .c-pill-chev{background:var(--vsp-disc-hover)}
+.c-shell .c-pill-hit{padding-right:5px}
+:root{--vsp-disc:#f0f0f2;--vsp-disc-hover:#e6e6ea}
+:root[data-theme=dark]{--vsp-disc:#2a2a2a;--vsp-disc-hover:#343434}
+/* An arrow that opens something sits on its own disc too. */
+.c-shell .c-link svg{box-sizing:content-box;width:9px;height:9px;padding:3.5px;margin-left:5px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);stroke-width:2.6;transition:transform .3s cubic-bezier(.22,1,.36,1),background-color .12s linear}
+.c-shell .c-link:hover svg{background:color-mix(in srgb,currentColor 24%,transparent);transform:translate(1px,-1px)}
+
+/* An open menu sits above everything after it on the page. Each section has its own layer
+   (it animates in), so the section holding the open menu is lifted above its neighbours. */
+.c-shell main.c-page>*:has(.c-menu),.c-shell main.c-page>*:has([aria-expanded=true]){position:relative;z-index:40}
+.c-shell :is(.c-toolbar,.c-controls,.c-card-head,.c-pill-wrap):has(.c-menu){position:relative;z-index:40}
+/* Menus now open with the account menu's spring (motion/react); the CSS keyframes step aside. */
+.c-shell .c-menu,.c-menu{animation:none}
+.c-menu>*,.c-menu>*:nth-child(n){animation:c-menu-row-soft .26s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(60ms + var(--row,0) * 18ms)}
+@media (prefers-reduced-motion:reduce){.c-menu>*{animation:none!important}}
+
+/* The credit menu: two short groups side by side in one panel, so nothing scrolls. */
+.c-shell .c-menu.wide{width:auto;min-width:320px;max-height:none;overflow:visible;padding:6px}
+.c-shell .c-menu .c-menu-group{padding:8px 10px 6px}
+.c-shell .c-menu .c-menu-item{padding:8px 10px;gap:8px;align-items:flex-start}
+.c-shell .c-menu .c-menu-item small{display:block;margin-top:1px;line-height:1.35}
+.c-shell .c-menu .c-menu-group:not(:first-child){margin-top:4px;padding-top:12px;border-top:1px solid var(--vsp-border)}
+
+/* One menu row for every dropdown (Platform, Credit, Date, business, account): the same
+   inset, radius, height and hover fill. A hovered row gets the grey fill; the chosen row
+   keeps its check, a faint fill and an accent icon tile, so the two never look alike. */
+.c-shell .c-menu .c-menu-item{min-height:34px;padding:7px 10px;border-radius:8px;align-items:center;transition:background-color .14s,color .14s,padding .25s var(--vsp-spring)}
+.c-shell .c-menu .c-menu-item:has(small){align-items:flex-start}
+.c-shell .c-menu .c-menu-item:hover:not(:disabled),.c-shell .c-menu .c-menu-item:focus-visible{background:var(--vsp-chip);color:var(--vsp-ink);outline:none}
+.c-shell .c-menu .c-menu-item[aria-checked=true]{background:color-mix(in srgb,var(--vsp-chip) 55%,transparent)}
+.c-shell .c-menu .c-menu-item[aria-checked=true]:hover,.c-shell .c-menu .c-menu-item[aria-checked=true]:focus-visible{background:var(--vsp-chip)}
+.c-shell .c-menu .c-menu-item:focus-visible{box-shadow:inset 0 0 0 1px var(--vsp-line-strong,var(--vsp-border))}
+.c-menu-item .c-menu-check{height:24px}
+.c-menu-tile{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:7px;background:var(--vsp-sunken);box-shadow:inset 0 0 0 1px var(--vsp-border);color:var(--vsp-caption);transition:background-color .14s,color .14s,box-shadow .14s}
+.c-menu-item:hover .c-menu-tile{color:var(--vsp-ink)}
+.c-menu-item[aria-checked=true] .c-menu-tile{background:var(--vsp-accent-tint);box-shadow:inset 0 0 0 1px var(--vsp-accent-tint-line);color:var(--vsp-accent-ink)}
+.c-menu-tile:has(.c-brand){background:none;box-shadow:none}
+.c-menu-tile .c-brand{width:24px;height:24px;border-radius:7px}
+.c-menu-item.has-icon .c-menu-text{min-height:24px;justify-content:center}
+.c-menu-item:disabled .c-menu-tile{opacity:.6}
+
+/* The search palette: the search row keeps its height (it shrank to the input's 22px when
+   the list was long), sits centred with even space above and below, and the panel has a
+   full edge on all four sides. */
+.c-cmd{border:1px solid var(--vsp-border);box-sizing:border-box}
+.c-cmd-search{flex:none;height:auto;min-height:52px;padding:14px 16px;gap:10px;align-items:center}
+.c-cmd-search>svg{flex:none;display:block}
+.c-cmd-search input{height:24px;padding:0;font-size:14px;line-height:24px}
+.c-cmd-search kbd{flex:none}
+.c-cmd-foot{flex:none}
+.c-cmd-list{padding:8px 6px 6px}
+.c-cmd-group{padding:8px 10px 6px}
+.c-shell .c-menu.wide{min-width:344px}
+.c-cmd-search input{text-overflow:ellipsis}
+
+/* The chosen menu row is navy: a plain icon turns white on a clear glass tile; a platform's logo sits on a white chip
+   in its own colours (black marks stay black there, in both themes). */
+.c-menu-item[aria-checked=true] .c-menu-tile:not(#vsp):not(#vsp):not(#vsp){width:22px;height:22px;border-radius:6px;background:rgb(255 255 255 / .16);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12);color:#fff}
+.c-menu-item[aria-checked=true] .c-menu-tile svg:not(#vsp):not(#vsp):not(#vsp){color:#fff}
+.c-menu-item[aria-checked=true] .c-menu-tile:has(.c-brand,.c-platform-mark):not(#vsp):not(#vsp):not(#vsp){background:#fff;box-shadow:none}
+.c-menu-item[aria-checked=true] .c-menu-tile:has(.c-brand,.c-platform-mark) svg:not(#vsp):not(#vsp):not(#vsp){color:#141327}
+.c-menu-item[aria-checked=true] .c-menu-tile svg[data-ink=dark]:not(#vsp):not(#vsp):not(#vsp){fill:#141327}

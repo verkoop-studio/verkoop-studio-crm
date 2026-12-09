@@ -1,0 +1,210 @@
+/*
+ * Dropdowns: one control shape and one way of opening.
+ *
+ * The filter pill is a single raised surface: a quiet label,
+ * a hairline, the chosen value and a small chevron. No inner pill, no chevron disc.
+ *
+ * Opening (Morph in app/shell/morph.tsx): the control stays as it is, and its menu is a
+ * separate panel that drops from just under it.
+ *
+ * Loaded after type.css; the id-level :not(#vsp) beats the older layered rules.
+ */
+
+/* ── the pill ── */
+.c-shell .c-pill-trigger:not(#vsp){height:30px;padding:0;gap:0;border-radius:999px;background:var(--vsp-panel);box-shadow:var(--vsp-shadow-raised);overflow:hidden;font-size:12px;font-weight:500;color:var(--vsp-ink);transition:background-color .15s cubic-bezier(.22,1,.36,1)}
+.c-shell .c-pill-trigger:is(:hover,[aria-expanded=true]):not(#vsp){background:var(--vsp-chip);box-shadow:var(--vsp-shadow-raised)}
+.c-shell .c-pill-trigger>svg:first-child:not(#vsp){margin:0 -3px 0 10px;color:var(--vsp-caption)}
+.c-shell .c-pill-label:not(#vsp){height:100%;display:inline-flex;align-items:center;padding:0 9px;border-right:1px solid color-mix(in srgb,var(--vsp-ink) 8%,transparent);font-size:12px;font-weight:400;color:var(--vsp-caption)}
+.c-shell .c-pill-hit:not(#vsp){display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 9px;margin:0;border-radius:0;background:none;box-shadow:none;scale:none;filter:none}
+.c-shell .c-pill-value:not(#vsp){padding:0;gap:6px;font-size:12px;font-weight:500;color:var(--vsp-ink)}
+.c-shell .c-pill-chev:not(#vsp){box-sizing:border-box;width:12px;height:12px;padding:0;margin:0;border-radius:0;background:none;color:var(--vsp-caption);stroke-width:2}
+.c-shell .c-pill-trigger:active:not(#vsp){scale:.97}
+
+/* ── the dropdown panel ── */
+.c-morph{position:relative}
+.c-morph-face{display:flex}
+/* Open, the whole control lifts above its neighbours (the older :has(.c-menu) lift is lower). */
+.c-shell .c-morph[data-open]:not(#vsp){position:relative;z-index:60}
+/* The panel is its own window, a gap under the control, lined up with one of its edges. */
+.c-morph-window{position:absolute;top:calc(100% + 8px);z-index:60;display:flex;flex-direction:column;width:max-content;max-width:calc(100vw - 32px);border-radius:12px;background:var(--vsp-panel);box-shadow:var(--vsp-shadow-menu)}
+.c-morph-window.left{left:0}
+.c-morph-window.right{right:0}
+.c-morph-head{min-width:0}
+.c-shell .c-morph[data-open] .c-pill-chev:not(#vsp){transform:rotate(180deg)}
+
+/* A menu body sits in the panel's flow instead of floating on its own. */
+.c-shell .c-morph-window>.c-menu:not(#vsp){position:static;inset:auto;z-index:auto;margin:0;border-radius:12px;background:none;box-shadow:none;animation:none}
+.c-shell .c-morph-window>.c-menu>*:not(#vsp){animation:none}
+
+/* The bell's panel: its title row, then the list. */
+.c-shell .c-morph-window>.c-bell-menu:not(#vsp){width:360px;max-width:calc(100vw - 32px);padding:0;overflow:hidden;border-radius:0 0 12px 12px}
+
+/* Phones: the top bar scrolls sideways and would clip a menu, so the open panel is pinned
+   to the screen under its control, edge to edge with the page gutter. */
+@media (max-width:900px){
+ .c-shell .c-controls .c-morph[data-open]>.c-morph-window:not(#vsp){position:fixed;top:var(--morph-top,64px);left:16px;right:16px;width:auto;max-width:none;max-height:calc(100dvh - var(--morph-top,64px) - 16px)}
+ .c-shell .c-controls .c-morph-window>.c-menu:not(#vsp){width:auto;min-width:0;overflow:auto}
+}
+
+/* A section opening in place (Unfold): clipped while it grows, so nothing spills. */
+.c-unfold{overflow:hidden}
+
+/* The (i) and "About this page" cards grow out of their button the same way, and the text
+   arrives a beat after the card. --grow-from is the button's box, set when the card is placed. */
+.c-shell .c-info-card.placed:not(#vsp),.c-info-card.placed:not(#vsp){animation:c-grow-from .42s cubic-bezier(.22,1,.36,1) both}
+.c-info-card.placed>*{animation:c-arrive .4s cubic-bezier(.22,1,.36,1) 50ms both}
+@keyframes c-grow-from{from{opacity:0;clip-path:var(--grow-from,inset(0 round 12px))}12%{opacity:1}to{opacity:1;clip-path:inset(0 0 0 0 round 12px)}}
+@keyframes c-arrive{from{opacity:0;transform:translate(-10px,var(--kick-y,-14px))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.c-info-card.placed:not(#vsp),.c-info-card.placed>*{animation:none!important}}
+
+/* A card's method note sits as one quiet (i) at its foot (Foot in app/info.tsx). */
+.c-shell .c-foot-note{display:flex;padding:10px 22px 14px}
+.c-shell .c-card:not(.flush) .c-foot-note{padding:12px 0 0}
+.c-shell .c-foot-note .c-info.with-text:not(#vsp){font-size:12px;color:var(--vsp-t3)}
+.c-shell .c-foot-note.inline,.c-foot-note.inline{display:inline-flex;padding:0;margin-left:8px;vertical-align:middle;font-weight:400}
+
+/* Icons and logos in a dropdown stand on their own: no tile, border or background behind them.
+   The chosen row is marked by its check and its tint, not by a coloured tile. */
+.c-shell .c-menu .c-menu-tile:not(#vsp),.c-shell .c-menu .c-menu-item[aria-checked=true] .c-menu-tile:not(#vsp){width:20px;height:20px;border-radius:0;background:none;box-shadow:none;border:0;color:var(--vsp-t2)}
+.c-shell .c-menu .c-menu-item:is(:hover,[aria-checked=true]) .c-menu-tile:not(#vsp){color:var(--vsp-ink)}
+.c-shell .c-menu .c-menu-tile svg{width:16px;height:16px}
+.c-shell .c-menu .c-menu-tile .c-brand:not(#vsp){width:18px;height:18px;border-radius:0;background:none;box-shadow:none;border:0}
+.c-shell .c-menu .c-menu-tile .c-brand :is(svg,img){width:18px;height:18px}
+
+/* ── the arrow (Bencho's slingshot): a straight arrow in a ball of ink, on every "go" control ──
+   The ball takes the control's text colour; the arrow inside takes the surface behind it
+   (--arrow-on). Under the pointer the ball is drawn back against its direction and let fly
+   a little past, then settles: the slingshot, in miniature. --dx/--dy are its direction. */
+.c-arrow{flex:none;overflow:visible}
+.c-arrow.ball .c-arrow-shaft{stroke:var(--arrow-on,var(--vsp-panel));stroke-width:3.4}
+.c-shell :is(.c-button,.c-link,a,button) svg.c-arrow.ball:not(#vsp),svg.c-arrow.ball:not(#vsp){box-sizing:border-box;width:16px;height:16px;padding:0;margin-left:2px;border-radius:0;background:none;transform:none}
+.c-shell .c-link{--arrow-on:var(--vsp-page)}
+.c-shell .c-card .c-link,.c-shell .c-menu .c-link{--arrow-on:var(--vsp-panel)}
+.c-shell .c-button.primary{--arrow-on:var(--vsp-accent)}
+.c-shell .c-button:is(.dark,.accent){--arrow-on:var(--vsp-ink)}
+.c-shell .c-button:hover:not(:disabled),.c-shell .c-button:focus-visible{--arrow-on:var(--sweep,var(--vsp-ink))}
+.c-shell .bn-corner-act{--arrow-on:var(--bencho-fill-slab)}
+:is(a,button,[role=button],.c-click):hover svg.c-arrow.ball,:is(a,button):focus-visible svg.c-arrow.ball{animation:c-sling .62s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes c-sling{
+ 0%{translate:0 0}
+ 32%{translate:calc(var(--dx,1) * -2.5px) calc(var(--dy,0) * -2.5px);scale:.94}
+ 62%{translate:calc(var(--dx,1) * 3.5px) calc(var(--dy,0) * 3.5px);scale:1.04}
+ 100%{translate:0 0;scale:1}
+}
+@media (prefers-reduced-motion:reduce){svg.c-arrow.ball{animation:none!important}}
+/* On the accent hero card the ball is white and the arrow takes the card's accent. */
+
+/* ── Select (app/shell/select.tsx): our own drop-down, opening a panel like every other menu ── */
+.c-sel{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;height:34px;padding:0 10px 0 12px;border:1px solid var(--vsp-line-strong);border-radius:10px;background:var(--vsp-panel);color:var(--vsp-ink);font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.c-sel:hover:not(:disabled){border-color:var(--vsp-t3)}
+.c-sel:disabled{cursor:not-allowed;opacity:.55}
+.c-sel:focus-visible{outline:2px solid var(--vsp-accent);outline-offset:1px}
+.c-sel-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-sel-chev{flex:none;color:var(--vsp-caption);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.c-sel[data-open] .c-sel-chev{transform:rotate(180deg)}
+/* inside a labelled field (components/bencho/field) the field draws the box */
+.c-field-box>.c-sel:not(#vsp),.c-field-box>.c-sel:is(:hover,:focus,:focus-visible,:disabled,:active):not(#vsp){padding-right:14px}
+.c-field-box>.c-sel .c-sel-chev{color:var(--bencho-ink-4)}
+/* a bare filter in a toolbar or table keeps the quieter look the native one had */
+.c-select .c-sel{height:auto;padding:0;border:0;background:none;font-weight:600}
+.c-shell .c-table .c-sel{height:28px;font-size:var(--vsp-size-small)}
+.c-sel-pop{position:fixed;z-index:320;display:flex;flex-direction:column;max-width:min(420px,calc(100vw - 16px));overflow:auto;border-radius:12px;background:var(--vsp-panel);box-shadow:var(--vsp-shadow-menu);overscroll-behavior:contain}
+.c-sel-list{display:flex;flex-direction:column;gap:1px;padding:6px}
+.c-sel-group{padding:8px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--vsp-caption)}
+.c-sel-opt{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px 0 8px;border-radius:9px;font-size:13px;color:var(--vsp-text,var(--vsp-ink));cursor:pointer;white-space:nowrap;transition:background-color .12s ease,padding-left .2s cubic-bezier(.22,1,.36,1)}
+.c-sel-opt[data-at]{background:var(--vsp-chip);color:var(--vsp-ink);padding-left:11px}
+.c-sel-opt[aria-selected=true]{color:var(--vsp-ink);font-weight:500}
+.c-sel-opt[aria-disabled]{opacity:.45;cursor:default}
+.c-sel-mark{flex:none;display:grid;place-items:center;width:16px;color:var(--vsp-accent-ink,var(--vsp-accent))}
+@media (prefers-reduced-motion:reduce){.c-sel-opt,.c-sel-chev{transition:none}}
+
+/* ── Sidebar menus as separate panels (business switcher, account) ──
+   The control keeps its place and look; the menu is its own window a gap away from it. */
+.c-shell .c-biz-dock:not(#vsp),.c-shell .c-me-dock:not(#vsp){position:relative}
+.c-shell .c-biz-pop:not(#vsp){position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:70;min-width:236px;border-radius:12px;background:var(--vsp-panel);box-shadow:var(--vsp-shadow-menu)}
+.c-shell .c-biz-pop .c-biz-body:not(#vsp){border-top:0;padding:4px 6px 6px}
+.c-shell .c-side.rail .c-biz-pop:not(#vsp){right:auto;width:236px}
+/* business rows: a logo tile, the name in semibold over what it sells through, the open one tinted with a check */
+.c-biz-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:10px;text-align:left;color:var(--vsp-ink);transition:background-color .15s}
+.c-biz-row:hover{background:color-mix(in srgb,var(--vsp-ink) 5%,transparent)}
+.c-biz-row:focus-visible{outline:2px solid var(--vsp-accent);outline-offset:-2px}
+/* The business you are in: a hard-filled navy card, the same navy as the KPI cards */
+.c-biz-row[aria-current]{color:#fff;background:linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(168 186 255 / .28),0 10px 22px -14px rgb(20 19 39 / .8)}
+.c-biz-row[aria-current]:hover{background:linear-gradient(135deg,rgb(255 255 255 / .13) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#2b2878 0%,#1d1c4a 55%,#16152c 100%)}
+.c-biz-row[aria-current] .c-biz-row-text small{color:#c1cbff}
+.c-biz-row[aria-current] .c-biz-row-on{color:#a8baff}
+.c-biz-row[aria-current] .c-biz-row-icon{color:#fff;background:rgb(255 255 255 / .12)}
+.c-biz-row[aria-current] .biz-logo{box-shadow:0 0 0 1px rgb(255 255 255 / .18)}
+.c-biz-row .biz-logo{border-radius:9px!important}
+/* The page you are on, and the account box: the same hard-filled navy */
+.c-shell .c-nav-plate:not(#vsp){background:linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(168 186 255 / .28),0 10px 22px -14px rgb(20 19 39 / .8)}
+.c-shell .c-nav-item[aria-current]:not(#vsp),.c-shell .c-nav-item[aria-current] :is(.c-nav-text,.c-nav-icon):not(#vsp){color:#fff;opacity:1}
+.c-shell .c-nav-item[aria-current] .c-nav-count:not(#vsp){background:rgb(255 255 255 / .14);color:#fff}
+.c-shell .c-nav-row:has(.c-nav-item[aria-current]) .c-nav-add:not(#vsp){background:rgb(255 255 255 / .14);color:#fff}
+.c-shell .c-me:not(#vsp){background:linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(168 186 255 / .28),0 10px 22px -14px rgb(20 19 39 / .8);color:#fff}
+.c-shell .c-me:hover:not(#vsp),.c-shell .c-me-dock[data-open] .c-me:not(#vsp){background:linear-gradient(135deg,rgb(255 255 255 / .13) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#2b2878 0%,#1d1c4a 55%,#16152c 100%)}
+.c-shell .c-me-who strong:not(#vsp){color:#fff}
+.c-shell .c-me-who span:not(#vsp){color:#c1cbff}
+.c-shell .c-me .c-me-chev:not(#vsp){background:rgb(255 255 255 / .12);color:#fff}
+.c-shell .c-me:hover .c-me-chev:not(#vsp){background:rgb(255 255 255 / .2)}
+
+.c-biz-row-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:var(--vsp-accent-ink,var(--vsp-accent));background:color-mix(in srgb,var(--vsp-accent) 12%,transparent)}
+.c-biz-row-text{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.c-biz-row-text strong{font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-biz-row-text small{font-size:11.5px;color:var(--vsp-caption);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-biz-row-on{color:var(--vsp-accent)}
+.c-biz-all{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;color:var(--vsp-accent-ink,var(--vsp-accent));background:color-mix(in srgb,var(--vsp-accent) 12%,transparent)}
+.c-shell .c-biz-pop .c-biz-body:not(#vsp){gap:2px}
+.c-shell .c-biz-pop .c-menu-group:not(#vsp){padding:8px 8px 6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vsp-caption)}
+.c-shell .c-me-pop:not(#vsp){position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:70;min-width:236px;border-radius:14px;background:var(--vsp-panel);box-shadow:var(--vsp-shadow-menu)}
+.c-shell .c-side.rail .c-me-pop:not(#vsp){right:auto;width:248px}
+.c-shell .c-me:not(#vsp){border-radius:12px;transition:background-color .15s ease}
+.c-shell .c-me-dock[data-open] .c-me:not(#vsp){border-top:0}
+.c-shell .c-side.rail .c-me-dock .c-me:not(#vsp){justify-content:center;padding:0}
+.c-shell .c-side.rail .c-me-dock :is(.c-me-who,.c-me-chev):not(#vsp){display:none}
+.c-shell .c-side.rail .c-biz-dock[data-open] :is(.c-biz-name,.c-biz-chev):not(#vsp){display:none}
+@media (max-width:900px){
+ .c-shell .c-side.rail .c-me-dock .c-me:not(#vsp){justify-content:flex-start;padding:0 10px 0 8px}
+ .c-shell .c-side.rail .c-me-dock :is(.c-me-who,.c-me-chev):not(#vsp){display:revert}
+ .c-shell .c-side.rail .c-me-pop:not(#vsp),.c-shell .c-side.rail .c-biz-pop:not(#vsp){right:0;width:auto}
+}
+
+/* Quiet and ghost buttons (Cancel, Discard…) never take the sweep: under the pointer they get a soft
+   fill and keep readable ink, in both themes. Not scoped to .c-shell: drawers and dialogs are
+   portalled outside it. */
+.c-button:is(.quiet,.ghost)::before{display:none}
+.c-button:is(.quiet,.ghost):is(:hover,:focus-visible):not(:disabled):not(#vsp){background:var(--vsp-chip);color:var(--vsp-ink);box-shadow:none;--arrow-on:var(--vsp-chip)}
+
+/* A black logo on a menu row has no chip behind it: on the dark theme its black parts turn light, so
+   ChatGPT, TikTok's note, Wix, Resend and Mailchimp stay readable (app/platform-marks.ts DARK_INK). */
+:root[data-theme=dark] .c-menu-tile svg[data-ink=dark]{fill:#ececf0}
+/* A searchable list: the box sits at the top of the panel, like the command menu's */
+.c-sel-search{position:sticky;top:0;z-index:1;padding:6px 6px 4px;background:inherit}
+.c-sel-search input{width:100%;height:32px;padding:0 10px;border:1px solid var(--vsp-line-strong);border-radius:8px;background:var(--vsp-sunken);color:var(--vsp-ink);font:inherit;font-size:var(--vsp-size-small);outline:none}
+.c-sel-search input:focus{border-color:var(--vsp-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--vsp-accent) 18%,transparent)}
+.c-sel-none{margin:4px 10px 10px;font-size:var(--vsp-size-small);color:var(--vsp-caption)}
+/* The arrow's hover, reworked: the ball swells a touch and the arrow inside runs out through its edge and comes
+   back in from the other side, along its own direction. The ball clips it, so it never leaves the circle. */
+svg.c-arrow.ball{clip-path:circle(50%)}
+:is(a,button,[role=button],.c-click):hover svg.c-arrow.ball,:is(a,button):focus-visible svg.c-arrow.ball{animation:none;scale:1.1;transition:scale .28s cubic-bezier(.3,1.5,.5,1)}
+:is(a,button,[role=button],.c-click):hover svg.c-arrow.ball .c-arrow-shaft,:is(a,button):focus-visible svg.c-arrow.ball .c-arrow-shaft{animation:c-arrow-through .55s cubic-bezier(.6,0,.2,1)}
+@keyframes c-arrow-through{
+ 0%{translate:0 0}
+ 45%{translate:calc(var(--dx,1) * 17px) calc(var(--dy,0) * 17px)}
+ 45.1%{translate:calc(var(--dx,1) * -17px) calc(var(--dy,0) * -17px)}
+ 100%{translate:0 0}
+}
+@media (prefers-reduced-motion:reduce){:is(a,button,[role=button],.c-click):hover svg.c-arrow.ball .c-arrow-shaft{animation:none}}
+/* a card's method note, moved up beside its title */
+.c-foot-title{display:inline-flex;align-items:center;margin-left:6px;vertical-align:middle;font-weight:400;font-size:13px;text-transform:none;letter-spacing:0}
+
+/* Dropdowns: a logo, flag or picture before the label (Select's mark) */
+.c-sel-lead{flex:none;display:inline-grid;place-items:center;min-width:20px;line-height:0}
+.c-sel-lead :is(.c-brand,.c-platform-mark){width:20px;height:20px;border-radius:6px}
+.c-sel-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* The chosen row in every dropdown: the same hard-filled navy as the current page and business */
+.c-sel-opt[aria-selected=true]:not(#vsp),:is(.c-shell,body) .c-menu .c-menu-item[aria-checked=true]:not(#vsp),.c-menu-item[aria-checked=true]:not(#vsp){background:linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(168 186 255 / .28),0 8px 18px -12px rgb(20 19 39 / .8);color:#fff;font-weight:500}
+.c-sel-opt[aria-selected=true][data-at]:not(#vsp),.c-menu-item[aria-checked=true]:is(:hover,:focus-visible):not(#vsp){background:linear-gradient(135deg,rgb(255 255 255 / .13) 0%,rgb(255 255 255 / 0) 40%),linear-gradient(135deg,#2b2878 0%,#1d1c4a 55%,#16152c 100%);color:#fff}
+.c-sel-opt[aria-selected=true] .c-sel-mark:not(#vsp),.c-menu-item[aria-checked=true] :is(.c-menu-check,.c-menu-text,.c-menu-text small):not(#vsp){color:#fff}
+.c-menu-item[aria-checked=true] .c-menu-text small:not(#vsp){color:#c1cbff}
+.c-menu-item[aria-checked=true] .c-menu-tile:not(#vsp):not(#vsp),.c-menu-item[aria-checked=true] .c-menu-tile svg:not(#vsp):not(#vsp){background:rgb(255 255 255 / .14);box-shadow:none;color:#fff}

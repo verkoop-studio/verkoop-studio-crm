@@ -1,0 +1,63 @@
+/* Charts. One vocabulary across the dashboard:
+   - capsules for a measure over time (app/period-chart.tsx), with an inset for a second
+     measure in the same unit and a heat strip for one in another unit;
+   - ticks for a share of a whole (the .c-ticks meter);
+   - heat cells for the shape of a period in a small space.
+   Motion: capsules rise one after another, ticks fill left to right, cells fade in.
+   Everything is still under prefers-reduced-motion (end of file). */
+:root{--vsp-pulse-inset:var(--vsp-ink);--vsp-chart-ease:cubic-bezier(.22,1,.36,1)}
+
+/* ── capsule chart ─────────────────────────────────────── */
+@keyframes c-pulse-chip{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes c-capsule-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes c-cell-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* ── tick meter: a share of a whole ────────────────────── */
+.c-ticks{position:relative;display:block;flex:1;min-width:40px;height:12px;background:var(--vsp-chip);-webkit-mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 6px);mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 6px);border-radius:2px}
+.c-ticks>i{display:block;height:100%;background:var(--vsp-accent);animation:c-ticks-fill .9s var(--vsp-chart-ease) both}
+@keyframes c-ticks-fill{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+tr:hover .c-ticks>i,li:hover>.c-ticks>i{filter:brightness(1.12)}
+.c-shell .c-share>.c-ticks{height:12px;border-radius:2px;overflow:visible}
+.c-shell .c-bars li>.c-ticks{margin:7px 0 5px;height:14px}
+
+/* ── heat cells: the shape of a period in one row ──────── */
+.c-heat{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:stretch}
+.c-heat>i{border-radius:4px;min-height:14px;animation:c-cell-in .5s var(--vsp-chart-ease) both;animation-delay:calc(var(--i) * 18ms);transition:transform .25s var(--vsp-chart-ease)}
+.c-heat>i:hover{transform:scaleY(1.25)}
+.c-shell .c-strip-bars.c-heat{height:34px;align-items:stretch;gap:3px}
+.c-shell .c-strip-bars.c-heat>i.peak{box-shadow:0 0 0 1.5px var(--vsp-ink)}
+.c-strip-read{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){
+ .c-ticks>i,.c-heat>i{animation:none!important}
+ .c-heat>i{transition:none!important}
+}
+.c-shell .c-bars li>.c-ticks{background:var(--vsp-chip);opacity:1}
+
+/* The overlay that rides beside the capsule under the pointer. */
+/* the tooltip points at its column: a small arrow under it, centred, or 18px in from the edge it is pinned to */
+
+/* Overview: recent sales as a short table (avatar + name, date, amount, a summary row). */
+.c-recent .c-card-head .c-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
+.c-recent-table .c-order{display:inline-block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;font-weight:500}
+.c-recent-table .c-who{gap:16px}
+
+/* ── Bencho blocks on a card (components/bencho/trend-card, context-meter) ──
+   The trend card fills the card it is in, so it grows with the row; the meter sits between a
+   flush card's head and its table. Their figures are amounts, so privacy mode blurs them. */
+.c-shell .c-trend{display:flex;flex-direction:column}
+.c-over-top>.c-trend{flex:999 1 620px;min-width:0}
+.c-over-meter{padding:6px 18px 18px}
+.c-shell.hide-amounts :is(.bn-trend-sum,.bn-trend-delta,.bn-trend-over-row b,.bn-trend-over-row u,.bn-trend-mean b,.bn-meter-num){filter:blur(var(--vsp-blur));-webkit-user-select:none;user-select:none}
+
+/* ── The daily strip's read-out is the Performance graph's (bn-trend-over, themed in overlays.css); here it sits
+      beside the tile under the pointer, centred on the strip, and flips to the tile's left past the middle. */
+.c-strip-bars .c-strip-over:not(#vsp){width:max-content;top:auto;bottom:calc(100% + 12px);margin:0;translate:-50% 0;animation:bn-trend-over-in .16s cubic-bezier(.22,1,.36,1) both}
+.c-strip-bars .c-strip-over.start:not(#vsp){translate:-18px 0}
+.c-strip-bars .c-strip-over.end:not(#vsp){translate:calc(-100% + 18px) 0}
+.c-strip-bars .c-strip-over::after{content:"";position:absolute;bottom:-5px;left:50%;width:10px;height:10px;margin-left:-5px;rotate:45deg;background:inherit;border:inherit;border-width:0 1px 1px 0;border-radius:0 0 3px 0}
+.c-strip-bars .c-strip-over.start::after{left:18px}
+.c-strip-bars .c-strip-over.end::after{left:auto;right:18px;margin:0 -5px 0 0}
+/* the day being read out is ringed, so the card and its tile belong together */
+.c-strip-bars i:hover{box-shadow:0 0 0 2px var(--vsp-page),0 0 0 3.5px var(--vsp-ink);position:relative;z-index:1}
+/* while a day is being read, it is the only one ringed: the peak gives its outline up */
+.c-shell .c-strip-bars.c-heat:hover>i.peak:not(:hover){box-shadow:none}

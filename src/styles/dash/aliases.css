@@ -1,0 +1,7 @@
+/* The short names the dashboard's components use, pointed at this app's tokens. */
+:root{
+ --c-bg:var(--vsp-page);--c-card:var(--vsp-panel);--c-line:var(--vsp-border);--c-hair:var(--vsp-hairline);
+ --c-ink:var(--vsp-ink);--c-figure:var(--vsp-ink-strong);--c-text:var(--vsp-text);--c-muted:var(--vsp-text-quiet);
+ --c-caption:var(--vsp-caption);--c-soft:var(--vsp-sunken);--c-chip:var(--vsp-chip);--c-sunken:var(--vsp-sunken);
+ --c-accent:var(--vsp-accent);--c-accent-ink:var(--vsp-accent-ink);--c-accent-soft:var(--vsp-accent-tint);
+ --c-good:var(--vsp-good-ink);--c-bad:var(--vsp-bad)}

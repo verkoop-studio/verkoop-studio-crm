@@ -1,0 +1,146 @@
+/*
+ * Table cells: a fact per cell, drawn rather than written.
+ *   .c-chip       a status or segment as a small solid pill (green new, blue returning…)
+ *   .cu-touch-chip a channel as its mark and name; the campaign is one hover away
+ *   .c-date       a day with a calendar mark
+ *   .c-sum        the table's own summary row: what is in view, summed or averaged
+ *   .c-tally      a row of ticks filled up to a share, red to amber to green
+ *   .c-score      a rate: a short tally and its percentage
+ * Loaded last; :not(#vsp) beats the older layered rules.
+ */
+/* Tags are solid pills: one flat colour, white text, no outline. The fills are the deep step of each
+   hue, so white reads at 4.5:1 or better on every one, in both themes. */
+.c-chip{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;border:0;background:var(--chip-bg);color:var(--chip-ink);font-size:12px;font-weight:500;line-height:1;white-space:nowrap;
+ --chip-bg:#71717a;--chip-ink:#fff}
+.c-chip.green{--chip-bg:#15803d}
+.c-chip.blue{--chip-bg:#2563eb}
+.c-chip.amber{--chip-bg:#b45309}
+.c-chip.violet{--chip-bg:#6d28d9}
+.c-chip.red{--chip-bg:#dc2626}
+:root[data-theme=dark] .c-chip{--chip-bg:#52525b}
+:root[data-theme=dark] .c-chip.green{--chip-bg:#15803d}
+:root[data-theme=dark] .c-chip.blue{--chip-bg:#2563eb}
+:root[data-theme=dark] .c-chip.amber{--chip-bg:#b45309}
+:root[data-theme=dark] .c-chip.violet{--chip-bg:#6d28d9}
+:root[data-theme=dark] .c-chip.red{--chip-bg:#dc2626}
+
+.cu-touch-chip{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:var(--vsp-ink);white-space:nowrap}
+.c-date{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c-date svg{flex:none;color:var(--vsp-t3)}
+
+.c-shell .c-table tfoot .c-sum td:not(#vsp){padding-top:12px;padding-bottom:12px;border-top:1px solid var(--vsp-border);border-bottom:0;background:var(--vsp-panel-quiet);font-size:12.5px;color:var(--vsp-t3);font-variant-numeric:tabular-nums}
+.c-shell .c-table tfoot .c-sum strong{color:var(--vsp-ink);font-weight:600}
+.c-shell .c-table tfoot .c-sum td.strong:not(#vsp){color:var(--vsp-ink);font-weight:600}
+/* a line under the summary row that explains how it relates to the figures above the table */
+.c-shell .c-table tfoot .c-sum-note td:not(#vsp){padding:10px 20px 12px;border:0;background:var(--vsp-panel-quiet);color:var(--vsp-t3);font-size:12.5px;font-weight:400;white-space:normal;text-align:left}
+/* every figure in a summary row reads the same, summed or averaged; only the row's own label stays quiet */
+.c-shell .c-table tfoot .c-sum td:not(.sticky):not(#vsp){color:var(--vsp-ink);font-weight:600}
+
+/* A card head's tools: a count, a search, a switch, side by side at the right. */
+.c-head-tools{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+
+/* Table toolbars follow one order: the search at the left, the filters and switches at the right. */
+.c-shell .c-toolbar>:is(.bn-seek,.c-seek-group):not(#vsp){order:-1;margin-left:0;margin-right:auto}
+/* A search with the controls that belong to it (refresh, last updated) stays one group. */
+.c-shell .c-seek-group{display:flex;align-items:center;gap:8px;min-width:0}
+/* An open search never pushes a narrow row wider than the screen. */
+.c-shell .bn-seek{max-width:100%}
+.c-shell .c-toolbar>.c-labelled-seg{margin-left:auto}
+
+/* A table straight under a card's title strip starts at the strip's hairline: its header row is an
+   opaque fill, so a gap above it would show as a band of the card's own tint. The join's curved ends
+   stay on top of the header's corners, the sticky first column included. */
+.c-shell .c-card.flush>.c-card-head:first-child:has(+.c-table-wrap):not(#vsp){margin-bottom:0}
+.c-shell .c-card.flush>.c-card-head:first-child:has(+.c-table-wrap):not(#vsp)::after{z-index:8}
+/* A chip keeps its own white text wherever it sits: lists that grey every span (the setup checklist)
+   otherwise turn "To do" grey on grey. */
+.c-shell .c-chip:not(#vsp){color:var(--chip-ink)}
+/* Tracked orders: the "Matched by" column centred end to end (header, pills, total) */
+.c-shell .c-table .th-match:not(#vsp){text-align:center}
+.c-shell .c-table th.th-match .c-th{justify-content:center}
+
+/* Tallies: ticks filled up to a share; the filled ticks run red, amber, green along the row. */
+.c-tally{display:flex;gap:2px}
+.c-tally i{flex:1;height:8px;border-radius:2px;background:color-mix(in srgb,var(--vsp-ink) 9%,transparent)}
+.c-tally i[data-tone=low]{background:#f87171}.c-tally i[data-tone=mid]{background:#fbbf24}.c-tally i[data-tone=high]{background:#22c55e}
+.c-score{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;font-variant-numeric:tabular-nums}
+.c-score .c-tally{width:64px;flex:none}
+.c-score .c-tally i{height:12px;border-radius:1.5px}
+.c-score>span{min-width:34px;text-align:right}
+.c-score.empty{color:var(--c-muted)}
+
+/* Ads, audience, advice, B2B and tracking tables: marks before names, meters in cards. */
+/* an app's mark sits before a header's own label (Meta purchases) */
+.c-shell .c-table th .c-th>.c-brand:first-child{margin-right:6px}
+/* audience: a device, placement or country name after its mark, cut short when narrow */
+.au-bars li>.c-entity.au-bar-name{gap:8px;min-width:0}
+.au-bar-name>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.au-highlights .c-entity.au-high-name{gap:8px;min-width:0}
+/* creatives: the keep-or-kill list names the app first; each card carries its click rate and share of spend */
+.cr-advice .c-entity.cr-who{gap:8px;min-width:0}
+.pf-card-meters{display:flex;flex-direction:column;gap:6px;font-size:12px}
+.pf-card-meters>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.pf-card-meters>div>span:first-child{color:var(--c-muted);white-space:nowrap}
+.pf-card-meters .c-share{flex:0 1 130px}
+/* tracking: the visit's device after its icon */
+.c-shell .th-table .c-entity{gap:8px}
+
+/* Overview, customers, products and orders: marks inside chips, card subtitles and stacked tables. */
+/* a part's logo in the revenue meter's legend sits close to its swatch */
+.bn-meter-chip .c-brand{margin-left:-3px}
+/* a business card's subtitle keeps its store logo on the line */
+.c-shell .biz-card-head p.biz-kind{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
+/* the product costs table stacks on narrow cards; its summary row stacks with it */
+@container (max-width:700px){
+ .c-shell .pc-table tfoot{display:block}
+ .c-shell .pc-table tfoot td:empty{display:none}
+}
+
+/* A channel row opens to its orders: totals, then products, ads or orders, one at a time, in a sunken well under the row. */
+.c-chan-toggle{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.c-chan-toggle>svg:first-child{flex:none;color:var(--vsp-caption);transition:transform var(--vsp-fast,.18s) var(--vsp-ease-out,ease)}
+.c-chan-toggle:hover strong{color:var(--vsp-accent)}
+.c-chan-toggle:focus-visible{outline:2px solid var(--vsp-ring);outline-offset:3px;border-radius:6px}
+.c-shell .c-table tr.c-chan-detail>td{padding:0;text-align:left;background:var(--vsp-sunken);white-space:normal}
+.c-chan-open{display:grid;gap:14px;padding:18px 22px 22px}
+.c-chan-none{margin:0;padding:18px 22px}
+.c-chan-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.c-chan-stats{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0;min-width:0}
+.c-chan-stats div{min-width:0}
+.c-chan-stats dt{font-size:var(--vsp-size-caption);color:var(--vsp-caption);margin-bottom:2px}
+.c-chan-stats dd{margin:0;font-family:var(--vsp-font-figure);font-size:17px;font-weight:600;color:var(--vsp-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.c-chan-stats .wide dd{max-width:300px;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
+.c-chan-panel{background:var(--vsp-panel);border:1px solid var(--vsp-border);border-radius:var(--vsp-radius-panel-inner,12px);box-shadow:var(--vsp-shadow-card);overflow-x:auto}
+.c-shell .c-table .c-chan-table{width:100%;border-collapse:collapse;min-width:560px}
+.c-shell .c-table .c-chan-table th,.c-shell .c-table .c-chan-table td{padding:10px 16px;text-align:left;vertical-align:top;white-space:normal;border-bottom:1px solid var(--vsp-hairline);background:none;position:static;height:auto}
+.c-shell .c-table .c-chan-table th{font-size:var(--vsp-size-caption);font-weight:500;color:var(--vsp-caption);background:var(--vsp-panel-quiet);white-space:nowrap}
+.c-shell .c-table .c-chan-table tbody tr:last-child td{border-bottom:0}
+.c-shell .c-table .c-chan-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c-shell .c-table .c-chan-table .strong{font-weight:600;color:var(--vsp-ink)}
+.c-shell .c-table .c-chan-table .bar{width:170px}
+.c-shell .c-table .c-chan-table .when{white-space:nowrap;color:var(--vsp-text-quiet)}
+.c-shell .c-table .c-chan-table tr.link{cursor:pointer}
+.c-shell .c-table .c-chan-table tbody tr.link:hover td{background:var(--vsp-panel-hover)}
+.c-chan-product{display:flex;align-items:center;gap:10px;min-width:0}
+.c-chan-product strong{font-weight:500;color:var(--vsp-ink)}
+.c-chan-ad{display:grid;gap:1px;min-width:0;max-width:300px}
+.c-chan-ad strong{font-weight:500;color:var(--vsp-ink);overflow-wrap:anywhere}
+.c-chan-ad small{color:var(--vsp-caption);font-size:var(--vsp-size-caption);overflow-wrap:anywhere}
+.c-chan-number{font-variant-numeric:tabular-nums;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+.c-chan-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.c-chan-chips li{padding:2px 9px;border-radius:var(--vsp-radius-pill,999px);background:var(--vsp-chip);color:var(--vsp-ink);font-size:var(--vsp-size-caption);line-height:1.6}
+.c-chan-chips b{font-weight:600;color:var(--vsp-text-quiet)}
+.c-chan-credit{display:block;font-weight:400;color:var(--vsp-caption);font-size:var(--vsp-size-caption)}
+.c-chan-note{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0;padding:10px 16px;border-top:1px solid var(--vsp-hairline);color:var(--vsp-caption);font-size:var(--vsp-size-caption)}
+@media (max-width:640px){.c-chan-open{padding:14px 12px 16px}.c-chan-stats{gap:8px 20px}}
+@media (prefers-reduced-motion:reduce){.c-chan-toggle>svg:first-child{transition:none}}
+/* The most bought products and sales by location, on Overview. */
+.c-card.flush>.c-recent-foot.padded{margin:0;padding:12px 18px}
+.c-top-products td:first-child{width:46%}
+/* A business read one location at a time says so above the page. */
+.c-location-note{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0 0 14px;line-height:1.5}
+.c-location-note svg{flex:none}
+.c-location-note .c-link{margin-left:4px}
+/* Ad platforms that are not connected yet: the ChatGPT start page's sketch of the table to come. */
+.oa-ghost{display:flex;align-items:flex-end;gap:6px;width:100%;height:100%}
+.oa-ghost span{flex:1;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--vsp-accent) 16%,transparent)}

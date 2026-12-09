@@ -1,0 +1,141 @@
+.c-shell a{color:var(--c-accent)}
+.c-shell a:hover{color:var(--vsp-accent-hover)}
+.c-shell button:focus-visible,.c-shell a:focus-visible,.c-shell input:focus-visible,.c-shell select:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.c-muted{color:var(--c-muted)}
+.c-shell .small,.c-muted.small{font-size:var(--vsp-size-small)}
+.c-shell .tiny{font-size:var(--vsp-size-caption);color:var(--c-caption)}
+
+/* The shell itself (sidebar, top bar) lives in app/styles/parts/shell.css. The rail icons keep their hover motion here. */
+.c-nav button:hover,.c-nav a:hover{background:var(--c-bg);color:var(--c-ink)}
+/* Each rail icon has one part that moves when you point at it. */
+@keyframes c-tile-settle{0%{transform:scale(1)}38%{transform:scale(.74)}100%{transform:scale(1)}}
+@keyframes c-horn-blast{0%{transform:scale(1,1)}22%{transform:scale(1.045,1.06)}48%{transform:scale(.985,.97)}100%{transform:scale(1,1)}}
+@keyframes c-globe-turn{0%{transform:scaleX(1)}45%{transform:scaleX(.26)}100%{transform:scaleX(1)}}
+@keyframes c-lens-scan{0%{transform:translate(0,0)}28%{transform:translate(-2.2px,-1.5px)}64%{transform:translate(1.7px,1.2px)}100%{transform:translate(0,0)}}
+@keyframes c-flap-open{0%{transform:scaleY(1)}34%{transform:scaleY(-.55)}52%{transform:scaleY(-.55)}100%{transform:scaleY(1)}}
+@keyframes c-mate-arrive{0%{transform:translateX(0);opacity:1}24%{transform:translateX(-2.8px);opacity:.25}100%{transform:translateX(0);opacity:1}}
+@keyframes c-radar-sweep{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes c-filament-flick{0%{opacity:1}10%{opacity:.3}20%{opacity:1}32%{opacity:.45}44%{opacity:1}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.c-nav :is(button,a):hover :is(.tile,.horn,.meridian,.lens,.flap,.mate,.sweep,.glass){animation:none!important;transition:none!important}}
+.c-pixel-dot.pulse::after{content:'';position:absolute;inset:0;border-radius:50%;background:currentColor;animation:c-pulse 1.8s ease-out infinite}
+@keyframes c-pulse{0%{transform:scale(1);opacity:.5}70%,100%{transform:scale(2.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.c-pixel-dot.pulse::after{animation:none;opacity:0}}
+/* ── Controls ────────────────────────────────────────────────────────────── */
+.c-select{display:inline-flex;align-items:center;gap:8px;min-height:var(--vsp-control-h);padding:0 12px;border:1px solid var(--c-line);border-radius:var(--vsp-radius-control);background:var(--c-card);color:var(--c-ink)}
+.c-select span{font-size:var(--vsp-size-small);color:var(--c-muted)}
+.c-select select{border:0;background:transparent;font:inherit;font-size:var(--vsp-size-body);font-weight:600;color:var(--c-ink);outline:none;cursor:pointer;padding:0;min-height:0;max-width:none}
+.c-select.raised{box-shadow:var(--vsp-shadow-raised)}
+.c-select.small{min-height:var(--vsp-control-h-small)}
+.c-pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:1px solid var(--vsp-warn-line);border-radius:var(--vsp-radius-pill);background:var(--vsp-warn-bg);color:var(--vsp-warn);font-size:var(--vsp-size-small);font-weight:600}
+.c-icon-button{display:inline-grid;place-items:center;width:var(--vsp-control-h);height:var(--vsp-control-h);border:1px solid var(--c-line);border-radius:var(--vsp-radius-control);background:var(--c-card);color:var(--c-text);padding:0;min-height:0;box-shadow:none}
+.c-icon-button:hover{color:var(--c-ink);background:var(--c-bg)}
+.c-icon-button.active{background:var(--vsp-dark);border-color:var(--vsp-dark);color:#fff}
+.c-icon-button:disabled{opacity:.5}
+.c-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--vsp-control-h);padding:0 14px;border:1px solid var(--c-line);border-radius:var(--vsp-radius-control);background:var(--c-card);color:var(--c-ink);font:inherit;font-size:var(--vsp-size-body);font-weight:600;box-shadow:none;width:auto}
+.c-button:hover{background:var(--c-bg)}
+.c-button.quiet{font-weight:500;color:var(--c-text)}
+.c-button.raised{box-shadow:var(--vsp-shadow-raised)}
+.c-button.primary{min-height:var(--vsp-control-h-primary);background:var(--c-accent);border-color:var(--c-accent);color:#fff;box-shadow:var(--vsp-shadow-raised)}
+.c-button.primary:hover{background:var(--vsp-accent-hover);border-color:var(--vsp-accent-hover)}
+.c-button.dark{background:var(--vsp-dark);border-color:var(--vsp-dark);color:#fff;box-shadow:var(--vsp-shadow-raised)}
+.c-button.dark:hover{background:var(--vsp-dark-raised)}
+.c-button.wide{width:100%}
+.c-button:disabled{opacity:.45}
+.c-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.c-actions.left{justify-content:flex-start}
+.c-link{display:inline-flex;align-items:center;gap:3px;color:var(--c-accent);font-size:var(--vsp-size-body);font-weight:600;padding:0;margin-left:6px;min-height:0;border:0;background:none;box-shadow:none;width:auto}
+.c-link:hover{color:var(--vsp-accent-hover)}
+.c-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.c-seg{display:inline-flex;padding:3px;border-radius:var(--vsp-radius-control);background:var(--c-chip);gap:2px;flex-wrap:wrap}
+.c-seg button{min-height:var(--vsp-control-h-small);padding:0 11px;border:0;border-radius:var(--vsp-radius-chip);background:none;box-shadow:none;font:inherit;font-size:var(--vsp-size-body);font-weight:500;color:var(--c-text);width:auto}
+.c-seg button[aria-pressed=true]{background:var(--c-card);color:var(--c-ink);font-weight:600;box-shadow:var(--vsp-shadow-pressed)}
+/* A segmented group with its own label, boxed like one control. */
+.c-labelled-seg{display:inline-flex;align-items:center;gap:9px;padding:3px 3px 3px 12px;min-height:var(--vsp-control-h);background:var(--c-card);border:1px solid var(--c-line);border-radius:var(--vsp-radius-control)}
+.c-labelled-seg>span{font-size:var(--vsp-size-small);color:var(--c-muted);white-space:nowrap}
+.c-labelled-seg .c-seg{background:var(--c-chip);border-radius:var(--vsp-radius-chip)}
+.c-labelled-seg .c-seg button{min-height:28px;padding:0 10px;border-radius:5px}
+.c-search{display:inline-flex;align-items:center;gap:8px;min-height:var(--vsp-control-h);padding:0 12px;border:1px solid var(--c-line);border-radius:var(--vsp-radius-control);background:var(--c-card);color:var(--c-muted);flex:1;min-width:180px;max-width:320px}
+.c-search input{border:0;outline:none;background:transparent;font:inherit;font-size:var(--vsp-size-body);color:var(--c-ink);width:100%;min-width:0}
+
+/* ── Messages ────────────────────────────────────────────────────────────── */
+.c-alert{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 14px;border:1px solid var(--vsp-bad-line);border-radius:var(--vsp-radius-control);background:var(--vsp-bad-bg);color:var(--vsp-bad-ink);font-size:var(--vsp-size-body)}
+.c-note{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:var(--vsp-radius-control);background:var(--c-soft);color:var(--c-text);font-size:var(--vsp-size-body)}
+.c-note.good{background:var(--vsp-good-bg);color:var(--vsp-good)}
+
+/* ── Panels ──────────────────────────────────────────────────────────────── */
+.c-card{background:var(--c-card);border:1px solid var(--c-line);border-radius:var(--vsp-radius-panel);padding:18px 22px 20px;min-width:0;box-shadow:none}
+.c-card.flush{padding:0;overflow:hidden}
+.c-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.c-card-head.padded{padding:18px 22px 0;margin-bottom:14px}
+.c-card-head>div{min-width:0}
+.c-legend{display:flex;gap:14px;font-size:var(--vsp-size-small);color:var(--c-muted)}
+.c-legend span{display:inline-flex;align-items:center;gap:6px}
+.c-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+.c-grid{display:grid;gap:16px}
+.c-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Each card takes its own height: a short one beside a long one leaves no stretched field. */
+.c-split{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+.c-split>.wide{flex:999 1 520px;min-width:0}
+.c-split>.narrow{flex:1 1 360px;min-width:0}
+
+/* ── KPI row: one panel, hairlines instead of gaps ───────────────────────── */
+.c-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--c-hair);border:1px solid var(--c-line);border-radius:var(--vsp-radius-panel);overflow:hidden}
+/* Even KPI rows: pick the column count with kpiCols(n) so every row is full (8 → 4+4, 6 → one row, 3 → one row) */
+.c-kpis.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c-kpis.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c-kpis.four,.c-kpis.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c-kpis.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.c-kpis.cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1280px){.c-kpis.cols-6{grid-template-columns:repeat(3,minmax(0,1fr))}.c-kpis.cols-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1100px){.c-kpis.four,.c-kpis.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Below a tablet every KPI row is two across, whatever it is on a desktop: a five-up row left
+   113px per tile, which is narrower than the figure in it, so "€204.10" came out as "€20…". */
+@media (max-width:720px){.c-kpis,.c-kpis.cols-3,.c-kpis.cols-4,.c-kpis.cols-5,.c-kpis.cols-6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.c-kpi{position:relative;display:flex;flex-direction:column;gap:5px;padding:14px 16px;background:var(--c-card);border:0;border-radius:0;min-width:0}
+.c-kpi>span{font-size:var(--vsp-size-small);color:var(--c-muted);font-weight:500;padding-right:26px}
+.c-kpi strong{font-size:var(--vsp-size-figure);font-weight:700;color:var(--c-figure);letter-spacing:var(--vsp-track-heading);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-kpi small{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:var(--vsp-size-small);color:var(--c-muted)}
+/* tone recedes rather than shouts: a judged cell sits one step back from plain
+   facts, and a cell reporting a gap takes a warm tint and says so in red. */
+.c-kpi.tone-good{background:var(--vsp-panel-quiet)}
+.c-kpi.tone-good strong{color:var(--vsp-good)}
+.c-kpi.tone-bad{background:var(--vsp-panel-warm)}
+.c-kpi.tone-bad strong{color:var(--vsp-bad)}
+.c-kpi.tone-bad small{color:var(--vsp-bad)}
+.c-kpi-eye{position:absolute;top:11px;right:11px;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:var(--vsp-radius-chip);background:none;color:var(--c-muted);padding:0;min-height:0;box-shadow:none;opacity:0;transition:opacity .12s ease,background .12s ease}
+.c-kpi:hover .c-kpi-eye,.c-kpi-eye:focus-visible,.c-kpi.hidden .c-kpi-eye{opacity:1}
+.c-kpi-eye:hover{background:var(--c-bg);color:var(--c-ink)}
+.c-kpi.hidden .c-kpi-eye{color:var(--c-ink)}
+.c-kpi.hidden strong,.c-kpi.hidden small{filter:blur(var(--vsp-blur));user-select:none;pointer-events:none}
+@media (hover:none){.c-kpi-eye{opacity:.55}}
+.c-delta{display:inline-flex;align-items:center;gap:2px;font-weight:600;font-size:var(--vsp-size-small)}
+.c-delta.good{color:var(--vsp-good-ink)}
+.c-delta.bad{color:var(--vsp-bad)}
+.c-platform-mark{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:var(--vsp-radius-chip);color:#fff;font-size:11px;font-weight:700;line-height:1}
+.c-platform-mark.real{background:var(--c-card);border:1px solid var(--c-line)}
+.c-platform-mark svg{display:block}
+.c-platform-mark.device{color:var(--c-muted)}
+.c-flag{display:inline-block;flex:none;width:20px;height:14px;border-radius:3px;overflow:hidden;background:var(--vsp-chip);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08)}
+.c-flag img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ── Empty states ────────────────────────────────────────────────────────── */
+.c-empty{background:var(--c-card);border:1px solid var(--c-line);border-radius:var(--vsp-radius-panel);padding:48px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.c-empty p{max-width:460px;color:var(--c-muted);line-height:1.6}
+.c-empty-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--vsp-radius-panel-inner);background:var(--c-accent-soft);color:var(--c-accent-ink);margin-bottom:4px}
+.c-empty-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:28px;color:var(--c-muted);text-align:center}
+/* The reason a panel is empty, named rather than implied. */
+.c-reason{display:inline-flex;align-items:center;padding:3px 8px;border-radius:5px;font-size:var(--vsp-size-caption);font-weight:600;white-space:nowrap}
+.c-reason.move{background:var(--c-accent-soft);color:var(--c-accent-ink)}
+.c-reason.time{background:var(--vsp-chip);color:var(--c-text)}
+.c-reason.fault{background:var(--vsp-bad-bg);color:var(--vsp-bad)}
+.c-empty .c-reason{margin-bottom:2px}
+/* The shape of the chart that is not there yet. */
+/* Nothing connected at all: one row rather than a wall of empty cells. */
+.c-empty-collapsed{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:20px 22px;background:var(--c-card);border:1px solid var(--c-line);border-radius:var(--vsp-radius-panel)}
+.c-empty-collapsed>span:first-child{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.c-empty-collapsed strong{font-size:var(--vsp-size-title);font-weight:600;letter-spacing:var(--vsp-track-title);color:var(--c-ink)}
+.c-empty-collapsed strong+span{font-size:var(--vsp-size-body);color:var(--c-muted);line-height:1.55}
+.c-empty-collapsed-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.c-loading{display:flex;align-items:center;justify-content:center;gap:8px;padding:28px!important;color:var(--c-muted);background:var(--c-card)!important}

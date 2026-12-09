@@ -1,0 +1,89 @@
+/*
+ * One type scale for every page, by position. Size and weight step down together:
+ *
+ *   page     the page title in the top bar               display face, --vsp-type-page-*
+ *   dialog   dialog and panel titles                      display face, --vsp-type-dialog-*
+ *   section  card and card-group titles                   display face, --vsp-type-section-*
+ *   card     titles inside a card, KPI labels, tabs       Geist, --vsp-type-card-*
+ *   label    menu groups, nav groups, field labels        Geist, --vsp-type-label-*
+ *   meta     counts and notes beside a title              Geist, --vsp-type-meta-*
+ *
+ * Labels are sentence case. Body text and tables keep their own sizes.
+ * Loaded last, so the id-level :not(#vsp) beats the older layered rules.
+ */
+
+/* Fallback with Funnel Display's width, so the swap does not move the line. */
+@font-face{font-family:'Funnel Display Fallback';src:local('Arial'),local('Helvetica');size-adjust:106%;ascent-override:92%;descent-override:24%;line-gap-override:0%}
+
+/* Clash Display (Indian Type Foundry, via Fontshare, ITF Free Font License): the type of every screen, headings and
+   text alike. Inter Tight sets the figures and the data tables. */
+@font-face{font-family:'Clash Display';src:url('../fonts/clash-display-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Clash Display';src:url('../fonts/clash-display-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Clash Display';src:url('../fonts/clash-display-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+:root{--vsp-font-clash:'Clash Display','Funnel Display Fallback',system-ui,sans-serif}
+.c-shell :is(input,select,textarea,button):not(#vsp){font-family:inherit}
+.c-shell :is(h1,h2,h3,h4,strong,.wordmark):not(#vsp):not(#vsp){letter-spacing:0}
+.c-shell :is(.c-table td,table td,.c-date,.c-score,.c-kpi-delta,.c-delta):not(#vsp):not(#vsp){font-family:var(--vsp-font-figure);font-variant-numeric:tabular-nums}
+.ob:not(#vsp){--vsp-font-display:var(--vsp-font-clash);font-family:var(--vsp-font-clash)}
+.ob :is(input,select,textarea,button):not(#vsp){font-family:inherit}
+/* Clash Display is drawn tight already: normal spacing, as in the design */
+.ob :is(h1,h2,h3,strong,.ob-hero,.ob-title,.ob-side-title):not(#vsp){letter-spacing:0}
+.ob :is(input[type=number],.ob-biz-foot,.bw-dot,.bw-tick):not(#vsp){font-family:var(--vsp-font-figure);font-variant-numeric:tabular-nums}
+
+/* page */
+.c-shell .c-head h1:not(#vsp){font-family:var(--vsp-font-display);font-size:var(--vsp-type-page-size);font-weight:var(--vsp-type-page-weight);line-height:var(--vsp-type-page-lh);letter-spacing:var(--vsp-type-page-track);color:var(--vsp-ink-strong,var(--vsp-ink));text-wrap:balance}
+.c-shell .c-head-title p:not(#vsp){font-size:var(--vsp-type-meta-size);font-weight:var(--vsp-type-meta-weight);color:var(--vsp-caption)}
+
+/* dialog */
+:is(.c-shell,dialog,.cal-panel) :is(.c-dialog-head h2,.cal-panel-head h2,.modal-head h2):not(#vsp){font-family:var(--vsp-font-display);font-size:var(--vsp-type-dialog-size);font-weight:var(--vsp-type-dialog-weight);line-height:var(--vsp-type-dialog-lh);letter-spacing:var(--vsp-type-dialog-track);text-transform:none}
+
+/* section: every h2 on a page, whatever card it heads */
+.c-shell .c-page h2:not(#vsp){font-family:var(--vsp-font-display);font-size:var(--vsp-type-section-size);font-weight:var(--vsp-type-section-weight);line-height:var(--vsp-type-section-lh);letter-spacing:var(--vsp-type-section-track);text-transform:none;color:var(--vsp-ink-strong,var(--vsp-ink))}
+
+/* card: titles inside a card, KPI labels, tab labels */
+.c-shell .c-page h3:not(#vsp){font-family:var(--vsp-font);font-size:var(--vsp-type-card-size);font-weight:var(--vsp-type-card-weight);line-height:var(--vsp-type-card-lh);letter-spacing:var(--vsp-type-card-track);text-transform:none;color:var(--vsp-ink)}
+.c-shell .c-kpi>span:first-child:not(#vsp){font-size:var(--vsp-type-card-size);font-weight:500;line-height:var(--vsp-type-card-lh);letter-spacing:var(--vsp-type-card-track);color:var(--vsp-text-quiet,var(--vsp-caption))}
+.c-shell .c-tab .c-tab-label:not(#vsp){font-size:var(--vsp-type-card-size);font-weight:500;letter-spacing:var(--vsp-type-card-track)}
+.c-shell .c-tab[aria-selected=true] .c-tab-label:not(#vsp),.c-shell .c-tab.on .c-tab-label:not(#vsp){font-weight:var(--vsp-type-card-weight)}
+.c-shell .c-bell-head strong:not(#vsp){font-size:var(--vsp-type-card-size);font-weight:var(--vsp-type-card-weight)}
+
+dialog .modal-head span.c-muted:not(#vsp){display:block;margin-bottom:4px;font-size:var(--vsp-type-label-size);font-weight:var(--vsp-type-label-weight);letter-spacing:var(--vsp-type-label-track);text-transform:none}
+.c-shell .adv-item-head strong:not(#vsp){font-size:var(--vsp-type-card-size);font-weight:var(--vsp-type-card-weight);letter-spacing:var(--vsp-type-card-track)}
+
+/* figures: the big numbers on KPI cards, chart summaries, plans and billing */
+.c-shell :is(.c-kpi strong,.c-pulse-figs .main strong,.pl-hero-price b,.pl-hero-spend>strong,.pl-plan-price b,.ab-stat strong,.ab-price):not(#vsp){font-family:var(--vsp-font-figure);font-weight:var(--vsp-type-figure-weight);letter-spacing:var(--vsp-type-figure-track);font-variant-numeric:tabular-nums}
+
+/* label: sentence case, muted, one size */
+.c-shell :is(.c-nav-label,.c-menu-group,.c-cmd-group,.c-pill-label,.c-pulse-when,.c-summary-eyebrow,.cu-eyebrow,.pf-group,.pf-group .c-th):not(#vsp),.c-cmd .c-cmd-group:not(#vsp){font-size:var(--vsp-type-label-size);font-weight:var(--vsp-type-label-weight);line-height:var(--vsp-type-label-lh);letter-spacing:var(--vsp-type-label-track);text-transform:none}
+.c-shell :is(.c-nav-label,.c-menu-group,.c-cmd-group,.c-pill-label,.c-pulse-when,.cu-eyebrow,.pf-group,.pf-group .c-th):not(#vsp),.c-cmd .c-cmd-group:not(#vsp){color:var(--vsp-caption)}
+
+/* meta: notes and counts beside a title, on its baseline */
+.c-shell :is(.c-card-head,.c-strip-head,.st-card-head):not(#vsp){align-items:baseline}
+.c-shell :is(.c-card-head,.c-strip-head,.st-card-head)>:is(span,p,.c-muted):not(.c-seg):not(.c-pill-wrap):not(#vsp),.c-shell .c-card-head>div>:is(p,span.c-muted):not(#vsp){font-size:var(--vsp-type-meta-size);font-weight:var(--vsp-type-meta-weight);line-height:var(--vsp-type-meta-lh);font-variant-numeric:tabular-nums}
+.c-shell .c-page :is(h2,h3)~:is(p.c-muted,small.c-muted,span.c-muted):not(#vsp),.c-shell .c-page h2+p:not(#vsp){font-size:var(--vsp-type-meta-size);font-weight:var(--vsp-type-meta-weight);line-height:var(--vsp-type-meta-lh);font-variant-numeric:tabular-nums}
+.c-shell :is(.c-card-head,.c-strip-head,.st-card-head) :is(.c-link,.c-button,.c-seg,.c-legend):not(#vsp){align-self:center}
+
+@media (max-width:760px){
+ :root{--vsp-type-section-size:18px;--vsp-type-dialog-size:22px;--vsp-type-card-size:13px;--vsp-type-figure-size:20px}
+ .c-shell .c-kpi strong:not(#vsp){font-size:var(--vsp-type-figure-size)}
+}
+/* Narrow cards: the sparkline gets its own line under the figure instead of sitting on it. */
+@media (max-width:480px){
+ .c-shell .c-kpi .c-kpi-spark:not(#vsp){position:relative;inset:auto;order:3;width:100%;max-width:none;height:22px;margin:2px 0 4px}
+}
+
+/* Phones: the four compact stat cards drop their one-row layout, so all eight read the same:
+   title row (with the eye button), then the figure on its own line, left-aligned. */
+@media (max-width:600px){
+ .c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)):not(#vsp){flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:13px 14px 14px}
+ .c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) strong:not(#vsp){margin-left:0;font-size:var(--vsp-type-figure-size)}
+ .c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) small:not(#vsp){flex-basis:auto}
+ .c-shell .c-kpi strong:not(#vsp){flex-shrink:0}
+ .c-shell .c-kpi>span:first-child:not(#vsp){padding-right:28px}
+}
+
+/* Wider screens: the four compact stat cards keep the figure top right, so their eye
+   button takes the empty corner under it instead of covering the number. */
+@media (min-width:601px){
+ .c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) .c-kpi-eye:not(#vsp){top:auto;bottom:7px;right:9px}
+}

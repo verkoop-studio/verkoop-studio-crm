@@ -1,0 +1,224 @@
+/* Framed cards, setup progress, the navy stat band and the featured navy cards. Loaded right after controls.css. */
+/* ── Cards as frames ─────────────────────────────────────────────────────────
+   A 16px card with a hairline border, a faint second
+   ring 3px outside it, a 1px light edge on top, and a quiet grey strip for the title and
+   its line. The content sits in a well below the strip: the strip's fill curves round the
+   well's top corners and a hairline marks the join.
+   Each card's ground carries a soft grey fade, and neighbours fade from different sides
+   (top down, the top-right corner, the top-left corner, up from the bottom-right) so a
+   row of cards never reads as one flat sheet. Only colour and edges change here: the
+   arrival, hover and tab-switch animations are untouched. */
+:root{--vsp-well:#fcfcfd;--vsp-strip:rgb(16 16 20 / .028);--vsp-frame-line:rgb(16 16 20 / .085);--vsp-frame-ring:rgb(16 16 20 / .05);--vsp-frame-hi:rgb(255 255 255 / 1);--vsp-fade:rgb(16 16 20 / .045);--vsp-frame-drop:0 1px 2px rgb(16 16 20 / .05)}
+:root[data-theme=dark]{--vsp-well:#1a1a1a;--vsp-strip:rgb(255 255 255 / .03);--vsp-frame-line:rgb(255 255 255 / .065);--vsp-frame-ring:rgb(255 255 255 / .04);--vsp-frame-hi:rgb(255 255 255 / .07);--vsp-fade:rgb(255 255 255 / .05);--vsp-frame-drop:0 1px 2px rgb(0 0 0 / .3)}
+
+.c-shell :is(.c-card,.c-strip,.cr-advice,.st-one-list,.c-kpi,.biz-card,.pf-card):not(#vsp){
+ --vsp-fade-img:linear-gradient(180deg,var(--vsp-fade) 0%,transparent 70%);
+ background:var(--vsp-fade-img),var(--vsp-well);
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ border:1px solid var(--vsp-frame-line);
+ box-shadow:inset 0 1px 0 var(--vsp-frame-hi),var(--vsp-frame-drop)}
+.c-shell :is(.c-card,.c-strip,.cr-advice,.st-one-list):not(#vsp){border-radius:16px;outline:1px solid var(--vsp-frame-ring);outline-offset:3px}
+.c-shell :is(.c-kpi,.biz-card,.pf-card):not(#vsp){border-radius:12px}
+/* The four directions, by place in the row. */
+.c-shell :is(.c-card,.c-strip,.cr-advice,.st-one-list,.c-kpi,.biz-card,.pf-card):nth-child(4n+2):not(#vsp){--vsp-fade-img:radial-gradient(130% 100% at 100% 0,var(--vsp-fade) 0%,transparent 62%)}
+.c-shell :is(.c-card,.c-strip,.cr-advice,.st-one-list,.c-kpi,.biz-card,.pf-card):nth-child(4n+3):not(#vsp){--vsp-fade-img:radial-gradient(130% 100% at 0 0,var(--vsp-fade) 0%,transparent 62%)}
+.c-shell :is(.c-card,.c-strip,.cr-advice,.st-one-list,.c-kpi,.biz-card,.pf-card):nth-child(4n):not(#vsp){--vsp-fade-img:radial-gradient(130% 100% at 100% 100%,var(--vsp-fade) 0%,transparent 62%)}
+/* Tiles keep their colour in the figure, not the fill. */
+.c-shell .c-kpi:hover:not(#vsp),.c-shell :is(.biz-card,.pf-card):hover:not(#vsp){border-color:var(--vsp-line-strong)}
+/* A card inside a card is part of its parent. */
+.c-shell :is(.c-card,.st-one-list,.st-guide-fold) :is(.c-card,.c-strip):not(#vsp){background:none;border-color:var(--vsp-border);box-shadow:none;outline:0;border-radius:8px}
+.c-shell .st-one-list>.c-card:not(#vsp){border:0;border-radius:0}
+.c-shell .st-one-list>.c-card+.c-card:not(#vsp){border-top:1px solid var(--vsp-frame-line)}
+
+/* The title strip: the card's first row. It reaches the card's edges, carries the strip
+   fill, and its ::after draws the join: a hairline whose ends curve down into the well. */
+.c-shell .c-card>:is(.c-card-head,.st-card-head):first-child:not(#vsp){position:relative;margin:-16px -18px 14px;padding:14px 18px 12px;border-radius:15px 15px 0 0;background:var(--vsp-strip)}
+.c-shell .c-card.flush>.c-card-head:first-child:not(#vsp){margin:0 0 12px}
+.c-shell .c-card>:is(.c-card-head,.st-card-head):first-child:not(#vsp)::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;z-index:1;
+ background:
+  linear-gradient(var(--vsp-frame-line),var(--vsp-frame-line)) 12px 0/calc(100% - 24px) 1px no-repeat,
+  radial-gradient(circle at 100% 100%,transparent 11px,var(--vsp-frame-line) 11.5px,var(--vsp-frame-line) 12px,var(--vsp-strip) 12.5px) 0 0/12px 12px no-repeat,
+  radial-gradient(circle at 0 100%,transparent 11px,var(--vsp-frame-line) 11.5px,var(--vsp-frame-line) 12px,var(--vsp-strip) 12.5px) 100% 0/12px 12px no-repeat}
+:root[data-theme=dark]{--vsp-fade:rgb(255 255 255 / .065)}
+:root:not([data-theme=dark]){--vsp-fade:rgb(16 16 20 / .05)}
+/* Settings: the first section of a one-list card is its title strip. */
+.c-shell .st-one-list>.c-card:first-child>:is(.st-card-head,.c-card-head):first-child:not(#vsp){position:relative;margin:0 0 12px;border-radius:15px 15px 0 0;border-bottom:0;background:var(--vsp-strip)}
+.c-shell .st-one-list>.c-card:first-child>:is(.st-card-head,.c-card-head):first-child:not(#vsp)::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;z-index:1;
+ background:
+  linear-gradient(var(--vsp-frame-line),var(--vsp-frame-line)) 12px 0/calc(100% - 24px) 1px no-repeat,
+  radial-gradient(circle at 100% 100%,transparent 11px,var(--vsp-frame-line) 11.5px,var(--vsp-frame-line) 12px,var(--vsp-strip) 12.5px) 0 0/12px 12px no-repeat,
+  radial-gradient(circle at 0 100%,transparent 11px,var(--vsp-frame-line) 11.5px,var(--vsp-frame-line) 12px,var(--vsp-strip) 12.5px) 100% 0/12px 12px no-repeat}
+.c-shell .st-one-list>.c-card:first-child>:is(.st-card-head,.c-card-head):first-child:not(#vsp){margin:-16px -18px 12px;padding:16px 40px 14px}
+/* Settings: a later card in a joined list continues the one above it. Its title strip is square-cornered
+   and starts at the same inset as the first card's, so the list reads as one panel without notches. */
+.c-shell .st-one-list>.c-card+.c-card>:is(.st-card-head,.c-card-head):first-child:not(#vsp){border-radius:0;padding:16px 40px 14px}
+/* The bell carries Tailwind dark: colours that never switch with the dashboard's own theme; it takes the
+   theme's chip colours instead, a shade stronger while its panel is open. */
+.c-shell .c-bell:not(#vsp){background:var(--vsp-chip);color:var(--vsp-caption)}
+.c-shell .c-bell[aria-expanded=true]:not(#vsp){background:color-mix(in srgb,var(--vsp-ink) 14%,transparent);color:var(--vsp-ink)}
+/* Strip hover: a small read-out above the day under the pointer (value, then date), like the charts' tooltips */
+.c-strip-bars{position:relative}
+.c-shell .c-strip{overflow:visible}
+/* Sign out is red in the account menu too, as on the Account page */
+.c-shell .c-me-out .c-me-item:not(#vsp),.c-me-out .c-me-item{color:var(--vsp-bad,#e5484d)}
+.c-me-out .c-me-item svg{color:inherit}
+/* A switch built without the sliding thumb (Look back, the install tabs, status filters) still shows which
+   option is chosen: the same pill, faded in rather than slid. */
+.c-shell .c-seg button{transition:color .2s,background-color .2s,box-shadow .2s}
+.c-shell .c-seg button[aria-pressed=true]:not(:has(.c-seg-thumb)){background:var(--vsp-seg-thumb,var(--vsp-panel));box-shadow:var(--vsp-raised-flat);color:var(--vsp-ink)}
+
+/* Tracking health: the "to fix" count belongs to the title, in the warning colour of the checks it counts */
+.th-title{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.c-attention.warn{border-color:var(--vsp-warn-line);background:var(--vsp-warn-bg);color:var(--vsp-warn)}
+
+/* ── Setup progress (app/setup-card.tsx, the sidebar's Settings badge) ──
+   The badge is a small accent pill with done/total; the Overview card is a framed card with a progress ring, the
+   next step, a tick per step and one button to carry on. Once every step is done it says so once, with a burst. */
+.c-nav-count.c-nav-steps{min-width:0;padding:0 6px;border-color:color-mix(in srgb,var(--vsp-accent) 35%,transparent);background:color-mix(in srgb,var(--vsp-accent) 12%,var(--vsp-panel));color:var(--vsp-accent-ink);font-weight:600;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .c-nav-count.c-nav-steps{color:color-mix(in srgb,var(--vsp-accent) 55%,#fff)}
+.su-ring{position:relative;display:grid;place-items:center;width:52px;height:52px}
+.su-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.su-ring-track{fill:none;stroke:color-mix(in srgb,var(--vsp-ink) 9%,transparent);stroke-width:4}
+.su-ring-fill{fill:none;stroke:var(--vsp-accent);stroke-width:4;stroke-linecap:round}
+.su-done .su-ring-fill{stroke:var(--vsp-good)}
+.su-ring>span:not(.su-burst){position:relative;font-size:15px;font-weight:650;color:var(--vsp-ink);font-variant-numeric:tabular-nums}
+.su-ring>span small{font-size:11px;font-weight:500;color:var(--vsp-caption)}
+.su-done .su-ring>span:not(.su-burst){color:var(--vsp-good)}
+.su-burst{position:absolute;inset:0;pointer-events:none}
+.su-burst i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--vsp-good);opacity:0;animation:su-burst .9s cubic-bezier(.22,1,.36,1) .5s forwards}
+.su-burst i:nth-child(even){background:var(--vsp-accent)}
+@keyframes su-burst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-40px) scale(.4)}}
+.su-say{display:flex;flex-direction:column;gap:3px;min-width:0}
+.su-say>strong{font-size:var(--vsp-size-body);font-weight:600;color:var(--vsp-ink)}
+.su-say>span{font-size:var(--vsp-size-small);color:var(--vsp-caption)}
+@media (prefers-reduced-motion:reduce){.su-burst{display:none}}
+
+/* The setup card as a checklist: ring and count up top, done steps as small
+   ticked chips, each open step one row: what to do, why in a few words, one verb on the right. */
+.su-card:not(#vsp){display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px 20px}
+.su-head{display:flex;align-items:center;gap:14px}
+.su-head .su-say{flex:1}
+.su-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.su-chips li{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:99px;background:var(--vsp-good-bg,#e7f6ed);color:var(--vsp-good);font-size:var(--vsp-size-caption);font-weight:600}
+:root[data-theme=dark] .su-chips li{background:color-mix(in srgb,var(--vsp-good) 16%,transparent)}
+.su-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.su-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--vsp-hairline)}
+.su-rows>.su-row:first-child{border-top:0}
+.su-rows-more{border-top:1px solid var(--vsp-hairline)}
+.su-row .su-open{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--vsp-line-strong)}
+.su-row-say{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.su-row-say strong{font-size:var(--vsp-size-body);font-weight:500;color:var(--vsp-ink)}
+.su-row-say small{font-size:var(--vsp-size-caption);color:var(--vsp-caption)}
+.su-row-go:not(#vsp){flex:none;font-size:var(--vsp-size-small);font-weight:600;color:var(--vsp-accent-ink)}
+:root[data-theme=dark] .su-row-go:not(#vsp){color:color-mix(in srgb,var(--vsp-accent) 60%,#fff)}
+.su-more:not(#vsp){align-self:flex-start;font-size:var(--vsp-size-small)}
+
+/* ── The stat band (the Advice summary's navy, used with intent) ──
+   Pages read as white sheets; the row of stat tiles at the top of each page sits on one navy band, so every
+   page opens on a deliberate dark strip. The main tiles stay white cards on it; Overview's small second row is
+   navy glass: periwinkle labels, white figures, light tints for deltas. */
+.c-shell .c-kpis:not(#vsp){--navy-ink:#fff;--navy-soft:#c1cbff;--navy-label:#a8baff;padding:10px;border-radius:18px;
+ background:linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 32%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 16px 34px -20px rgb(20 19 39 / .75)}
+.c-shell .c-kpis>.c-kpi:not(#vsp){outline-color:rgb(255 255 255 / .16)}
+/* Overview's four small figures under the main ones are glass on the navy */
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)):not(#vsp){color:var(--navy-soft);border-color:rgb(255 255 255 / .1);outline-color:transparent;
+ background:linear-gradient(180deg,rgb(255 255 255 / .07),rgb(255 255 255 / .03));box-shadow:inset 0 1px 0 rgb(255 255 255 / .08)}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)):hover:not(#vsp){border-color:rgb(255 255 255 / .22)}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8))>span:first-child:not(#vsp){color:var(--navy-label)}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) :is(.c-info,.c-info-btn,.c-kpi-eye,button svg):not(#vsp){color:var(--navy-soft)}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) strong:not(#vsp){color:var(--navy-ink)}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)).tone-good strong:not(#vsp){color:#86efb0}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)).tone-bad strong:not(#vsp){color:#ffa3a3}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)).tone-info strong:not(#vsp){color:#c7d2ff}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) small:not(#vsp){color:var(--navy-soft)}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) .c-delta:not(#vsp){background:rgb(255 255 255 / .1);color:#dfe2ff}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) .c-delta.good:not(#vsp){background:rgb(134 239 176 / .16);color:#a7f3c4}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)) .c-delta.bad:not(#vsp){background:rgb(255 163 163 / .16);color:#ffc2c2}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8))>.c-kpi-spark:not(#vsp){color:var(--navy-label)}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)).tone-good>.c-kpi-spark:not(#vsp){color:#86efb0}
+.c-shell .c-over-kpis>.c-kpi:is(:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)).tone-bad>.c-kpi-spark:not(#vsp){color:#ffa3a3}
+@media (max-width:700px){.c-shell .c-kpis:not(#vsp){padding:8px;border-radius:16px}}
+
+/* The setup card on the same navy as the stat band: white heading and ring, the steps on one glass panel */
+.c-shell .c-card.su-card:not(#vsp){border-color:transparent;outline-color:rgb(255 255 255 / .14);
+ background:radial-gradient(70% 120% at 0% 0%,rgb(124 139 255 / .22),transparent 60%),linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 32%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 16px 34px -20px rgb(20 19 39 / .75)}
+.su-card .su-say>strong{color:#fff}
+.su-card .su-say>span{color:#c1cbff}
+.su-card .su-ring-track{stroke:rgb(255 255 255 / .16)}
+.su-card .su-ring-fill{stroke:#a8baff}
+.su-card.su-done .su-ring-fill{stroke:#86efb0}
+.su-card .su-ring>span:not(.su-burst){color:#fff}
+.su-card .su-ring>span small{color:#a8baff}
+.su-card .su-chips li:not(#vsp){background:rgb(134 239 176 / .16);color:#a7f3c4}
+.su-card .su-close:not(#vsp){color:#c1cbff}
+.su-list{padding:2px 16px;border-radius:12px;background:linear-gradient(180deg,rgb(255 255 255 / .07),rgb(255 255 255 / .03));border:1px solid rgb(255 255 255 / .1);box-shadow:inset 0 1px 0 rgb(255 255 255 / .08)}
+.su-list .su-row:not(#vsp){border-top-color:rgb(255 255 255 / .1)}
+.su-list .su-rows-more:not(#vsp){border-top-color:rgb(255 255 255 / .1)}
+.su-list .su-open:not(#vsp){box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .35)}
+.su-list .su-row-say strong{color:#fff}
+.su-list .su-row-say small{color:#c1cbff}
+/* each step's action is a real button: the next one filled, the others glass on the navy */
+.c-shell .su-list .su-row-go:not(#vsp){flex:none;min-width:84px;justify-content:center;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .18);color:#fff;box-shadow:none}
+.c-shell .su-list .su-row-go:hover:not(#vsp){background:rgb(255 255 255 / .18)}
+.c-shell .su-list .su-row-go.primary:not(#vsp){--sweep:#e6e9ff;--on-sweep:#1a1942;background:#fff;border-color:#fff;color:#1a1942}
+.c-shell .su-list .su-row-go.primary:hover:not(#vsp){background:#e6e9ff}
+.su-list .su-row{padding:11px 0}
+.c-shell .su-card .su-more:not(#vsp){color:#c1cbff}
+.c-shell .su-card .su-more:hover:not(#vsp){color:#fff}
+
+/* A page's quick action in the sidebar: a small plus at the row's end, always shown, so the main job (plan a
+   campaign) is one click from anywhere and visible without opening the page first */
+.c-nav-row{position:relative;display:flex}
+.c-nav-row>.c-nav-item{flex:1;min-width:0;padding-right:34px}
+.c-nav-add{position:absolute;right:5px;top:50%;translate:0 -50%;display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:7px;
+ background:color-mix(in srgb,var(--vsp-accent) 12%,transparent);color:var(--vsp-accent);cursor:pointer;transition:background .2s,color .2s,scale .18s}
+.c-nav-add:hover{background:var(--vsp-accent);color:#fff}
+.c-nav-add:active{scale:.9}
+.c-nav-add:focus-visible{outline:2px solid var(--vsp-accent);outline-offset:2px}
+:root[data-theme=dark] .c-nav-add{color:color-mix(in srgb,var(--vsp-accent) 60%,#fff)}
+:root[data-theme=dark] .c-nav-add:hover{color:#fff}
+/* Coming up: plan a campaign right where the next moments are listed */
+.cal-up-strip .cal-up-plan:not(#vsp){flex:none;margin-left:auto;gap:5px;white-space:nowrap}
+.cal-up-strip .cal-up-plan+.cal-up-open{margin-left:10px}
+/* Phones: the label and the button keep the first row; the moments take the second, beside Calendar,
+   instead of being squeezed to a sliver behind the button. */
+@media (max-width:700px){
+ .c-shell .cal-up-strip:not(#vsp){flex-wrap:wrap;row-gap:10px}
+ .c-shell .cal-up-strip ul:not(#vsp){order:3;flex:1 1 150px}
+ .c-shell .cal-up-strip .cal-up-open:not(#vsp){order:4;margin-left:0}
+}
+
+/* ── Drawings in empty states (app/empty-art.tsx) ── */
+.c-art{display:inline-grid;place-items:center;flex:none;color:var(--vsp-accent);--art-fill:color-mix(in srgb,var(--vsp-accent) 12%,var(--vsp-panel));--art-hi:#16a34a;--art-paper:var(--vsp-panel)}
+.c-art svg{width:88px;height:88px}
+.c-shell .c-empty.has-art{gap:10px}
+.c-shell .c-empty.has-art .c-art{margin-bottom:4px;filter:drop-shadow(0 10px 18px color-mix(in srgb,var(--vsp-accent) 18%,transparent))}
+/* a page's first step as a navy promo box: the drawing, the promise, and the buttons that start it */
+.c-shell .c-empty-collapsed.promo:not(#vsp){position:relative;overflow:hidden;isolation:isolate;gap:20px 24px;padding:22px 26px;border:0;border-radius:18px;color:#fff;
+ background:radial-gradient(70% 120% at 0% 0%,rgb(124 139 255 / .28),transparent 60%),linear-gradient(135deg,rgb(255 255 255 / .09) 0%,rgb(255 255 255 / 0) 32%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .12),0 18px 36px -22px rgb(20 18 70 / .7)}
+.c-shell .c-empty-collapsed.promo::after{content:'';position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgb(255 255 255 / .12) 1px,transparent 1.2px);background-size:16px 16px;mask-image:linear-gradient(250deg,#000,transparent 60%)}
+.c-shell .c-empty-collapsed.promo>.c-art:not(#vsp){flex:none;width:96px;height:96px;border-radius:20px;background:rgb(255 255 255 / .08);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12);color:#c1cbff;--art-fill:rgb(193 203 255 / .22);--art-hi:#86efb0;--art-paper:#fff}
+.c-empty-collapsed.promo .c-art svg{width:76px;height:76px}
+.c-empty-collapsed.promo>span:nth-child(2){flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.c-shell .c-empty-collapsed.promo strong:not(#vsp){font-size:18px;color:#fff;letter-spacing:-.01em}
+.c-shell .c-empty-collapsed.promo strong+span:not(#vsp){color:#c1cbff}
+@media (max-width:560px){.c-empty-collapsed.promo .c-art{display:none}}
+/* The featured navy cards (the plan, an ad's results): a card inside a frame. A soft
+   outer band holds the card. The card is deep blue with a bright periwinkle edge; its glow rises from the bottom
+   edge and fades into the dark, a softer one runs along the sides, and a light line sits on top. The cards inside
+   it repeat the edge and the rising glow at a smaller size (--edge-* below are shared with plans.css). */
+:root{--edge-line:rgb(95 120 242);--edge-deep:linear-gradient(180deg,#141d4f 0%,#111944 55%,#15205a 100%);
+ --edge-glow:inset 0 1px 0 rgb(255 255 255 / .14),inset 0 -30px 46px -20px rgb(92 116 255 / .46),inset 0 0 22px rgb(92 116 255 / .14);
+ --edge-glow-sm:inset 0 1px 0 rgb(255 255 255 / .1),inset 0 -18px 28px -14px rgb(92 116 255 / .42),inset 0 0 14px rgb(92 116 255 / .12)}
+.c-shell :is(.pl-hero,.pf-detail .pf-detail-section.lead):not(#vsp){--edge-band:rgb(38 35 106 / .10);--edge-band-line:rgb(38 35 106 / .16);
+ border:1.5px solid var(--edge-line);
+ background:radial-gradient(90% 120% at 0% 0%,rgb(110 132 255 / .22) 0%,transparent 55%),var(--edge-deep);
+ box-shadow:var(--edge-glow),0 0 0 5px var(--edge-band),0 0 0 6px var(--edge-band-line),0 20px 40px -24px rgb(16 21 58 / .8)}
+:root[data-theme=dark] .c-shell :is(.pl-hero,.pf-detail .pf-detail-section.lead):not(#vsp){--edge-band:rgb(255 255 255 / .06);--edge-band-line:rgb(255 255 255 / .1)}
+.c-shell .pf-detail .pf-detail-section.lead .pf-stats>div:not(#vsp){border:1px solid rgb(95 120 242 / .55);background:linear-gradient(180deg,rgb(255 255 255 / .05),rgb(255 255 255 / 0)),#121a48;box-shadow:var(--edge-glow-sm)}
+/* Recent sales, unfolded: the list scrolls inside the card, so the page keeps its shape */
+.c-recent .c-recent-open{max-height:520px;overflow-y:auto;overscroll-behavior:contain}
+.c-recent .c-recent-open thead th{position:sticky;top:0;z-index:2;background:var(--vsp-well)}

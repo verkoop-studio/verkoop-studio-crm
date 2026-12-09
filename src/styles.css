@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 /* In the components layer, so a utility class on an element still wins over these shared styles. */
+@import "./styles/dash/index.css" layer(components);
 @import "./styles/shell.css" layer(components);
 @import "./styles/primitives.css" layer(components);
 

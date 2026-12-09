@@ -1,0 +1,119 @@
+/**
+ * Overlays: one look for everything that floats over the page to explain what is under the pointer.
+ * Chart read-outs, the KPI sparkline's value, the info cards and the collapsed sidebar's labels.
+ *
+ * An overlay is the opposite of the theme, so it stands off whatever it covers: ink with light text
+ * on the light theme, white with dark text on the dark one. Menus and panels are not overlays; they
+ * are surfaces you work in and keep the theme's own panel colour.
+ *
+ * Loaded after every other stylesheet. The Bencho read-outs are turned by handing them the other
+ * theme's Bencho tokens, so their own rules keep working unchanged.
+ */
+:root{
+ --vsp-tip:#17181a;--vsp-tip-ink:#fff;--vsp-tip-soft:rgb(255 255 255 / .74);--vsp-tip-mute:rgb(255 255 255 / .54);
+ --vsp-tip-edge:rgb(255 255 255 / .1);--vsp-tip-wash:rgb(255 255 255 / .12);
+ --vsp-tip-up:#34d17a;--vsp-tip-down:#ff7a4d;
+ --vsp-tip-shadow:0 0 0 1px rgb(255 255 255 / .06),0 16px 32px -14px rgb(0 0 0 / .5);
+}
+:root[data-theme=dark]{
+ --vsp-tip:#fff;--vsp-tip-ink:#17181a;--vsp-tip-soft:rgb(23 24 26 / .74);--vsp-tip-mute:rgb(23 24 26 / .56);
+ --vsp-tip-edge:rgb(23 24 26 / .1);--vsp-tip-wash:rgb(23 24 26 / .08);
+ --vsp-tip-up:#15803d;--vsp-tip-down:#b8431c;
+ --vsp-tip-shadow:0 0 0 1px rgb(0 0 0 / .08),0 18px 36px -14px rgb(0 0 0 / .7);
+}
+
+/* ── chart read-outs (Bencho: trend, stacked bars, timeline) ── */
+.bn-trend-over,.bn-stb-tip,.bn-tl-tip{
+ --bencho-fill-slab:var(--vsp-tip);--bencho-fill-on:var(--vsp-tip-ink);
+ --bencho-ink-2:var(--vsp-tip-soft);--bencho-ink-3:var(--vsp-tip-soft);--bencho-ink-4:var(--vsp-tip-mute);--bencho-ink-5:var(--vsp-tip-mute);
+ --bencho-ok:var(--vsp-tip-up);--bencho-ember:var(--vsp-tip-down);
+ --stb-soft:var(--vsp-tip-soft);--stb-mute:var(--vsp-tip-mute);--tl-soft:var(--vsp-tip-soft);--tl-mute:var(--vsp-tip-mute);
+ background:var(--vsp-tip);border-color:transparent;color:var(--vsp-tip-soft);box-shadow:var(--vsp-tip-shadow)}
+.bn-tl-tip-head{color:var(--vsp-tip-ink)}
+/* a measure that is not on the plot has a hollow mark, whatever the surface */
+.bn-trend-over-row:not([data-on]) i{background:none;box-shadow:inset 0 0 0 1.5px var(--vsp-tip-mute)}
+
+/* ── the older period chart and the heat table share one read-out ── */
+
+/* ── the value over a KPI sparkline ── */
+.c-kpi-tip{border-radius:6px;background:var(--vsp-tip);color:var(--vsp-tip-ink);box-shadow:var(--vsp-tip-shadow)}
+
+/* ── the collapsed sidebar's labels ── */
+.c-side.rail [data-tip]:hover::after,.c-side.rail [data-tip]:focus-visible::after{background:var(--vsp-tip);color:var(--vsp-tip-ink);box-shadow:var(--vsp-tip-shadow)}
+
+/* ── info cards: the (i) explanations, card method notes and About this page ── */
+.c-info-card:not(#vsp),:root[data-theme=dark] .c-info-card:not(#vsp){background:var(--vsp-tip);color:var(--vsp-tip-soft);box-shadow:var(--vsp-tip-shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+.c-info-card:not(#vsp) :is(strong,li b),:root[data-theme=dark] .c-info-card:not(#vsp) :is(strong,li b){color:var(--vsp-tip-ink)}
+.c-info-card:not(#vsp)>div,.c-info-card:not(#vsp) p,.c-info-card:not(#vsp) li,:root[data-theme=dark] .c-info-card:not(#vsp)>div,:root[data-theme=dark] .c-info-card:not(#vsp) p{color:var(--vsp-tip-soft)}
+.c-info-card:not(#vsp) ul,:root[data-theme=dark] .c-info-card:not(#vsp) ul{border-top-color:var(--vsp-tip-edge)}
+.c-info-card:not(#vsp) a{color:var(--vsp-tip-ink);text-decoration:underline;text-underline-offset:2px}
+
+/* ── The first sign-in tour (app/tour.tsx) ──
+   The page dims around a rounded hole over the part being explained (the hole's huge shadow is the scrim); a navy
+   card beside it says what the part is for. Both glide on a spring from step to step. */
+.tour{position:fixed;inset:0;z-index:200}
+.tour-scrim{position:fixed;inset:0;background:rgb(12 12 28 / .66)}
+.tour-hole{position:fixed;border-radius:14px;pointer-events:none;box-shadow:0 0 0 2px var(--vsp-accent),0 0 0 7px color-mix(in srgb,var(--vsp-accent) 28%,transparent),0 0 0 200vmax rgb(12 12 28 / .66)}
+.tour-card{position:fixed;display:flex;flex-direction:column;gap:10px;padding:16px 18px 14px;border-radius:16px;color:#fff;
+ background:radial-gradient(90% 120% at 0% 0%,rgb(124 139 255 / .3),transparent 60%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(255 255 255 / .08),0 24px 48px -16px rgb(10 10 40 / .7)}
+.tour-top{display:flex;align-items:center;justify-content:space-between}
+.tour-count{font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:#a8baff}
+.c-icon-button.tour-x:not(#vsp){width:26px;height:26px;color:#c1cbff;background:transparent}
+.c-icon-button.tour-x:hover:not(#vsp){background:rgb(255 255 255 / .1);color:#fff}
+.tour .tour-title:not(#vsp){margin:0 0 6px;font-family:var(--vsp-font-display);font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25;color:#fff}
+.tour-text{margin:0;font-size:13.5px;line-height:1.55;color:#d7dcff}
+.tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.tour-dots{display:flex;gap:5px}
+.tour-dots i{width:6px;height:6px;border-radius:3px;background:rgb(255 255 255 / .22);transition:width .35s cubic-bezier(.22,1,.36,1),background .25s}
+.tour-dots i[data-past]{background:#a8baff}
+.tour-dots i[data-on]{width:18px;background:#fff}
+.tour-do{display:flex;gap:6px}
+.tour .c-button.primary:not(#vsp){--sweep:#e6e9ff;--on-sweep:#1a1942;--arrow-on:#fff;background:#fff;border-color:#fff;color:#1a1942;gap:5px}
+.tour .c-button.primary:is(:hover,:focus-visible):not(#vsp){background:#e6e9ff;color:#1a1942;box-shadow:0 0 0 2px rgb(255 255 255 / .35)}
+.tour .c-button.primary svg{color:#1a1942}
+.tour .c-button.ghost:not(#vsp){color:#c1cbff;background:transparent;border-color:transparent}
+.tour .c-button.ghost:hover:not(#vsp){color:#fff;background:rgb(255 255 255 / .1)}
+@media (max-width:760px){.tour-card{left:12px!important;right:12px;width:auto!important;top:auto!important;bottom:16px}}
+@media (prefers-reduced-motion:reduce){.tour-dots i{transition:none}}
+
+/* ── A setup step done (app/milestones.tsx): a navy card at the bottom right, a check on a spring, a burst ── */
+.ms-card{position:fixed;right:20px;bottom:20px;z-index:180;display:flex;align-items:flex-start;gap:14px;width:min(380px,calc(100vw - 32px));padding:16px 16px 16px 18px;border-radius:18px;overflow:hidden;isolation:isolate;color:#fff;
+ background:radial-gradient(90% 120% at 0% 0%,rgb(134 239 176 / .18),transparent 55%),linear-gradient(135deg,#26236a 0%,#1a1942 55%,#141327 100%);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(255 255 255 / .08),0 28px 56px -18px rgb(10 10 40 / .7)}
+.ms-mark{position:relative;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,#34d399,#16a34a);color:#fff;box-shadow:0 10px 22px -10px rgb(22 163 74 / .8)}
+.ms-ring{position:absolute;inset:0;border-radius:50%;border:2px solid #4ade80;animation:ms-ring 1.6s cubic-bezier(.2,.7,.3,1) .25s 2 backwards}
+.ms-ring.two{animation-delay:.6s}
+@keyframes ms-ring{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.ms-say{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;padding-right:18px}
+.ms-eyebrow{font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#86efb0}
+.ms-say strong{font-family:var(--vsp-font-display);font-size:16px;font-weight:600;color:#fff}
+.ms-say>span:not(.ms-eyebrow){font-size:13px;line-height:1.5;color:#d7dcff}
+.ms-next{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border:0;border-radius:99px;background:#fff;color:#1a1942;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:background .2s}
+.ms-next:hover{background:#e6e9ff}
+.ms-next:focus-visible,.ms-x:focus-visible{outline:2px solid #a8baff;outline-offset:2px}
+.ms-x{position:absolute;right:10px;top:10px;display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;color:#c1cbff;cursor:pointer}
+.ms-x:hover{background:rgb(255 255 255 / .1);color:#fff}
+.ms-paper{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ms-paper i{position:absolute;top:-10px;width:6px;height:10px;border-radius:2px;opacity:0;animation:ms-fall 1.8s cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes ms-fall{0%{opacity:1;transform:translateY(0) rotate(var(--r))}100%{opacity:0;transform:translateY(170px) rotate(calc(var(--r) + 480deg))}}
+@media (prefers-reduced-motion:reduce){.ms-ring,.ms-paper i{animation:none}}
+/* Buttons. A primary button has depth: a light that fades down from its top edge, a
+   bright top line, a darker bottom line and a soft drop in its own colour. On a navy card (a promo box, the setup
+   steps, the tour, the plan, an ad's results, the figures strip) the main button is white fading to periwinkle,
+   and the others are glass with a light top line. Background images only, so the hover sweep still covers them. */
+.c-shell .c-button.primary:not(.quiet):not(.ghost):not(#vsp),.tour .c-button.primary:not(#vsp){background-image:linear-gradient(180deg,rgb(255 255 255 / .18) 0%,rgb(255 255 255 / 0) 62%)}
+.c-shell .c-button.primary:not(:hover):not(:focus-visible):not(:disabled):not(#vsp){box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),inset 0 -1px 0 rgb(0 0 0 / .16),0 1px 2px rgb(16 16 20 / .12),0 8px 18px -10px color-mix(in srgb,var(--vsp-accent) 85%,transparent)}
+.c-shell .c-button.primary.danger:not(:hover):not(:focus-visible):not(:disabled):not(#vsp){box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),inset 0 -1px 0 rgb(0 0 0 / .16),0 8px 18px -10px rgb(217 45 32 / .7)}
+/* Buttons on every navy surface, in one place: the main button white fading to periwinkle with navy text (a navy
+   sweep on hover keeps it readable), the others glass with white text and a light top line. */
+:is(.c-empty-collapsed.promo,.su-card,.pl-hero,.pl-plan,.pf-detail-section.lead,.c-kpis,.tour,.cal-next-card.lead) .c-button.primary:not(#vsp){--sweep:#e6e9ff;--on-sweep:#1a1942;--arrow-on:#fff;background-color:#fff;background-image:linear-gradient(180deg,#fff 0%,#dde3ff 100%);border-color:#fff;color:#1a1942}
+:is(.c-empty-collapsed.promo,.su-card,.pl-hero,.pl-plan,.pf-detail-section.lead,.c-kpis,.tour,.cal-next-card.lead) .c-button.primary:not(:hover):not(:focus-visible):not(:disabled):not(#vsp){box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgb(38 35 106 / .14),0 10px 20px -10px rgb(0 0 0 / .65)}
+:is(.c-empty-collapsed.promo,.su-card,.pl-hero,.pl-plan,.pf-detail-section.lead,.c-kpis,.tour,.cal-next-card.lead) .c-button:not(.primary):not(.quiet):not(.ghost):not(#vsp){--sweep:rgb(255 255 255 / .22);--on-sweep:#fff;background-color:rgb(255 255 255 / .08);background-image:linear-gradient(180deg,rgb(255 255 255 / .12) 0%,rgb(255 255 255 / .03) 100%);border-color:rgb(255 255 255 / .18);color:#fff}
+:is(.c-empty-collapsed.promo,.su-card,.pl-hero,.pl-plan,.pf-detail-section.lead,.c-kpis,.tour,.cal-next-card.lead) .c-button:not(.primary):not(.quiet):not(.ghost):not(:hover):not(#vsp){box-shadow:inset 0 1px 0 rgb(255 255 255 / .14)}
+/* ghost and quiet buttons on the navy: light text with an outline, never the page's dark ink */
+:is(.c-empty-collapsed.promo,.su-card,.pl-hero,.pl-plan,.pf-detail-section.lead,.c-kpis,.tour,.cal-next-card.lead) .c-button:is(.ghost,.quiet):not(#vsp){--sweep:rgb(255 255 255 / .16);--on-sweep:#fff;background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .3)}
+:is(.c-empty-collapsed.promo,.su-card,.pl-hero,.pl-plan,.pf-detail-section.lead,.c-kpis,.tour,.cal-next-card.lead) .c-button:is(.ghost,.quiet):is(:hover,:focus-visible):not(#vsp){background:rgb(255 255 255 / .12);color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5)}
+:is(.c-empty-collapsed.promo,.su-card,.pl-hero,.pl-plan,.pf-detail-section.lead,.c-kpis,.tour,.cal-next-card.lead) .c-button:is(.ghost,.quiet) svg:not(#vsp){color:currentColor}
+/* a button-shaped status (the plan cards' footers): the button's look, no pointer response */
+.c-button.as-status{pointer-events:none;width:100%}

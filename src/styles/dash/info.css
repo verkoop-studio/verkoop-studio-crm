@@ -1,0 +1,27 @@
+/* The (i) beside a label and the card it opens. The card is the calendar's hover card: frosted, rounded,
+   a soft ring for an edge, springing out of the button it belongs to. */
+.c-info{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;min-height:0;margin:-2px 0 -2px 5px;padding:0;border:0;border-radius:50%;background:none;color:var(--vsp-text-quiet);opacity:.62;vertical-align:middle;box-shadow:none;cursor:help;transition:opacity .15s ease,color .15s ease,background .15s ease,transform .15s ease}
+.c-info:hover,.c-info:focus-visible,.c-info.open{opacity:1;color:var(--vsp-accent-ink);background:var(--vsp-accent-tint)}
+.c-info:active{transform:scale(.92)}
+.c-info:focus-visible{outline:2px solid var(--vsp-accent-ink);outline-offset:1px}
+.c-info.with-text{display:inline-flex;gap:6px;width:auto;height:auto;margin:0;padding:6px 11px 6px 9px;border-radius:99px;font-size:var(--vsp-size-small);font-weight:600;opacity:1;color:var(--vsp-text-quiet);background:var(--vsp-chip)}
+.c-info.with-text:hover,.c-info.with-text.open{color:var(--vsp-accent-ink);background:var(--vsp-accent-tint)}
+.c-term{display:inline-flex;align-items:center;white-space:nowrap}
+
+.c-info-card{position:fixed;z-index:200;width:max-content;max-width:min(320px,calc(100vw - 24px));display:grid;gap:6px;padding:12px 14px;border-radius:16px;background:rgb(255 255 254/.97);color:var(--vsp-ink);box-shadow:0 0 0 1px rgb(17 17 16/.08),0 18px 40px -16px rgb(17 17 16/.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:400 13px/1.5 var(--vsp-font);letter-spacing:0;text-align:left;white-space:normal;text-transform:none;pointer-events:auto;opacity:0}
+.c-info-card.placed{animation:c-info-in .32s cubic-bezier(.2,1.25,.4,1) forwards}
+.c-info-card strong{font-size:14px;font-weight:650;color:var(--vsp-ink)}
+.c-info-card>div{color:var(--vsp-text-quiet)}
+.c-info-card ul{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.c-info-card li b{color:var(--vsp-ink);font-weight:600}
+@keyframes c-info-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.c-info-card.placed{animation:none;opacity:1}}
+
+/* Inside a KPI card the label and its (i) sit on one line, clear of the eye in the corner. */
+.c-kpi>span{display:flex;align-items:center;min-width:0}
+/* In table headings the (i) follows the sort button or the plain heading text. */
+.c-table th .c-th{display:inline-flex;align-items:center;gap:0}
+.c-card-head h2 .c-info,.c-card-head h3 .c-info{margin-left:6px}
+/* In the top bar the (i) sits between a switch's name and its options. */
+.c-labelled-seg>.c-info{margin:0 -3px 0 -5px}
+/* On the dark live-feed panel the (i) reads light. */

@@ -1,0 +1,291 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Shared components: stat tiles, tables and chips on the design tokens. Loaded last, so these win over the older layers in
+   globals.css without !important. Every value is a token.
+   ───────────────────────────────────────────────────────────────────────────── */
+:root{--vsp-seg-track:#ffffff;--vsp-seg-thumb:#efeff1}
+:root[data-theme=dark]{--vsp-seg-track:#1e1e1e;--vsp-seg-thumb:#2c2c2e}
+
+/* ── Cards ─────────────────────────────────────────────────────────────────── */
+.c-shell .c-card{background:var(--vsp-panel);border:1px solid var(--vsp-border);border-radius:var(--vsp-radius-panel);padding:16px 18px 18px;box-shadow:none}
+.c-shell .c-card.flush{padding:0}
+.c-shell .c-card-head{align-items:center;margin-bottom:12px;gap:10px}
+.c-shell .c-card-head.padded{padding:14px 18px 0;margin-bottom:12px}
+.c-shell .c-card-head h2{font-size:var(--vsp-size-title);font-weight:600;letter-spacing:var(--vsp-track-title);color:var(--vsp-ink)}
+.c-shell .c-card-head p,.c-shell .c-card-head .c-muted{font-size:var(--vsp-size-small);color:var(--vsp-caption)}
+.c-shell .c-grid,.c-shell .c-split{gap:12px}
+
+/* A page's sections arrive one after another, a few frames apart. */
+.c-shell main.c-page>*{animation:c-rise .36s var(--vsp-ease-snap) both}
+.c-shell main.c-page>*:nth-child(2){animation-delay:30ms}
+.c-shell main.c-page>*:nth-child(3){animation-delay:60ms}
+.c-shell main.c-page>*:nth-child(4){animation-delay:90ms}
+.c-shell main.c-page>*:nth-child(5){animation-delay:120ms}
+.c-shell main.c-page>*:nth-child(n+6){animation-delay:150ms}
+@keyframes c-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── Stat tiles ───────────────────────────────────────────────────────────── */
+.c-shell .c-kpis{gap:8px;background:none;border:0;border-radius:0;overflow:visible}
+.c-shell .c-kpi{padding:13px 14px 14px;gap:8px;background:var(--vsp-panel);border:1px solid var(--vsp-line-strong);border-radius:10px;transition:border-color var(--vsp-fast) var(--vsp-ease-out),transform var(--vsp-fast) var(--vsp-ease-out)}
+:root:not([data-theme=dark]) .c-shell .c-kpi{border-color:var(--vsp-border);box-shadow:0 1px 2px rgb(16 16 20/.03)}
+.c-shell .c-kpi:hover{border-color:var(--vsp-ring)}
+.c-shell .c-kpi>span{font-size:var(--vsp-size-small);font-weight:400;color:var(--vsp-text-quiet)}
+.c-shell .c-kpi strong{font-size:var(--vsp-size-figure);font-weight:500;line-height:1.1;letter-spacing:var(--vsp-track-heading);color:var(--vsp-ink-strong)}
+.c-shell .c-kpi small{font-size:var(--vsp-size-small);color:var(--vsp-caption)}
+.c-shell .c-kpi.tone-good,.c-shell .c-kpi.tone-info,.c-shell .c-kpi.tone-bad{background:var(--vsp-panel)}
+.c-shell .c-kpi.tone-good strong{color:var(--vsp-trend)}
+.c-shell .c-kpi.tone-bad strong{color:var(--vsp-bad)}
+.c-shell .c-kpi.tone-bad small{color:var(--vsp-bad)}
+.c-shell .c-kpi.tone-live{background:var(--vsp-good-bg);border-color:var(--vsp-good-line)}
+.c-shell .c-kpi-eye{top:9px;right:9px;width:24px;height:24px;border-radius:6px}
+.c-shell .c-kpi-eye:hover{background:var(--vsp-chip)}
+.c-shell .c-delta.good{color:var(--vsp-trend)}
+.c-shell .c-delta.bad{color:var(--vsp-bad)}
+.c-shell .c-kpis>*{animation:c-rise .36s var(--vsp-ease-snap) both}
+.c-shell .c-kpis>*:nth-child(2){animation-delay:30ms}
+.c-shell .c-kpis>*:nth-child(3){animation-delay:60ms}
+.c-shell .c-kpis>*:nth-child(4){animation-delay:90ms}
+.c-shell .c-kpis>*:nth-child(5){animation-delay:120ms}
+.c-shell .c-kpis>*:nth-child(n+6){animation-delay:150ms}
+
+/* ── Tables (38px head, 42px rows, quiet heads) ───────────────────────────── */
+.c-shell .c-table th{height:38px;padding:0 12px;font-size:var(--vsp-size-small);font-weight:400;color:var(--vsp-caption);background:var(--vsp-panel);border-bottom:1px solid var(--vsp-border);border-top:0;vertical-align:middle}
+.c-shell .c-table td{height:42px;padding:8px 12px;font-size:var(--vsp-size-body);color:var(--vsp-text);background:var(--vsp-panel);border-bottom:1px solid var(--vsp-hairline);transition:background var(--vsp-fast) var(--vsp-ease-out)}
+.c-shell .c-table th:first-child,.c-shell .c-table td:first-child{padding-left:18px}
+.c-shell .c-table th:last-child,.c-shell .c-table td:last-child{padding-right:18px}
+.c-shell .c-table tbody tr:hover td{background:var(--vsp-panel-hover)}
+.c-shell .c-table tbody tr:last-child td{border-bottom:0}
+.c-shell .c-table tfoot td{background:var(--vsp-sunken);color:var(--vsp-ink);font-weight:600;border-top:1px solid var(--vsp-border)}
+.c-shell .c-table td.strong{color:var(--vsp-ink);font-weight:500}
+.c-shell .c-table td.c-gain{color:var(--vsp-trend);font-weight:500}
+.c-shell .c-table td.c-loss{color:var(--vsp-bad);font-weight:500}
+.c-shell .c-sort{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;cursor:pointer}
+.c-shell .c-sort:hover{color:var(--vsp-ink)}
+
+/* ── Chips and statuses: the tag palette, always a pill ───────────────────── */
+.c-shell .c-roas{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;border:1px solid var(--vsp-tag-neutral-line);background:var(--vsp-tag-neutral-bg);color:var(--vsp-tag-neutral);font-size:var(--vsp-size-small);font-weight:500}
+.c-shell .c-roas.good{border-color:var(--vsp-tag-green-line);background:var(--vsp-tag-green-bg);color:var(--vsp-tag-green)}
+.c-shell .c-roas.bad{border-color:var(--vsp-tag-red-line);background:var(--vsp-tag-red-bg);color:var(--vsp-tag-red)}
+.c-shell .c-status.active::before{background:var(--vsp-good)}
+.c-shell .c-reason{border-radius:99px;padding:2px 8px;font-weight:500}
+.c-shell .c-reason.move{background:var(--vsp-tag-purple-bg);color:var(--vsp-tag-purple)}
+.c-shell .c-reason.time{background:var(--vsp-tag-neutral-bg);color:var(--vsp-tag-neutral)}
+.c-shell .c-reason.fault{background:var(--vsp-tag-red-bg);color:var(--vsp-tag-red)}
+.c-shell .c-source{border-color:var(--vsp-border);background:var(--vsp-panel);color:var(--vsp-text);height:28px;min-height:28px}
+.c-shell .c-source:hover{background:var(--vsp-sunken)}
+.c-shell .c-source.good i{background:var(--vsp-good)}
+.c-shell .c-source.as-filter.on{background:var(--vsp-tag-purple-bg);border-color:var(--vsp-tag-purple-line);color:var(--vsp-tag-purple)}
+/* Connections filters: the tinted fill is one thumb that glides to the chosen pill. */
+.c-shell .c-source.ig-filter{position:relative;isolation:isolate;transition:color .2s ease}
+.c-shell .c-source.ig-filter.on:not(#vsp){background:var(--vsp-panel);border-color:transparent}
+.c-shell .ig-filter-thumb{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--vsp-tag-purple-bg);box-shadow:inset 0 0 0 1px var(--vsp-tag-purple-line)}
+.c-shell .ig-filter-text{position:relative}
+.c-shell .c-attention{border-radius:99px}
+
+/* ── Segmented control (a pill track, the choice on a raised thumb) ───────── */
+.c-shell .c-seg{display:inline-flex;align-self:flex-start;gap:2px;padding:2px;border-radius:99px;background:var(--vsp-seg-track);box-shadow:var(--vsp-shadow-raised);flex-wrap:wrap}
+.c-shell .c-seg button{height:26px;min-height:26px;padding:0 11px;border-radius:99px;font-size:var(--vsp-size-small);font-weight:500;color:var(--vsp-text-quiet);transition:background var(--vsp-fast) var(--vsp-ease-out),color var(--vsp-fast)}
+.c-shell .c-seg button:hover{color:var(--vsp-ink)}
+.c-shell .c-seg button[aria-pressed=true]{background:var(--vsp-seg-thumb);color:var(--vsp-ink);font-weight:500;box-shadow:var(--vsp-shadow-raised)}
+.c-shell .c-labelled-seg{border-radius:99px;border-color:var(--vsp-border);background:var(--vsp-panel);padding:2px 2px 2px 12px}
+.c-shell .c-labelled-seg .c-seg{box-shadow:none;background:var(--vsp-sunken)}
+
+/* ── Inputs ────────────────────────────────────────────────────────────────── */
+.c-shell .c-search{height:30px;min-height:30px;padding:0 12px;border:1px solid var(--vsp-line-strong);border-radius:99px;background:var(--vsp-sunken);color:var(--vsp-caption);transition:border-color var(--vsp-fast) var(--vsp-ease-out)}
+.c-shell .c-search:hover{border-color:var(--vsp-ring)}
+.c-shell .c-search:focus-within{border-color:var(--vsp-ring);background:var(--vsp-panel)}
+.c-shell .c-search input{font-size:var(--vsp-size-small);color:var(--vsp-ink)}
+/* The rounded field shows focus on its own edge, so the input inside draws no second ring. */
+.c-shell .c-search input:focus-visible{outline:none;border:0;box-shadow:none;background:transparent}
+.c-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea):not(.c-search input):not(.c-cmd input){border-color:var(--vsp-line-strong);background-color:var(--vsp-sunken);color:var(--vsp-ink);border-radius:var(--vsp-radius-control)}
+.c-shell :is(input,select,textarea)::placeholder{color:var(--vsp-faint)}
+.c-shell :is(input,select,textarea):focus-visible{outline:none;border-color:var(--vsp-ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--vsp-ring) 25%,transparent)}
+.c-shell .c-select{border-color:var(--vsp-line-strong);background:var(--vsp-sunken);border-radius:99px;height:30px;min-height:30px}
+.c-shell input[type=checkbox],.c-shell input[type=radio]{accent-color:var(--vsp-accent)}
+
+/* ── Notes, alerts, callouts ───────────────────────────────────────────────── */
+.c-shell .c-note{border-radius:10px;background:var(--vsp-sunken);color:var(--vsp-text);border:1px solid var(--vsp-border)}
+.c-shell .c-note.good{background:var(--vsp-good-bg);border-color:var(--vsp-good-line);color:var(--vsp-good-ink)}
+.c-shell .c-alert{border-radius:10px;background:var(--vsp-bad-bg);border-color:var(--vsp-bad-line);color:var(--vsp-bad-ink)}
+.c-shell .c-standout{border-radius:var(--vsp-radius-panel);background:var(--vsp-accent-tint-quiet);border:1px solid var(--vsp-accent-tint-line)}
+.c-shell .c-standout-icon{border-radius:8px;background:var(--vsp-accent-tint);color:var(--vsp-accent-ink)}
+.c-shell .c-standout p{color:var(--vsp-ink)}
+
+/* ── Empty states (dashed outline, one action) ────────────────────────────── */
+.c-shell .c-empty{border:1px dashed var(--vsp-line-strong);background:transparent;border-radius:var(--vsp-radius-panel);padding:44px 24px;gap:10px}
+.c-shell .c-empty h3{font-size:var(--vsp-size-title);font-weight:600;color:var(--vsp-ink)}
+.c-shell .c-empty p{font-size:var(--vsp-size-small);color:var(--vsp-caption);max-width:32em}
+.c-shell .c-empty-icon{width:40px;height:40px;border-radius:12px;background:var(--vsp-panel);color:var(--vsp-accent-ink);box-shadow:var(--vsp-shadow-raised)}
+.c-shell .c-empty-collapsed{border:1px dashed var(--vsp-line-strong);background:var(--vsp-panel);border-radius:var(--vsp-radius-panel);padding:16px 18px}
+.c-shell .c-empty-row{color:var(--vsp-caption);font-size:var(--vsp-size-small)}
+.c-shell .c-empty-row:has(.c-button){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.c-shell .c-empty-row>.c-button{margin-left:auto}
+
+/* ── Loading: a shimmer instead of a bare spinner ─────────────────────────── */
+.c-shell .c-loading{color:var(--vsp-caption);background:var(--vsp-panel)!important;position:relative;overflow:hidden}
+.c-shell .c-loading::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--vsp-ink) 5%,transparent),transparent);transform:translateX(-100%);animation:c-shimmer 1.4s var(--vsp-ease-in-out) infinite}
+@keyframes c-shimmer{to{transform:translateX(100%)}}
+
+/* ── Dark panels (live feed, code) keep their own edge in the dark theme ──── */
+.c-shell .c-dark{border:1px solid var(--vsp-border);border-radius:var(--vsp-radius-panel)}
+
+/* ── Dialogs and toasts ────────────────────────────────────────────────────── */
+.c-dialog,.c-shell dialog{border:0;border-radius:14px;background:var(--vsp-panel);color:var(--vsp-text);box-shadow:var(--vsp-shadow-dialog)}
+.c-dialog::backdrop,.c-shell dialog::backdrop{background:rgb(0 0 0/.45);backdrop-filter:blur(3px)}
+.c-dialog-head{border-bottom-color:var(--vsp-border)}
+.c-dialog-head h2{font-size:15px;font-weight:600;color:var(--vsp-ink)}
+@keyframes c-toast-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ── Charts: bars grow in, lines draw in ──────────────────────────────────── */
+@keyframes c-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+@media (prefers-reduced-motion:reduce){
+ .c-shell main.c-page>*,.c-shell .c-kpis>*,.c-shell .c-strip-bars>span{animation:none!important}
+ .c-shell .c-loading::after{animation:none}
+}
+
+/* ── Ads: one banner for missing ad IDs, the platform menu ────────────────── */
+.c-shell .pf-ids-banner{align-items:flex-start;padding:12px 14px;border-radius:var(--vsp-radius-panel);background:var(--vsp-tag-amber-bg);border-color:var(--vsp-tag-amber-line);color:var(--vsp-tag-amber)}
+.c-shell .pf-ids-banner>svg{margin-top:2px;color:var(--vsp-tag-amber)}
+.c-shell .pf-ids-banner strong{color:var(--vsp-tag-amber)}
+.pf-ids-text{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.c-shell .pf-ids-text p{margin:0;flex:none}
+.pf-ids-fix{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:8px;border-top:1px solid var(--vsp-tag-amber-line)}
+.pf-ids-fix>span{display:flex;align-items:center;gap:8px;font-size:var(--vsp-size-small)}
+.pf-ids-fix>span>span:not(.c-brand):not(.c-chip){flex:1;min-width:0}
+.c-shell .pf-ids-actions .c-button{height:28px}
+.c-pill-value .c-brand{margin-right:2px}
+.c-shell .pf-gap-bar{border-color:var(--vsp-border);background:var(--vsp-panel)}
+.c-shell .pf-vs{border-color:var(--vsp-border);background:var(--vsp-panel-quiet)}
+
+/* Channel marks: the category chips mix the brand colour into the card, not into white,
+   so they sit quietly in both themes; a mark whose ink is black (OpenAI, TikTok) turns
+   light on the dark theme. */
+.c-shell .c-brand{background:color-mix(in srgb,var(--brand) 16%,var(--vsp-panel));border-radius:6px}
+.c-shell .c-brand.mark{background:var(--vsp-panel);border-color:var(--vsp-border)}
+/* Brand marks keep their own colours, black ones included (Wix, Mailchimp, Resend, OpenAI, TikTok), so on the dark
+   theme every mark sits on a light chip: everywhere, not only in the dashboard shell (setup, sign-in, dialogs). */
+:root[data-theme=dark] .c-brand.mark:not(#vsp){background:#f4f4f5;border-color:transparent}
+.c-shell .ig-search{margin-left:auto}
+/* Rare UI delete button, at the size of a table row's controls */
+
+/* ── Loading: the message, then the shape of what is coming ─────────────────
+   Every loading line (spinner and words) keeps its words, and under them draws rows the
+   size of the table or list it stands in for, with a light passing over them. */
+.c-shell :is(section.c-card,.c-page)>p.c-loading{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:14px;padding:18px!important;text-align:left;font-size:var(--vsp-size-small)}
+.c-shell :is(section.c-card,.c-page)>p.c-loading::before{content:'';order:2;display:block;width:100%;height:148px;margin-top:12px;border-radius:8px;
+ background:
+  linear-gradient(var(--vsp-chip),var(--vsp-chip)) 0 0/38% 12px no-repeat,
+  linear-gradient(var(--vsp-chip),var(--vsp-chip)) 0 34px/100% 22px no-repeat,
+  linear-gradient(var(--vsp-chip),var(--vsp-chip)) 0 68px/92% 22px no-repeat,
+  linear-gradient(var(--vsp-chip),var(--vsp-chip)) 0 102px/97% 22px no-repeat,
+  linear-gradient(var(--vsp-chip),var(--vsp-chip)) 0 136px/64% 12px no-repeat;
+ animation:c-skel-breathe 1.4s ease-in-out infinite}
+@keyframes c-skel-breathe{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.c-shell p.c-loading::before{animation:none}}
+
+/* Settings: each section is a frame with a plain title and a line under it, in the
+   same voice as every other card (no capital-letter band). */
+.c-shell .st-one-list>.c-card>:is(.st-card-head,.c-card-head){background:none;padding:16px 22px 12px;border-bottom:1px solid var(--vsp-border)}
+.c-shell .st-one-list>.c-card>:is(.st-card-head,.c-card-head) h2{font-size:var(--vsp-size-title);font-weight:600;letter-spacing:var(--vsp-track-title);text-transform:none;color:var(--vsp-ink)}
+.c-shell .st-one-list>.c-card>:is(.st-card-head,.c-card-head) p{margin-top:2px;color:var(--vsp-caption)}
+
+/* Dialogs follow the theme: the head band, its title and the close button. */
+dialog{background:var(--vsp-panel);color:var(--vsp-ink);border-color:var(--vsp-border)}
+dialog .modal-head,.modal-head{background:var(--vsp-panel);border-bottom-color:var(--vsp-border);color:var(--vsp-ink)}
+.modal-head h2{color:var(--vsp-ink)}
+dialog::backdrop{background:rgb(10 10 12 / .5);backdrop-filter:blur(2px)}
+/* backwards, not both: once open, the dialog keeps no transform, so menus and pickers inside it place themselves on the screen, not on the dialog */
+dialog[open]{animation:c-dialog-in .32s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes c-dialog-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+
+/* ── Import a CSV (app/import-panel.tsx) ── */
+.im-kinds{display:flex;flex-direction:column;gap:10px}
+.im-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--vsp-ink) 5%,transparent)}
+.c-shell .im-kind:not(#vsp),.im-kind:not(#vsp),.im-kind:is(:hover,:focus,:active):not(#vsp){position:relative;display:flex;align-items:center;justify-content:center;height:40px;min-height:0;margin:0;padding:0 8px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--vsp-caption);font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:color .2s ease}
+.im-kind:hover:not(#vsp),.im-kind[data-on]:not(#vsp){color:var(--vsp-ink)}
+.im-kind:active:not(:disabled):not(#vsp){scale:.97}
+.im-kind:focus-visible:not(#vsp){outline:2px solid var(--vsp-accent);outline-offset:1px}
+.im-kind:disabled:not(#vsp){cursor:not-allowed;opacity:.6}
+.im-thumb{position:absolute;inset:0;z-index:0;border-radius:10px;background:var(--vsp-panel);box-shadow:0 1px 2px rgb(0 0 0 / .08),0 0 0 1px color-mix(in srgb,var(--vsp-ink) 8%,transparent)}
+:root[data-theme=dark] .im-thumb{background:color-mix(in srgb,var(--vsp-ink) 11%,var(--vsp-panel))}
+.im-kind-face{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;line-height:1;white-space:nowrap}
+.im-kind-face svg{flex:none;display:block}
+.im-holds{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:20px}
+.im-holds p{margin:0;font-size:12.5px;line-height:1.4;color:var(--vsp-caption)}
+.c-shell .im-template:not(#vsp),.im-template:not(#vsp){flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;min-height:0;margin:0;padding:0 10px;border:0;border-radius:999px;background:none;box-shadow:none;color:var(--vsp-accent-ink,var(--vsp-accent));font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;transition:background-color .15s ease}
+.im-template:hover:not(#vsp){background:var(--vsp-accent-tint)}
+.im-template svg{flex:none;display:block}
+.im-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 20px;border:1.5px dashed var(--vsp-line-strong);border-radius:16px;text-align:center;cursor:pointer;transition:border-color .2s ease,background-color .2s ease,scale .25s cubic-bezier(.22,1,.36,1)}
+.im-drop:hover{border-color:var(--vsp-t3);background:color-mix(in srgb,var(--vsp-ink) 2%,transparent)}
+.im-drop:hover .im-drop-mark{translate:0 -2px}
+.im-drop[data-over]{border-color:var(--vsp-accent);background:var(--vsp-accent-tint);scale:1.01}
+.im-drop[data-ready]{border-style:solid;border-color:color-mix(in srgb,#1f9d55 50%,transparent)}
+.im-drop[data-bad]{border-color:color-mix(in srgb,#e5484d 55%,transparent)}
+.im-drop[aria-disabled]{cursor:not-allowed;opacity:.6}
+.im-drop:focus-within{outline:2px solid var(--vsp-accent);outline-offset:2px}
+.im-drop-mark{display:grid;place-items:center;width:40px;height:40px;margin-bottom:4px;border-radius:999px;background:var(--vsp-chip);color:var(--vsp-ink);transition:translate .25s cubic-bezier(.22,1,.36,1),background-color .2s ease,color .2s ease}
+.im-drop-icon{grid-area:1/1;display:grid;place-items:center}
+.im-drop[data-over] .im-drop-mark{background:var(--vsp-accent);color:#fff;translate:0 -3px}
+.im-drop[data-ready] .im-drop-mark{background:#1f9d55;color:#fff}
+.im-drop strong{font-size:14px;font-weight:500;color:var(--vsp-ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.im-drop>span:not(.im-drop-mark){font-size:12.5px;color:var(--vsp-caption)}
+.im-rules{margin:0;font-size:12px;line-height:1.5;color:var(--vsp-caption)}
+.c-shell .im-go:disabled:not(#vsp){opacity:.4;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.im-drop,.im-drop-mark{transition:none}.im-drop[data-over]{scale:none}}
+@media (max-width:520px){.im-kind-face{flex-direction:column;gap:4px;font-size:12px}.c-shell .im-kind:not(#vsp){height:52px}.im-holds{flex-direction:column;align-items:flex-start}}
+/* An empty row's icon sits on the text's centre line, not above it. */
+.c-shell .c-empty-row:has(>svg){display:flex;align-items:center;gap:8px}
+.c-shell .c-empty-row>svg{flex:none}
+/* Visually hidden but still read by password managers and screen readers (the account form's username field).
+   Not defined anywhere else for the dashboard's own markup, so it pushed the Account page 400px wide. */
+.sr-only:not(#vsp){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;min-width:0!important;min-height:0!important}
+/* Fields outside a labelled Field (search boxes, the website box, plain inputs) answer a click like the setup's
+   fields do: the outline turns to the accent, a soft accent ring opens around it, and the icon hops once. */
+@keyframes vsp-field-hop{0%{transform:none}35%{transform:translateY(-2px) scale(1.12)}70%{transform:translateY(.5px)}100%{transform:none}}
+.c-shell .c-search:not(#vsp){transition:border-color .2s,background-color .2s,box-shadow .28s cubic-bezier(.22,1,.36,1)}
+.c-shell .c-search:focus-within:not(#vsp){border-color:var(--vsp-accent);background:var(--vsp-panel);box-shadow:0 0 0 4px color-mix(in srgb,var(--vsp-accent) 14%,transparent)}
+.c-shell .c-search:focus-within>svg:first-child{color:var(--vsp-accent);animation:vsp-field-hop .42s cubic-bezier(.3,1.6,.5,1)}
+.c-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea):not(.c-search input):not(.c-cmd input):not(.c-field-box *):not(.bn-seek-field):not(#vsp){transition:border-color .2s,box-shadow .28s cubic-bezier(.22,1,.36,1)}
+.c-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea):not(.c-search input):not(.c-cmd input):not(.c-field-box *):not(.bn-seek-field):focus-visible:not(#vsp){border-color:var(--vsp-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--vsp-accent) 14%,transparent)}
+@media (prefers-reduced-motion:reduce){.c-shell .c-search:focus-within>svg:first-child{animation:none}}
+/* the toolbar search (Bencho's Seek) answers a click the same way: accent outline, a soft ring, the lens hops */
+.c-shell .bn-seek:not(#vsp){transition:scale 160ms cubic-bezier(.3,1.6,.5,1),box-shadow .28s cubic-bezier(.22,1,.36,1),background-color .2s}
+.c-shell .bn-seek:focus-within:not(#vsp){background:var(--vsp-panel);box-shadow:0 0 0 1px var(--vsp-accent),0 0 0 4px color-mix(in srgb,var(--vsp-accent) 14%,transparent)}
+.c-shell .bn-seek:focus-within .bn-seek-lens{stroke:var(--vsp-accent);animation:vsp-field-hop .42s cubic-bezier(.3,1.6,.5,1)}
+@media (prefers-reduced-motion:reduce){.c-shell .bn-seek:focus-within .bn-seek-lens{animation:none}}
+
+/* ── setup steps (app/ui-steps.tsx): one action per numbered line; on-screen names as small labels, menu depth as a chevron ── */
+.ui-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:none}
+.ui-steps>li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:13.5px;line-height:22px;color:var(--vsp-ink)}
+.ui-step-n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--vsp-accent);background:color-mix(in srgb,var(--vsp-accent) 12%,transparent)}
+.ui-name{display:inline-block;padding:0 6px;margin:0 1px;border-radius:6px;font-weight:500;line-height:20px;color:var(--vsp-ink);background:color-mix(in srgb,var(--vsp-ink) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vsp-ink) 8%,transparent);white-space:nowrap}
+.ui-sep{display:inline-block;vertical-align:-1px;margin:0 3px;color:var(--vsp-caption)}
+
+/* ── every <details>: a chevron that turns as it opens (the height eases from app/shell/details-motion.ts), contents fade up ── */
+.c-shell :is(.tracking-more,.st-help)>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer}
+.c-shell :is(.tracking-more,.st-help)>summary::-webkit-details-marker{display:none}
+.c-shell :is(.tracking-more,.st-help)>summary::before{content:"";flex:none;width:14px;height:14px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+ transition:rotate .25s cubic-bezier(.22,1,.36,1)}
+.c-shell :is(.tracking-more,.st-help)[open]:not([data-closing="1"])>summary::before{rotate:90deg}
+.c-shell details[open]:not([data-closing="1"])>:not(summary){animation:c-details-in .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes c-details-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.c-shell details>:not(summary){animation:none!important}.c-shell :is(.tracking-more,.st-help)>summary::before{transition:none}}
+
+/* ── the usage-recording question: a small card in the corner, asked once ── */
+.c-shell .usage-consent:not(#vsp){position:fixed;right:20px;bottom:20px;z-index:70;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 32px));padding:16px 16px 14px;border-radius:14px;box-shadow:0 18px 40px -16px rgb(0 0 0 / .35),0 0 0 1px var(--vsp-border)}
+.usage-consent strong{font-size:14px;font-weight:600;color:var(--vsp-ink)}
+.usage-consent p{margin:0;font-size:13px;line-height:1.5;color:var(--vsp-text)}
+.usage-consent-actions{display:flex;gap:8px;margin-top:4px}
+
+/* Form checks: our own message card in place of the browser's bubble (shared/lib/field-messages.ts), and a red outline
+   on the field it belongs to. The card sits on <body>, so these rules are not scoped to the dashboard shell. */
+.c-field-msg{position:fixed;z-index:1000;display:flex;align-items:center;gap:9px;max-width:min(360px,calc(100vw - 16px));padding:9px 13px 9px 9px;border-radius:12px;background:var(--vsp-panel,#fff);color:var(--vsp-ink,#111);font:500 13px/1.4 var(--vsp-font,system-ui,sans-serif);box-shadow:0 0 0 1px color-mix(in srgb,var(--c-bad,#e5484d) 45%,transparent),0 14px 30px -12px rgb(0 0 0 / .45);animation:c-field-msg .22s cubic-bezier(.22,1,.36,1)}
+.c-field-msg::before{content:'';position:absolute;left:18px;top:-5px;width:10px;height:10px;transform:rotate(45deg);background:inherit;box-shadow:-1px -1px 0 0 color-mix(in srgb,var(--c-bad,#e5484d) 45%,transparent)}
+.c-field-msg-dot{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:7px;background:var(--c-bad,#e5484d);color:#fff;font-size:12px;font-weight:700}
+@keyframes c-field-msg{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.c-field-msg{animation:none}}
+.c-field:has([aria-invalid=true]) .c-field-ring path:not(#vsp){stroke:var(--c-bad,#e5484d);stroke-width:1.5}
+:is(input,textarea,select)[aria-invalid=true]:not(.c-field-box>*):not(#vsp){outline:1.5px solid var(--c-bad,#e5484d);outline-offset:1px}

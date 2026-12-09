@@ -1,0 +1,109 @@
+/* Motion for every control:
+   - buttons: the colour sweeps in from the left on hover and out to the right on leave,
+     the icon leans forward, and a press sinks the button a little;
+   - icon buttons fill with ink on hover and press in further;
+   - menus open from the control they belong to, their rows arriving a beat later;
+   - stat tiles lift on hover; figures roll on Rare UI's counter (app/figure.tsx).
+   Everything here stops under prefers-reduced-motion (end of file). */
+:root{--vsp-spring:cubic-bezier(.22,1,.36,1);--vsp-press:cubic-bezier(.3,1.6,.5,1)}
+
+/* ── buttons ───────────────────────────────────────────── */
+.c-shell .c-button,.c-button{position:relative;isolation:isolate;overflow:hidden;
+ transition:color .35s var(--vsp-spring),background-color .45s var(--vsp-spring),box-shadow .3s var(--vsp-spring),scale .18s var(--vsp-press),translate .3s var(--vsp-spring)}
+.c-button::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sweep,var(--vsp-ink));transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s var(--vsp-spring);pointer-events:none}
+.c-button:hover:not(:disabled)::before,.c-button:focus-visible::before{transform:scaleX(1);transform-origin:0 50%}
+.c-shell .c-button:hover:not(:disabled),.c-button:hover:not(:disabled),.c-button:focus-visible{background:var(--vsp-panel);color:var(--on-sweep,var(--vsp-page))}
+.c-button:active:not(:disabled){transform:none;scale:.96}
+.c-button svg{transition:transform .35s var(--vsp-spring)}
+.c-button:hover:not(:disabled) svg:last-child:not(:first-child){transform:translateX(2px)}
+.c-button:hover:not(:disabled) svg:first-child{transform:rotate(-8deg) scale(1.06)}
+/* primary: accent at rest, ink sweeps across it */
+.c-shell .c-button.primary,.c-button.primary{--sweep:var(--vsp-ink);--on-sweep:var(--vsp-page)}
+.c-shell .c-button.primary:hover:not(:disabled),.c-button.primary:hover:not(:disabled),.c-button.primary:focus-visible{background:var(--vsp-accent);color:var(--on-sweep)}
+.c-button.dark{--sweep:var(--vsp-accent);--on-sweep:#fff}
+.c-button.dark:hover:not(:disabled){background:var(--vsp-ink)}
+.c-shell .c-button.primary.danger,.c-button.danger{--sweep:var(--c-bad,#d92d20);--on-sweep:#fff}
+.c-shell .c-button.primary.danger:hover:not(:disabled){background:var(--c-bad)}
+/* quiet and ghost buttons stay light: a soft wash instead of the ink sweep */
+.c-button:is(.quiet,.ghost)::before{background:var(--vsp-chip)}
+.c-shell .c-button:is(.quiet,.ghost):hover:not(:disabled){background:none;color:var(--vsp-ink)}
+/* a button that is busy shows a moving sheen */
+.c-button[aria-busy=true]::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,#fff 28%,transparent) 50%,transparent 70%);background-size:200% 100%;animation:c-sheen 1.1s var(--vsp-spring) infinite}
+@keyframes c-sheen{from{background-position:150% 0}to{background-position:-50% 0}}
+
+/* icon buttons: fill with ink, press in */
+.c-shell .c-icon-button,.c-icon-button{transition:background-color .3s var(--vsp-spring),color .3s var(--vsp-spring),box-shadow .3s var(--vsp-spring),scale .18s var(--vsp-press)}
+.c-shell .c-icon-button:hover:not(:disabled),.c-icon-button:hover:not(:disabled){background:var(--vsp-ink);color:var(--vsp-page)}
+.c-icon-button:active:not(:disabled){transform:none;scale:.9}
+.c-icon-button svg{transition:transform .4s var(--vsp-spring)}
+.c-icon-button:hover:not(:disabled) svg{transform:rotate(-10deg) scale(1.08)}
+.c-side .c-icon-button:hover:not(:disabled){background:var(--vsp-chip);color:var(--vsp-ink)}
+
+/* links: an underline draws in */
+.c-link{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat!important;transition:background-size .35s var(--vsp-spring),color .2s}
+.c-link:hover{background-size:100% 1px!important}
+.c-link svg{transition:transform .35s var(--vsp-spring)}
+.c-link:hover svg{transform:translateX(2px)}
+
+/* filter pills and segmented controls press like buttons */
+.c-pill-trigger{transition:background-color .25s var(--vsp-spring),box-shadow .25s var(--vsp-spring),scale .18s var(--vsp-press)}
+.c-pill-trigger:active{scale:.97}
+.c-pill-trigger:hover{box-shadow:var(--vsp-shadow-raised),0 0 0 1px var(--vsp-line-strong,var(--vsp-border))}
+.c-pill-chev{transition:transform .45s var(--vsp-spring)!important}
+
+/* sidebar rows */
+.c-nav-item,.c-side-search,.c-biz,.c-pixel{transition:background-color .2s,color .2s,scale .18s var(--vsp-press)}
+.c-nav-item:active,.c-side-search:active,.c-pixel:active{scale:.97}
+.c-nav-item .c-nav-text{transition:translate .3s var(--vsp-spring)}
+.c-nav-item:hover:not([aria-current]) .c-nav-text{translate:2px 0}
+
+/* ── menus: grow out of their control, rows a beat later ── */
+.c-shell .c-menu,.c-menu{transform-origin:top left;animation:c-menu-grow .42s var(--vsp-spring) both}
+.c-menu.right{transform-origin:top right}
+.c-menu>*{animation:c-row-kick .5s var(--vsp-spring) both}
+.c-menu>*:nth-child(1){animation-delay:40ms}.c-menu>*:nth-child(2){animation-delay:65ms}.c-menu>*:nth-child(3){animation-delay:90ms}
+.c-menu>*:nth-child(4){animation-delay:115ms}.c-menu>*:nth-child(5){animation-delay:140ms}.c-menu>*:nth-child(6){animation-delay:165ms}
+.c-menu>*:nth-child(n+7){animation-delay:185ms}
+@keyframes c-menu-grow{from{opacity:0;transform:translateY(-6px) scale(.92,.86);clip-path:inset(0 0 60% 0 round 12px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 12px)}}
+@keyframes c-row-kick{from{opacity:0;transform:translate(8px,6px)}to{opacity:1;transform:none}}
+.c-menu-item{transition:background-color .15s,color .15s,padding .25s var(--vsp-spring)}
+.c-menu-item:hover:not(:disabled){padding-left:12px}
+.c-menu-check svg{stroke-dasharray:24;stroke-dashoffset:24;animation:c-draw .35s var(--vsp-spring) .05s forwards}
+@keyframes c-draw{to{stroke-dashoffset:0}}
+
+/* ── cards ─────────────────────────────────────────────── */
+.c-shell .c-kpi{transition:translate .35s var(--vsp-spring),box-shadow .35s var(--vsp-spring)}
+.c-shell .c-kpi:hover{translate:0 -3px;box-shadow:var(--vsp-shadow-card),0 14px 28px -18px rgb(0 0 0 / .35)}
+.c-shell button.c-kpi:active{scale:.985}
+
+
+/* tabs: the label lifts a touch on hover */
+.c-tabs button{transition:color .2s,scale .18s var(--vsp-press)}
+.c-tabs button:active{scale:.96}
+
+@media (prefers-reduced-motion:reduce){
+ .c-button,.c-button::before,.c-button svg,.c-icon-button,.c-icon-button svg,.c-link,.c-link svg,.c-pill-trigger,.c-pill-chev,.c-nav-item,.c-nav-item .c-nav-text,.c-menu,.c-menu>*,.c-menu-item,.c-menu-check svg,.c-kpi{transition:none!important;animation:none!important}
+ .c-button::before{display:none}
+ .c-menu-check svg{stroke-dashoffset:0}
+ .c-button:active,.c-icon-button:active,.c-pill-trigger:active,.c-nav-item:active{scale:none}
+ .c-kpi:hover{translate:none}
+}
+
+/* sidebar icons: the glyph springs on hover and its soft fill deepens; the current page's icon takes the accent */
+
+/* A filled control has one edge: when the sweep or the ink fill comes in, the hairline
+   ring takes the fill's colour, so no line in another colour shows around the pill. */
+.c-shell .c-button:not(.primary):not(.quiet):not(.ghost):hover:not(:disabled),.c-button:not(.primary):not(.quiet):not(.ghost):focus-visible{box-shadow:0 0 0 1px var(--sweep,var(--vsp-ink))}
+.c-shell .c-button.primary:hover:not(:disabled),.c-button.primary:focus-visible{box-shadow:0 0 0 1px var(--sweep,var(--vsp-ink))}
+.c-shell .c-icon-button:hover:not(:disabled){box-shadow:0 0 0 1px var(--vsp-ink)}
+.c-side .c-icon-button:hover:not(:disabled){box-shadow:none}
+.c-shell .c-bell:hover,.c-shell .c-bell[aria-expanded=true]{box-shadow:0 0 0 1px var(--vsp-ink)}
+
+
+
+/* A refresh rolls each card's contents out and back in (app/shell/refresh-roll). Between the two the
+   contents stay hidden and the empty frame carries a soft sheen, so a slow answer still reads as loading. */
+.c-shell [data-roll=out]>*{opacity:0}
+.c-shell [data-roll=out]:not(#vsp){background-image:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--vsp-ink) 5%,transparent) 50%,transparent 65%);background-size:250% 100%;background-repeat:no-repeat;animation:c-roll-sheen 1.3s ease-in-out infinite}
+@keyframes c-roll-sheen{from{background-position:120% 0}to{background-position:-20% 0}}
+@media (prefers-reduced-motion:reduce){.c-shell [data-roll=out]>*{opacity:1}.c-shell [data-roll=out]:not(#vsp){animation:none}}

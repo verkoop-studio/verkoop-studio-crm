@@ -1,20 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { supabase, isDatabaseConfigured } from "@/integrations/supabase/client";
-import { Wordmark } from "@/components/brand";
 import { useLanguage } from "@/hooks/use-language";
-import { Stepper } from "@/components/Onboarding";
-import {
-  GoogleMark,
-  Or,
-  PasswordField,
-  fieldClass,
-  passwordStrength,
-  primaryClass,
-} from "@/components/AuthSplit";
-import { euroCents } from "@/components/sales-ui";
-import { FREE_LEADS, PLAN } from "@/lib/billing";
+import { GoogleMark, passwordStrength } from "@/components/AuthSplit";
+import { Field } from "@/components/bencho/field";
+import { ArrowRight, Eye, EyeOff } from "@/components/kit/icons";
+import { CompanyPreview, OnboardShell } from "@/components/onboarding/ob-shell";
+import { FREE_LEADS } from "@/lib/billing";
 import { writeDraft } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/onboarding/account")({
@@ -31,15 +24,20 @@ function Account() {
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState<"confirm" | "exists" | string | null>(null);
+  const [error, setError] = useState("");
   const strength = passwordStrength(password);
   const { language } = useLanguage();
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
     if (!isDatabaseConfigured) {
-      toast.error("No database is configured for this build.");
+      setError("No database is configured for this build.");
       return;
     }
+    if (!name.trim()) return setError("Enter your name.");
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Enter your work email.");
+    if (password.length < 12) return setError("Use at least 12 characters for your password.");
     setBusy(true);
     setBlocked(null);
     const { data, error } = await supabase.auth.signUp({
@@ -64,7 +62,7 @@ function Account() {
         setBlocked("exists");
         return;
       }
-      toast.error(error.message);
+      setError(error.message);
       return;
     }
 
@@ -105,232 +103,140 @@ function Account() {
     navigate({ to: "/onboarding/company" });
   };
 
-  // One line each, because the Dutch translator matches whole sentences.
-  const priceLine = `Free up to ${FREE_LEADS} leads, then ${euroCents(PLAN.tiers[1].monthlyExclVat)} a month, and ${euroCents(PLAN.tiers[2].monthlyExclVat)} over ${PLAN.tiers[1].upTo} leads. For the whole company, excl. VAT. Never per person.`;
-  const freeLine = `No card, and nothing counting down. Nothing is charged until your contact base passes ${FREE_LEADS} leads.`;
-
-  const perks = [
-    "Every lead, every stage, in one list",
-    "Unlimited people, one price for the company",
-    "Quotes and contracts on the lead, not in a mailbox",
-    `Nothing to pay until lead ${FREE_LEADS + 1}`,
-  ];
+  const [google, setGoogle] = useState(false);
+  useEffect(() => {
+    void fetch(`${import.meta.env["VITE_SUPABASE_URL"]}/auth/v1/settings`, {
+      headers: { apikey: import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((settings: { external?: { google?: boolean } } | null) => setGoogle(settings?.external?.google === true))
+      .catch(() => setGoogle(false));
+  }, []);
 
   return (
-    <div className="flex min-h-screen flex-wrap bg-panel text-ink">
-      <div className="flex min-w-0 flex-[1_1_430px] flex-col gap-7 bg-dark px-11 py-10">
-        <Wordmark size={32} dark />
-
-        <h1 className="m-0 max-w-[22ch] text-balance text-[29px] font-bold leading-[1.18] tracking-normal text-white">
-          Stop losing deals in a spreadsheet.
-        </h1>
-
-        <div className="flex flex-col gap-3 rounded-panel border border-dark-line bg-dark-raised px-[22px] py-5">
-          <span className="flex flex-wrap items-baseline gap-2.5">
-            <span className="text-[30px] font-bold tracking-normal text-white">Free</span>
-            <span
-              className="rounded-pill px-2.5 py-1 text-[12px] font-semibold"
-              style={{ background: "var(--vsp-good-ink)", color: "var(--vsp-good-bright)" }}
-            >
-              No card needed
-            </span>
-          </span>
-          <span className="text-[13px] text-dark-muted">{priceLine}</span>
-          <span aria-hidden="true" className="h-px bg-dark-line" />
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-            {perks.map((perk) => (
-              <li key={perk} className="flex items-start gap-2.5 text-[13px] text-[#d7deff]">
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--vsp-good-bright)"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0"
-                >
-                  <path d="m5 13 4 4L19 7" />
-                </svg>
-                {perk}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="m-0 mt-auto border-t border-dark-line pt-3.5 text-[12px] leading-[1.6] text-dark-muted">
-          Joining a company that already uses this? Do not start here.{" "}
-          <Link to="/request-access" className="font-semibold">
+    <OnboardShell
+      step={1}
+      title="Create your account"
+      intro={`Free up to ${FREE_LEADS} leads. No card.`}
+      preview={<CompanyPreview step={1} person={name.trim() || undefined} />}
+      fine={
+        <>
+          Joining a company that already uses Sales?{" "}
+          <Link to="/request-access" className="auth-text-button">
             Ask them for an account
-          </Link>{" "}
-          instead, or open the invitation they sent you.
-        </p>
-      </div>
-
-      <div className="flex min-w-0 flex-[1_1_500px] flex-col justify-center gap-[22px] px-12 pb-10 pt-8">
-        <div className="mx-auto flex w-full max-w-[410px] flex-col gap-5">
-          <Stepper step={1} />
-
-          <div className="flex flex-col gap-1">
-            <h2 className="m-0 text-[23px] font-bold tracking-normal text-ink-strong">
-              Create your workspace.
-            </h2>
-            <p className="m-0 text-[13px] text-body-quiet">
-              Two minutes. Your first lead is in before the end of it.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2.5">
+          </Link>
+        </>
+      }
+    >
+      <form className="auth-fields ob-account" onSubmit={submit} noValidate>
+        {google && (
+          <>
             <button
               type="button"
+              className="c-button full-width auth-google"
               onClick={() =>
                 void supabase.auth.signInWithOAuth({
                   provider: "google",
                   options: { redirectTo: `${window.location.origin}/onboarding/company` },
                 })
               }
-              className="flex min-h-12 items-center justify-center gap-2.5 rounded-control border border-border-control bg-panel px-4 text-[14px] font-semibold text-ink-strong"
             >
               <GoogleMark />
               Continue with Google
             </button>
-            <Or />
-          </div>
-
-          <form onSubmit={submit} className="flex flex-col gap-[15px]">
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="oa-name" className="text-[12px] font-semibold text-body">
-                Your name
-              </label>
-              <input
-                id="oa-name"
-                autoComplete="name"
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Your full name"
-                className={fieldClass}
-              />
-            </span>
-
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="oa-email" className="text-[12px] font-semibold text-body">
-                Work email
-              </label>
-              <input
-                id="oa-email"
-                type="email"
-                autoComplete="username"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@yourcompany.be"
-                className={fieldClass}
-              />
-            </span>
-
-            <span className="flex flex-col gap-1.5">
-              <label htmlFor="oa-pw" className="text-[12px] font-semibold text-body">
-                Password
-              </label>
-              <PasswordField
-                id="oa-pw"
-                value={password}
-                onChange={setPassword}
-                autoComplete="new-password"
-                placeholder="At least 15 characters"
-                minLength={12}
-                shown={shown}
-                onToggle={() => setShown(!shown)}
-              />
-              <span className="flex items-center gap-2 pt-0.5">
-                <span aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-sm bg-chip">
-                  <span
-                    className="block h-full rounded-sm"
-                    style={{ width: strength.width, background: strength.ink }}
-                  />
-                </span>
-                <span className="text-[11px] font-semibold" style={{ color: strength.ink }}>
-                  {strength.label}
-                </span>
-              </span>
-            </span>
-
-            {blocked && (
-              <div
-                role="alert"
-                className="flex flex-col gap-1.5 rounded-control border border-warn-line bg-warn-bg px-[13px] py-[11px]"
-              >
-                <span className="text-[13px] font-semibold text-ink">
-                  {blocked === "exists"
-                    ? "That address already has an account."
-                    : blocked === "confirm"
-                      ? "Confirm your email address first."
-                      : "We could not sign you in."}
-                </span>
-                <span className="text-[12px] leading-[1.55] text-body">
-                  {blocked === "exists"
-                    ? "Sign in with it instead, or open the invitation someone sent you."
-                    : blocked === "confirm"
-                      ? `We sent a link to ${email}. Open it, then sign in here and your set-up carries on.`
-                      : blocked}
-                </span>
-                <Link to="/auth" className="text-[12px] font-semibold text-accent-ink">
-                  Go to sign in
-                </Link>
-              </div>
-            )}
-
+            <div className="bw-or">
+              <b>or</b>
+            </div>
+          </>
+        )}
+        <Field label="Your name">
+          <input name="name" autoComplete="name" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field label="Work email">
+          <input
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            spellCheck={false}
+          />
+        </Field>
+        <Field
+          label="Password"
+          after={
             <button
-              type="submit"
-              disabled={busy}
-              className={`${primaryClass} flex items-center justify-center gap-2.5`}
-              style={{ background: "var(--vsp-accent)" }}
+              type="button"
+              className="c-field-eye"
+              data-show={shown}
+              aria-label={shown ? "Hide password" : "Show password"}
+              aria-pressed={shown}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => setShown(!shown)}
             >
-              {busy ? "Setting it up…" : "Open my workspace"}
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h13M13 6l6 6-6 6" />
-              </svg>
+              <Eye size={16} aria-hidden="true" />
+              <EyeOff size={16} aria-hidden="true" />
             </button>
-
-            <span className="flex items-center gap-2.5 rounded-control bg-good-wash px-[13px] py-[11px]">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--vsp-good-ink)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <rect x="3" y="11" width="18" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-              </svg>
-              <span className="text-[12px] leading-[1.6] text-good">{freeLine}</span>
-            </span>
-
-            <p className="m-0 text-[11px] leading-[1.6] text-caption">
-              By continuing you agree to the terms and the privacy statement. Your leads are yours:
-              export them whenever you like, and we never sell or share them.
-            </p>
-          </form>
+          }
+        >
+          <input
+            name="password"
+            type={shown ? "text" : "password"}
+            autoComplete="new-password"
+            required
+            minLength={12}
+            maxLength={128}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-describedby="password-hint"
+          />
+        </Field>
+        <div className="ob-strength" aria-hidden={!password}>
+          <span className="ob-strength-bar">
+            <motion.b animate={{ width: strength.width }} style={{ background: strength.ink }} transition={{ duration: 0.3 }} />
+          </span>
+          <span id="password-hint" style={{ color: password ? strength.ink : undefined }}>
+            {strength.label || "At least 12 characters; 15 or more is stronger."}
+          </span>
         </div>
-      </div>
-    </div>
+        {(blocked || error) && (
+          <div className="auth-error" role="alert">
+            <strong>
+              {error
+                ? error
+                : blocked === "exists"
+                  ? "That address already has an account."
+                  : blocked === "confirm"
+                    ? "Confirm your email address first."
+                    : "We could not sign you in."}
+            </strong>
+            {!error && (
+              <span>
+                {blocked === "exists"
+                  ? " Sign in with it instead."
+                  : blocked === "confirm"
+                    ? ` We sent a link to ${email}. Open it, then sign in and your set-up carries on.`
+                    : ` ${blocked}`}{" "}
+                <Link to="/auth">Go to sign in</Link>
+              </span>
+            )}
+          </div>
+        )}
+        <div className="bw-foot">
+          <span className="c-muted small">
+            By continuing you agree to the <a href="https://verkoop.studio/terms">terms</a> and the{" "}
+            <a href="https://verkoop.studio/privacy">privacy statement</a>.
+          </span>
+          <span className="bw-foot-end">
+            <button type="submit" className="c-button primary ob-next" disabled={busy}>
+              {busy ? "Creating your account…" : "Continue"}
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </span>
+        </div>
+      </form>
+    </OnboardShell>
   );
 }

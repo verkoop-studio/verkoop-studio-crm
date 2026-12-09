@@ -30,7 +30,7 @@
     transform var(--vsp-fast) var(--vsp-ease-out),
     box-shadow var(--vsp-fast) var(--vsp-ease-out);
 }
-.vsp-btn:hover {
+.vsp-btn:not(.vsp-btn-primary, .vsp-btn-navy, .vsp-btn-danger):hover:not(:disabled) {
   background: var(--vsp-sunken);
   color: var(--vsp-ink);
 }

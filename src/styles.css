@@ -1,8 +1,9 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "./styles/shell.css";
-@import "./styles/primitives.css";
+/* In the components layer, so a utility class on an element still wins over these shared styles. */
+@import "./styles/shell.css" layer(components);
+@import "./styles/primitives.css" layer(components);
 
 @custom-variant dark (&:is([data-theme="dark"] *));
 

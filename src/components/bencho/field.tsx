@@ -4,6 +4,7 @@
 
 import {Children,cloneElement,isValidElement,useLayoutEffect,useRef,useState} from 'react';
 import {ChevronDown,ChevronUp} from '@/components/kit/icons';
+import {useTranslate} from '@/hooks/use-language';
 import './tokens.css';
 import './field.css';
 
@@ -31,6 +32,7 @@ export function Field({label,children,hint,optional,up,after,className='',corner
  after?:React.ReactNode;
 }){
  const box=useRef<HTMLSpanElement>(null),lab=useRef<HTMLSpanElement>(null);
+ const shown=useTranslate()(label);
  const [size,setSize]=useState({w:0,h:0,lw:0});
  useLayoutEffect(()=>{
   const b=box.current,l=lab.current;if(!b||!l)return;
@@ -38,7 +40,7 @@ export function Field({label,children,hint,optional,up,after,className='',corner
   measure();
   const ro=new ResizeObserver(measure);ro.observe(b);ro.observe(l);
   return()=>ro.disconnect();
- },[label,optional]);
+ },[shown,optional]);
 
  /* Step the number the way its own arrows would (min, max and step respected), then tell React. The figure
     rolls like Bencho's rolling counter (https://bencho.dev/blocks/rolling-counter): going up, the old value
@@ -83,7 +85,7 @@ export function Field({label,children,hint,optional,up,after,className='',corner
    </svg>}
    {control}
    <span ref={lab} className="c-field-label">
-    {[...label].map((ch,i)=><span key={i} style={{'--i':i} as React.CSSProperties}>{ch}</span>)}
+    {[...shown].map((ch,i)=><span key={i} style={{'--i':i} as React.CSSProperties}>{ch}</span>)}
     {optional&&<em>optional</em>}
    </span>
    {tail&&<span className="c-field-after">{tail}</span>}

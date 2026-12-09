@@ -1,4 +1,5 @@
 import { Mark, PRODUCT_SHORT } from "@/components/brand";
+import { LanguageSwitch } from "@/components/kit/language-switch";
 import { OnboardSide } from "./onboard-side";
 import { LeadJourneyCard } from "./lead-journey-card";
 
@@ -21,6 +22,7 @@ export function AuthPage({
         <header className="ob-brand">
           <Mark size={26} />
           <strong>{PRODUCT_SHORT}</strong>
+          <LanguageSwitch />
         </header>
         <div className="ob-flow auth-flow">{children}</div>
         {fine ? <p className="ob-fine">{fine}</p> : null}

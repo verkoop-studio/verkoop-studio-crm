@@ -2,8 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SALES_NL, SALES_PATTERNS } from "./language-sales";
+import { FR, FR_PATTERNS } from "./language-fr";
 
-export type Language = "nl" | "en";
+export type Language = "nl" | "en" | "fr";
 
 const STORAGE_KEY = "sales-language";
 
@@ -376,6 +377,17 @@ const EN = Object.fromEntries(
 
 function translate(value: string, language: Language) {
   const trimmed = value.trim();
+  // French reads the English text: a Dutch string is first turned back into English.
+  if (language === "fr") {
+    const english = EN[trimmed] ?? trimmed;
+    const direct = FR[english];
+    if (direct) return value.replace(trimmed, direct);
+    for (const [pattern, replacement] of FR_PATTERNS) {
+      const match = english.match(pattern);
+      if (match) return value.replace(trimmed, replacement(match));
+    }
+    return english === trimmed ? value : value.replace(trimmed, english);
+  }
   const direct = language === "nl" ? NL[trimmed] : EN[trimmed];
   if (direct) return value.replace(trimmed, direct);
   if (language === "en") return value;
@@ -400,7 +412,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "en") setLanguageState("en");
+    if (saved === "en" || saved === "fr") setLanguageState(saved);
     setReady(true);
   }, []);
 
@@ -492,7 +504,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       className={cn("flex items-center rounded-md border border-border p-0.5", className)}
       aria-label="Taal kiezen"
     >
-      {(["nl", "en"] as const).map((option) => (
+      {(["en", "fr", "nl"] as const).map((option) => (
         <Button
           key={option}
           type="button"
@@ -507,4 +519,15 @@ export function LanguageToggle({ className }: { className?: string }) {
       ))}
     </div>
   );
+}
+
+/**
+ * Text that is drawn letter by letter (an animated label) never reaches the page
+ * translator as one string, so such a component translates it itself. Outside the
+ * provider the text stays as written.
+ */
+export function useTranslate() {
+  const context = useContext(LanguageContext);
+  const language = context?.language;
+  return (value: string) => (language ? translate(value, language) : value);
 }

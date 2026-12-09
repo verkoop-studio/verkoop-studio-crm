@@ -923,3 +923,42 @@ export const SALES_PATTERNS: [RegExp, (match: RegExpMatchArray) => string][] = [
     (m) => `Stop voor dag ${m[1]} en er wordt nooit iets aangerekend`,
   ],
 ];
+
+// Tabs, cards and controls added with the redesign.
+Object.assign(SALES_NL, {
+  "Open leads by stage": "Open leads per fase",
+  "Gone quiet": "Stil gevallen",
+  "See all": "Alles bekijken",
+  "Every open lead was touched this week.": "Elke open lead had deze week contact.",
+  "Pipeline by stage": "Pipeline per fase",
+  "Leads in": "Binnengekomen leads",
+  "quiet for 7 days or more": "7 dagen of langer stil",
+  List: "Lijst",
+  Board: "Bord",
+  Activity: "Activiteit",
+  Details: "Gegevens",
+  Files: "Bestanden",
+  General: "Algemeen",
+  Integrations: "Koppelingen",
+  "New import": "Nieuwe import",
+  All: "Alles",
+  Appearance: "Weergave",
+  "Drop a CSV here, or choose one. Up to a few thousand rows at a time.": "Sleep een CSV hierheen of kies er een. Tot een paar duizend rijen per keer.",
+  Light: "Licht",
+  Dark: "Donker",
+  Change: "Wijzigen",
+  optional: "optioneel",
+  "Send the quote, call back, visit the showroom": "Offerte sturen, terugbellen, toonzaalbezoek",
+  "Set next step": "Volgende stap vastleggen",
+  Update: "Bijwerken",
+  Tomorrow: "Morgen",
+  "Light or dark, on this device.": "Licht of donker, op dit toestel.",
+  "Other devices": "Andere toestellen",
+  "Sign out other devices": "Andere toestellen afmelden",
+  "Slide to sign out": "Schuif om af te melden",
+  "Restore from the bin": "Terugzetten uit de prullenbak",
+  "Came in via": "Binnengekomen via",
+  "Lead sources": "Leadbronnen",
+});
+SALES_PATTERNS.unshift([/^(\d+) days$/, (m) => `${m[1]} dagen`]);
+SALES_PATTERNS.unshift([/^In (\d+) days$/, (m) => `Over ${m[1]} dagen`], [/^(\d+) days? late$/, (m) => `${m[1]} ${m[1] === "1" ? "dag" : "dagen"} te laat`]);

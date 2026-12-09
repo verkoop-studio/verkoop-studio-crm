@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { LanguageSwitch } from "@/components/kit/language-switch";
 import { motion, useReducedMotion } from "motion/react";
 import { Mark, PRODUCT_SHORT } from "@/components/brand";
 import { Check } from "@/components/kit/icons";
@@ -149,6 +150,7 @@ export function OnboardShell({
             <Mark size={26} />
             <strong>{PRODUCT_SHORT}</strong>
           </Link>
+          <LanguageSwitch />
         </header>
         <div className="ob-flow">
           <div className="auth-head" key={`head-${step}`}>

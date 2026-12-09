@@ -1,10 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ProspectFlow } from "./prospectflow";
+import { Segmented } from "@/components/sales-ui";
+import { motion, useReducedMotion } from "motion/react";
+import { Plus, Search, Upload } from "@/components/kit/icons";
+import { Select } from "@/components/kit/select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { useModal } from "@/hooks/use-modal";
+import { Checkbox } from "@/components/bencho/checkbox";
+import { SidePanel } from "@/components/kit/side-panel";
+import { Field } from "@/components/bencho/field";
 import { usePipelineLeads } from "@/hooks/use-pipeline-leads";
 import { LeadSheet } from "@/components/LeadSheet";
 import { LeadCategoryFilter } from "@/components/LeadCategories";
@@ -41,6 +48,7 @@ type Search = {
   owner?: string | undefined;
   valued?: "no" | undefined;
   bin?: boolean | undefined;
+  view?: "board" | undefined;
 };
 
 export const Route = createFileRoute("/_authenticated/leads")({
@@ -52,6 +60,7 @@ export const Route = createFileRoute("/_authenticated/leads")({
     if (typeof search["owner"] === "string") out.owner = search["owner"];
     if (search["valued"] === "no") out.valued = "no";
     if (search["bin"] === true || search["bin"] === "true") out.bin = true;
+    if (search["view"] === "board") out.view = "board";
     return out;
   },
   head: () => ({
@@ -80,6 +89,21 @@ function LeadsPage() {
   const { company } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const view = search.view === "board" ? "board" : "list";
+  const viewTabs = (
+    <header className="c-page-head">
+      <h1 className="c-page-title">Leads</h1>
+      <Segmented<"list" | "board">
+        label="View"
+        value={view}
+        onChange={(next) => void navigate({ search: (prev) => ({ ...prev, view: next === "board" ? "board" : undefined }) })}
+        options={[
+          { value: "list", label: "List" },
+          { value: "board", label: "Board" },
+        ]}
+      />
+    </header>
+  );
   const queryClient = useQueryClient();
   const { data: me } = useCurrentUser();
 
@@ -250,6 +274,15 @@ function LeadsPage() {
     ...STAGES.map((option) => ({ value: option.value, label: STAGE_META[option.value].short })),
   ];
 
+  if (view === "board") {
+    return (
+      <div className="c-page-stack">
+        {viewTabs}
+        <ProspectFlow company={company} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3.5">
       {/*
@@ -258,49 +291,30 @@ function LeadsPage() {
        * anything other than sight. Hidden, so the drawing is unchanged and
        * the document still has a top to it.
        */}
-      <h1 className="sr-only">Leads</h1>
+      {viewTabs}
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="relative flex min-w-[180px] flex-[0_1_280px]">
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--vsp-caption)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.2-3.2" />
-          </svg>
-          <label htmlFor="lead-search" className="sr-only">
-            Search leads
-          </label>
+      <div className="c-toolbar">
+        <label className="c-search">
+          <Search size={15} aria-hidden="true" />
           <input
             id="lead-search"
             type="search"
+            aria-label="Search leads"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setPage(0);
             }}
             placeholder="Company, contact or email"
-            className="min-h-10 w-full rounded-control border border-border bg-panel py-2.5 pl-[34px] pr-[13px] text-[13px] text-ink"
           />
-        </span>
-
-        <label htmlFor="lead-owner" className="sr-only">
-          Owner
         </label>
-        <select
+
+        <Select
           id="lead-owner"
+          aria-label="Owner"
           value={owner}
           onChange={(e) => setSearch({ owner: e.target.value })}
-          className="min-h-10 rounded-control border border-border bg-panel pl-[13px] pr-9 text-[13px] font-medium text-body"
+          className="c-select-fill"
         >
           <option value="all">Owner: everyone</option>
           <option value="mine">Owner: me</option>
@@ -312,19 +326,17 @@ function LeadsPage() {
                 Owner: {p.full_name ?? p.email}
               </option>
             ))}
-        </select>
+        </Select>
 
-        <label htmlFor="lead-channel" className="sr-only">
-          Channel
-        </label>
-        <select
+        <Select
           id="lead-channel"
+          aria-label="Channel"
           value={channel}
           onChange={(e) => {
             setChannel(e.target.value);
             setPage(0);
           }}
-          className="min-h-10 rounded-control border border-border bg-panel pl-[13px] pr-9 text-[13px] font-medium text-body"
+          className="c-select-fill"
         >
           <option value="all">All channels</option>
           {SOURCES.map((source) => (
@@ -332,81 +344,26 @@ function LeadsPage() {
               {source.label}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <div className="ml-auto flex items-center gap-2.5">
-          <Link
-            to="/import"
-            className="flex min-h-10 items-center gap-2 rounded-control border border-border bg-panel px-[13px] py-2.5 text-[13px] font-semibold text-ink no-underline"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 3v12M8 11l4 4 4-4" />
-              <path d="M4 19h16" />
-            </svg>
+        <div className="c-toolbar-end">
+          <Link to="/import" className="c-button">
+            <Upload size={15} aria-hidden="true" />
             Import a list
           </Link>
-          <button
-            type="button"
-            onClick={() => setSearch({ new: true })}
-            className="flex min-h-10 items-center gap-2 rounded-control px-[15px] py-2.5 text-[13px] font-semibold text-white shadow-raised"
-            style={{ background: "var(--vsp-accent)" }}
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+          <button type="button" className="c-button primary" onClick={() => setSearch({ new: true })}>
+            <Plus size={15} aria-hidden="true" />
             New lead
           </button>
         </div>
       </div>
 
-      {/* Stage chips, with the count each one actually holds */}
-      <div role="group" aria-label="Stage" className="flex flex-wrap gap-[7px]">
-        {stageTabs.map((tab) => {
-          const on = stage === tab.value;
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setSearch({ stage: tab.value === "all" ? undefined : tab.value })}
-              className="flex min-h-[38px] items-center gap-2 rounded-pill border px-[13px] py-[7px] text-[13px]"
-              style={{
-                background: on ? "var(--vsp-accent-tint)" : "var(--vsp-panel)",
-                borderColor: on ? "var(--vsp-accent)" : "var(--vsp-border)",
-                color: on ? "var(--vsp-accent-ink)" : "var(--vsp-text)",
-                fontWeight: on ? 600 : 500,
-              }}
-            >
-              {tab.label}
-              <span
-                className="text-[12px] font-semibold vsp-nums"
-                style={{ color: on ? "var(--vsp-accent-ink)" : "var(--vsp-caption)" }}
-              >
-                {counts[tab.value] ?? 0}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Stage tabs, with the count each one holds */}
+      <StageTabs
+        tabs={stageTabs.map((tab) => ({ ...tab, count: counts[tab.value] ?? 0 }))}
+        value={stage}
+        onChange={(value) => setSearch({ stage: value === "all" ? undefined : value })}
+      />
 
       <LeadCategoryFilter
         companyId={company.id}
@@ -428,12 +385,12 @@ function LeadsPage() {
             <label htmlFor="bulk-stage" className="sr-only">
               Move stage
             </label>
-            <select
+            <Select
               id="bulk-stage"
               value=""
               disabled={bulk.isPending}
               onChange={(e) => e.target.value && bulk.mutate({ stage: e.target.value as Stage })}
-              className="rounded-[7px] border border-accent-tint-line bg-panel pl-3 pr-9 py-[7px] text-[12px] font-semibold text-accent-ink"
+              className="c-select-fill"
             >
               <option value="">Move stage</option>
               {STAGES.map((option) => (
@@ -441,11 +398,11 @@ function LeadsPage() {
                   {STAGE_META[option.value].short}
                 </option>
               ))}
-            </select>
+            </Select>
             <label htmlFor="bulk-owner" className="sr-only">
               Assign owner
             </label>
-            <select
+            <Select
               id="bulk-owner"
               value=""
               disabled={bulk.isPending}
@@ -453,7 +410,7 @@ function LeadsPage() {
                 e.target.value &&
                 bulk.mutate({ owner_id: e.target.value === "none" ? null : e.target.value })
               }
-              className="rounded-[7px] border border-accent-tint-line bg-panel pl-3 pr-9 py-[7px] text-[12px] font-semibold text-accent-ink"
+              className="c-select-fill"
             >
               <option value="">Assign owner</option>
               <option value="none">Nobody</option>
@@ -462,7 +419,7 @@ function LeadsPage() {
                   {p.full_name ?? p.email}
                 </option>
               ))}
-            </select>
+            </Select>
             <button
               type="button"
               onClick={exportSelected}
@@ -502,17 +459,9 @@ function LeadsPage() {
                 style={{ background: on ? "var(--vsp-accent-tint-quiet)" : "transparent" }}
               >
                 <span className="flex items-start gap-3">
-                  <label htmlFor={`m-sel-${lead.id}`} className="sr-only">
-                    Select {lead.company}
-                  </label>
-                  <input
-                    id={`m-sel-${lead.id}`}
-                    type="checkbox"
-                    className="mt-1.5 size-4 shrink-0"
-                    style={{ accentColor: "var(--vsp-accent)" }}
-                    checked={on}
-                    onChange={() => toggle(lead.id)}
-                  />
+                  <Checkbox className="leads-tick mt-1" checked={on} onChange={() => toggle(lead.id)}>
+                    <span className="sr-only">Select {lead.company}</span>
+                  </Checkbox>
                   <button
                     type="button"
                     onClick={() => setSearch({ lead: lead.id })}
@@ -551,8 +500,13 @@ function LeadsPage() {
           })}
 
           {isPending && (
-            <span role="status" className="px-4 py-8 text-[13px] text-body-quiet">
-              Loading leads…
+            <span role="status" aria-label="Loading leads" className="sk-cards">
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className="sk-company">
+                  <span className="sk sk-tile" style={{ animationDelay: `${i * 60}ms` }} />
+                  <span className="sk sk-line" style={{ width: `${120 + ((i * 41) % 70)}px`, animationDelay: `${i * 60}ms` }} />
+                </span>
+              ))}
             </span>
           )}
           {isError && (
@@ -570,24 +524,19 @@ function LeadsPage() {
           )}
         </div>
 
-        <div className="hidden overflow-x-auto md:block">
-          <table className="w-full border-collapse vsp-nums">
+        <div className="c-table-wrap hidden md:block">
+          <table className="c-table leads-table">
             <thead>
-              <tr className="bg-sunken">
-                <th scope="col" className="w-[42px] border-b border-hairline py-[11px] pl-[18px]">
-                  <label htmlFor="sel-all" className="sr-only">
-                    Select all
-                  </label>
-                  <input
-                    id="sel-all"
-                    type="checkbox"
-                    className="m-0 size-4"
-                    style={{ accentColor: "var(--vsp-accent)" }}
+              <tr>
+                <th scope="col" className="leads-check">
+                  <Checkbox
+                    className="leads-tick"
                     checked={rows.length > 0 && rows.every((lead) => selected.has(lead.id))}
-                    onChange={(e) =>
-                      setSelected(e.target.checked ? new Set(rows.map((l) => l.id)) : new Set())
-                    }
-                  />
+                    mixed={selected.size > 0 && !rows.every((lead) => selected.has(lead.id))}
+                    onChange={(all) => setSelected(all ? new Set(rows.map((l) => l.id)) : new Set())}
+                  >
+                    <span className="sr-only">Select all</span>
+                  </Checkbox>
                 </th>
                 <Th>Company</Th>
                 <Th>Contact</Th>
@@ -595,7 +544,7 @@ function LeadsPage() {
                 <Th>Stage</Th>
                 <Th align="right">Value</Th>
                 <Th>Last touch</Th>
-                <Th align="right" className="pl-3.5 pr-[18px]">
+                <Th align="right">
                   Owner
                 </Th>
               </tr>
@@ -606,27 +555,19 @@ function LeadsPage() {
                 return (
                   <tr
                     key={lead.id}
-                    className="vsp-tr cursor-pointer"
-                    style={{ background: on ? "var(--vsp-accent-tint-quiet)" : "transparent" }}
+                    className="leads-row"
+                    data-selected={on || undefined}
                     onClick={() => setSearch({ lead: lead.id })}
                   >
                     <td
-                      className="border-b border-hairline py-3 pl-[18px] align-middle"
+                      className="leads-check"
                       onClick={(event) => event.stopPropagation()}
                     >
-                      <label htmlFor={`sel-${lead.id}`} className="sr-only">
-                        Select {lead.company}
-                      </label>
-                      <input
-                        id={`sel-${lead.id}`}
-                        type="checkbox"
-                        className="m-0 size-4"
-                        style={{ accentColor: "var(--vsp-accent)" }}
-                        checked={on}
-                        onChange={() => toggle(lead.id)}
-                      />
+                      <Checkbox className="leads-tick" checked={on} onChange={() => toggle(lead.id)}>
+                        <span className="sr-only">Select {lead.company}</span>
+                      </Checkbox>
                     </td>
-                    <td className="border-b border-hairline px-3 py-3">
+                    <td >
                       {/*
                        * The cap is what makes `truncate` mean anything here. A
                        * table lays its columns out to fit their contents, so
@@ -652,7 +593,7 @@ function LeadsPage() {
                         </span>
                       </span>
                     </td>
-                    <td className="border-b border-hairline px-3 py-3">
+                    <td >
                       <span
                         translate="no"
                         title={lead.contact_name ?? undefined}
@@ -661,13 +602,13 @@ function LeadsPage() {
                         {lead.contact_name ?? "—"}
                       </span>
                     </td>
-                    <td className="border-b border-hairline px-3 py-3">
+                    <td >
                       <ChannelIcon source={lead.source} />
                     </td>
-                    <td className="border-b border-hairline px-3 py-3">
+                    <td >
                       <StageBadge stage={lead.stage} />
                     </td>
-                    <td className="border-b border-hairline px-3 py-3 text-right">
+                    <td className="num">
                       <span
                         className="text-[13px]"
                         style={{
@@ -679,11 +620,11 @@ function LeadsPage() {
                         {lead.value_estimate == null ? "Not valued" : euro(lead.value_estimate)}
                       </span>
                     </td>
-                    <td className="border-b border-hairline px-3 py-3">
+                    <td >
                       <LastTouch at={lead.last_touch_at ?? lead.created_at} />
                     </td>
                     <td
-                      className="border-b border-hairline py-3 pl-3.5 pr-[18px] text-right"
+                      className="num"
                       onClick={(event) => event.stopPropagation()}
                     >
                       <span className="inline-flex items-center gap-2">
@@ -738,17 +679,38 @@ function LeadsPage() {
                 );
               })}
 
-              {isPending && (
-                <tr>
-                  <td
-                    colSpan={8}
-                    role="status"
-                    className="px-[18px] py-8 text-[13px] text-body-quiet"
-                  >
-                    Loading leads…
-                  </td>
-                </tr>
-              )}
+              {isPending &&
+                [0, 1, 2, 3, 4, 5].map((i) => (
+                  <tr key={i} className="sk-row" aria-hidden={i > 0 || undefined}>
+                    <td className="leads-check">
+                      <span className="sk sk-box" />
+                    </td>
+                    <td>
+                      <span className="sk-company">
+                        <span className="sk sk-tile" style={{ animationDelay: `${i * 60}ms` }} />
+                        <span className="sk sk-line" style={{ width: `${110 + ((i * 37) % 60)}px`, animationDelay: `${i * 60}ms` }} />
+                      </span>
+                    </td>
+                    <td>
+                      <span className="sk sk-line" style={{ width: "90px", animationDelay: `${i * 60}ms` }} />
+                    </td>
+                    <td>
+                      <span className="sk sk-tile" />
+                    </td>
+                    <td>
+                      <span className="sk sk-line" style={{ width: "64px" }} />
+                    </td>
+                    <td className="num">
+                      <span className="sk sk-line" style={{ width: "54px", marginLeft: "auto" }} />
+                    </td>
+                    <td>
+                      <span className="sk sk-line" style={{ width: "70px" }} />
+                    </td>
+                    <td className="num">
+                      <span className="sk sk-avatar" />
+                    </td>
+                  </tr>
+                ))}
               {isError && (
                 <tr>
                   <td colSpan={8} role="alert" className="px-[18px] py-8 text-[13px]">
@@ -883,7 +845,7 @@ function Th({
   return (
     <th
       scope="col"
-      className={`border-b border-hairline px-3 py-[11px] text-[11px] font-semibold uppercase tracking-[0.06em] text-caption ${className}`}
+      className={className}
       style={{ textAlign: align }}
     >
       {children}
@@ -909,10 +871,6 @@ function NewLead({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
   const { data: me } = useCurrentUser();
   const [form, setForm] = useState(EMPTY);
-  const dialog = useRef<HTMLDivElement>(null);
-
-  useModal(dialog, onClose);
-
   const create = useMutation({
     mutationFn: async () => {
       if (!me) throw new Error("Not signed in");
@@ -939,154 +897,163 @@ function NewLead({ onClose }: { onClose: () => void }) {
     onError: (error: Error) => toast.error(error.message),
   });
 
+  const ready = form.company.trim().length > 0;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default"
-        style={{ background: "#0b0f1c4d" }}
-      />
-      <div
-        ref={dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label="New lead"
-        tabIndex={-1}
-        className="relative flex max-h-[85vh] w-full max-w-[520px] flex-col overflow-y-auto rounded-panel border border-border bg-panel p-[22px] shadow-dialog outline-none"
+    <SidePanel
+      open
+      onClose={onClose}
+      title="New lead"
+      sub="A company from any channel. You become the owner."
+      foot={
+        <>
+          <button type="button" className="c-button quiet" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" form="new-lead" className="c-button primary" disabled={!ready || create.isPending}>
+            {create.isPending ? "Saving…" : "Save lead"}
+          </button>
+        </>
+      }
+    >
+      <form
+        id="new-lead"
+        className="new-lead-form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (ready) create.mutate();
+        }}
       >
-        <h2 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">New lead</h2>
-        <p className="mb-4 mt-1 text-[13px] text-body-quiet">
-          A company from any channel. You become the owner.
-        </p>
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (form.company.trim()) create.mutate();
-          }}
-        >
-          <div className="flex flex-wrap gap-3">
-            <NewField label="Company" required basis="100%">
-              <input
-                required
-                value={form.company}
-                onChange={(e) => setForm({ ...form, company: e.target.value })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel px-3 text-[14px]"
-              />
-            </NewField>
-            <NewField label="Contact name">
-              <input
-                value={form.contact_name}
-                onChange={(e) => setForm({ ...form, contact_name: e.target.value })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel px-3 text-[14px]"
-              />
-            </NewField>
-            <NewField label="Job title">
-              <input
-                value={form.job_title}
-                onChange={(e) => setForm({ ...form, job_title: e.target.value })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel px-3 text-[14px]"
-              />
-            </NewField>
-            <NewField label="Email">
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel px-3 text-[14px]"
-              />
-            </NewField>
-            <NewField label="Phone">
-              <input
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel px-3 text-[14px]"
-              />
-            </NewField>
-            <NewField label="City">
-              <input
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel px-3 text-[14px]"
-              />
-            </NewField>
-            <NewField label="Campaign">
-              <input
-                value={form.campaign}
-                onChange={(e) => setForm({ ...form, campaign: e.target.value })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel px-3 text-[14px]"
-              />
-            </NewField>
-            <NewField label="Via">
-              <select
-                value={form.source}
-                onChange={(e) => setForm({ ...form, source: e.target.value as Source })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel pl-3 pr-9 text-[14px]"
-              >
-                {SOURCES.map((source) => (
-                  <option key={source.value} value={source.value}>
-                    {source.label}
-                  </option>
-                ))}
-              </select>
-            </NewField>
-            <NewField label="Where it lands">
-              <select
-                value={form.stage}
-                onChange={(e) => setForm({ ...form, stage: e.target.value as Stage })}
-                className="min-h-[42px] w-full rounded-control border border-border-control bg-panel pl-3 pr-9 text-[14px]"
-              >
-                {PIPELINE_STEPS.map((step) => (
-                  <option key={step} value={step}>
-                    {STAGE_META[step].short}
-                  </option>
-                ))}
-              </select>
-            </NewField>
-          </div>
-          <div className="flex items-center gap-2.5 pt-1">
-            <button
-              type="submit"
-              disabled={!form.company.trim() || create.isPending}
-              className="min-h-11 rounded-control px-4 text-[14px] font-semibold text-white shadow-raised disabled:opacity-50"
-              style={{ background: "var(--vsp-accent)" }}
+        <Field label="Company">
+          <input
+            required
+            autoComplete="organization"
+            value={form.company}
+            onChange={(e) => setForm({ ...form, company: e.target.value })}
+          />
+        </Field>
+        <Field label="Contact name" optional>
+          <input
+            autoComplete="name"
+            value={form.contact_name}
+            onChange={(e) => setForm({ ...form, contact_name: e.target.value })}
+          />
+        </Field>
+        <Field label="Job title" optional>
+          <input
+            autoComplete="organization-title"
+            value={form.job_title}
+            onChange={(e) => setForm({ ...form, job_title: e.target.value })}
+          />
+        </Field>
+        <Field label="Email" optional>
+          <input
+            type="email" autoComplete="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+        </Field>
+        <Field label="Phone" optional>
+          <input
+            type="tel" autoComplete="tel"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+        </Field>
+        <Field label="City" optional>
+          <input
+            autoComplete="address-level2"
+            value={form.city}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+          />
+        </Field>
+        <Field label="Campaign" optional>
+          <input
+            autoComplete="off"
+            value={form.campaign}
+            onChange={(e) => setForm({ ...form, campaign: e.target.value })}
+          />
+        </Field>
+        <div className="new-lead-pair">
+          <div className="bw-group">
+            <span className="bw-label">Came in via</span>
+            <Select
+              aria-label="Came in via"
+              value={form.source}
+              onChange={(e) => setForm({ ...form, source: e.target.value as Source })}
+              className="c-select-fill"
             >
-              {create.isPending ? "Saving…" : "Save lead"}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-11 rounded-control border border-border-control bg-panel px-4 text-[14px] font-semibold text-ink"
-            >
-              Cancel
-            </button>
+              {SOURCES.map((source) => (
+                <option key={source.value} value={source.value}>
+                  {source.label}
+                </option>
+              ))}
+            </Select>
           </div>
-        </form>
-      </div>
-    </div>
+          <div className="bw-group">
+            <span className="bw-label">Stage</span>
+            <Select
+              aria-label="Stage"
+              value={form.stage}
+              onChange={(e) => setForm({ ...form, stage: e.target.value as Stage })}
+              className="c-select-fill"
+            >
+              {PIPELINE_STEPS.map((step) => (
+                <option key={step} value={step}>
+                  {STAGE_META[step].short}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </div>
+      </form>
+    </SidePanel>
   );
 }
 
-function NewField({
-  label,
-  children,
-  required = false,
-  basis = "200px",
+const SLIDE = { type: "spring" as const, stiffness: 520, damping: 40, mass: 0.6 };
+
+/** The stages as underline tabs: the line glides to the chosen one, each tab carries its count. */
+function StageTabs({
+  tabs,
+  value,
+  onChange,
 }: {
-  label: string;
-  children: React.ReactNode;
-  required?: boolean;
-  basis?: string;
+  tabs: { value: string; label: string; count: number }[];
+  value: string;
+  onChange: (value: string) => void;
 }) {
+  const still = useReducedMotion() ?? false;
   return (
-    <label className="flex min-w-0 flex-1 flex-col gap-1.5" style={{ flexBasis: basis }}>
-      <span className="text-[12px] font-semibold text-body">
-        {label}
-        {required ? " *" : ""}
-      </span>
-      {children}
-    </label>
+    <div className="c-tabs c-tabs-ruled" role="tablist" aria-label="Stage">
+      {tabs.map((tab, i) => {
+        const on = tab.value === value;
+        return (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            tabIndex={on ? 0 : -1}
+            className="c-tab"
+            onClick={() => onChange(tab.value)}
+            onKeyDown={(e) => {
+              const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              if (!step) return;
+              e.preventDefault();
+              const next = (i + step + tabs.length) % tabs.length;
+              onChange(tabs[next]!.value);
+              e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("[role=tab]")[next]?.focus();
+            }}
+          >
+            <span className="c-tab-label" data-text={tab.label}>
+              {tab.label}
+            </span>
+            <span className="c-tab-count">{tab.count}</span>
+            {on && <motion.span layoutId="stage-tab-line" className="c-tab-line" transition={still ? { duration: 0 } : SLIDE} />}
+          </button>
+        );
+      })}
+    </div>
   );
 }

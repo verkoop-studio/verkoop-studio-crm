@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,9 +17,11 @@ import {
   lastTouch,
 } from "@/components/sales-ui";
 
+// The board lives under Leads now, as its Board tab. Old links land there.
 export const Route = createFileRoute("/_authenticated/prospectflow")({
-  head: () => ({ meta: [{ title: "Prospect flow | Sales" }] }),
-  component: ProspectFlow,
+  beforeLoad: () => {
+    throw redirect({ to: "/leads", search: { view: "board" } });
+  },
 });
 
 type Who = "all" | "mine";
@@ -45,8 +47,7 @@ const SHOWN_PER_COLUMN = 6;
  * the count becomes "11 of 28", and the value and the unvalued line follow —
  * so the header never describes a set that is no longer on screen.
  */
-function ProspectFlow() {
-  const { company } = Route.useRouteContext();
+export function ProspectFlow({ company }: { company: { id: string } }) {
   const { data: me } = useCurrentUser();
   const client = useQueryClient();
   const [who, setWho] = useState<Who>("all");
@@ -128,20 +129,13 @@ function ProspectFlow() {
   return (
     <div className="flex flex-col gap-3.5">
       {isError && <RefreshFailed onRetry={() => void refetch()} />}
-      {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="flex flex-col gap-px">
-          <h1 className="m-0 text-[20px] font-bold tracking-normal text-ink-strong">
-            Prospect flow
-          </h1>
-          <span className="text-[12px] text-body-quiet">
-            {who === "all"
-              ? `${open.length} open prospects, ${euro(openValue)} estimated. Drag a card to move it.`
-              : `${open.length} of your own, ${euro(openValue)} estimated. Drag a card to move it.`}
-          </span>
-        </div>
-
-        <div className="ml-auto flex flex-wrap items-center gap-2.5">
+      {/* Board bar: the money on it, and whose leads */}
+      <div className="c-toolbar">
+        <span className="board-sum">
+          <strong>{euro(openValue)}</strong>
+          {` in ${open.length} open ${open.length === 1 ? "lead" : "leads"}. Drag a card to move it.`}
+        </span>
+        <div className="c-toolbar-end">
           <Segmented<Who>
             label="Show"
             value={who}
@@ -151,12 +145,6 @@ function ProspectFlow() {
               { value: "mine", label: "Mine" },
             ]}
           />
-          <Link
-            to="/leads"
-            className="flex min-h-10 items-center gap-2 rounded-control border border-border bg-panel px-[13px] py-2.5 text-[13px] font-semibold text-ink no-underline"
-          >
-            See them as a list
-          </Link>
         </div>
       </div>
 
@@ -169,7 +157,7 @@ function ProspectFlow() {
 
       {/* The board */}
       <div className="overflow-x-auto pb-1">
-        <div className="flex min-w-[1060px] items-start gap-3">
+        <div className="board">
           {PIPELINE_STEPS.map((step) => {
             const cards = open
               .filter((lead) => lead.stage === step)
@@ -205,16 +193,9 @@ function ProspectFlow() {
                   const lead = leads.find((l) => l.id === id);
                   if (lead && lead.stage !== step) move.mutate({ id, stage: step });
                 }}
-                className="flex min-w-0 flex-1 flex-col rounded-panel border bg-panel"
-                style={{
-                  borderColor:
-                    over === step
-                      ? "var(--vsp-accent)"
-                      : closing
-                        ? "var(--vsp-good-line)"
-                        : "var(--vsp-border)",
-                  boxShadow: closing ? "0 0 0 1px var(--vsp-good-line)" : "none",
-                }}
+                className="board-col"
+                data-over={over === step || undefined}
+                data-closing={closing || undefined}
               >
                 <div className="flex flex-col gap-[3px] border-b border-hairline px-3.5 pb-3 pt-3.5">
                   <span className="flex items-center gap-2">
@@ -259,11 +240,9 @@ function ProspectFlow() {
                           setDragging(null);
                           setOver(null);
                         }}
-                        className="vsp-card flex cursor-grab flex-col gap-2 rounded-card border bg-panel px-3 py-[11px] no-underline active:cursor-grabbing"
-                        style={{
-                          borderColor: touch.stale ? "var(--vsp-bad-line)" : "#e6e9f5",
-                          opacity: dragging === lead.id ? 0.4 : 1,
-                        }}
+                        className="board-card"
+                        data-stale={touch.stale || undefined}
+                        data-dragging={dragging === lead.id || undefined}
                       >
                         <span className="flex items-start gap-2">
                           <span className="flex min-w-0 flex-1 flex-col">
@@ -284,7 +263,7 @@ function ProspectFlow() {
                           <span
                             aria-hidden="true"
                             className="shrink-0"
-                            style={{ color: "#c4cbe2" }}
+                            style={{ color: "var(--vsp-faint)" }}
                           >
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                               <circle cx="9" cy="6" r="1.6" />
@@ -316,7 +295,7 @@ function ProspectFlow() {
 
                         <span
                           className="flex items-center gap-1.5 pt-[7px]"
-                          style={{ borderTop: "1px solid #f2f3fa" }}
+                          style={{ borderTop: "1px solid var(--vsp-hairline, var(--vsp-border))" }}
                         >
                           {touch.stale && (
                             <span
@@ -343,7 +322,7 @@ function ProspectFlow() {
                       type="button"
                       onClick={() => setExpanded(new Set([...expanded, step]))}
                       className="rounded-panel-inner border border-dashed px-2 py-2.5 text-[12px] font-semibold text-body-quiet"
-                      style={{ background: "#fbfbfe", borderColor: "#dfe3f1" }}
+                      style={{ background: "var(--vsp-sunken)", borderColor: "var(--vsp-border)" }}
                     >
                       {`${more} more in ${STAGE_META[step].short}`}
                     </button>
@@ -352,7 +331,7 @@ function ProspectFlow() {
                   {cards.length === 0 && (
                     <span
                       className="rounded-panel-inner border border-dashed px-2 py-5 text-center text-[11px] text-caption"
-                      style={{ borderColor: "#dfe3f1" }}
+                      style={{ borderColor: "var(--vsp-border)" }}
                     >
                       Nothing here. Drop a card in, or move one along from the left.
                     </span>

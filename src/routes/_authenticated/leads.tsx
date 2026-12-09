@@ -2,11 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ProspectFlow } from "./prospectflow";
 import { Segmented } from "@/components/sales-ui";
 import { motion, useReducedMotion } from "motion/react";
-import { Plus, Search, Upload } from "@/components/kit/icons";
+import { Plus, Search, Upload, Users } from "@/components/kit/icons";
+import { FilterPill, MenuItem, MenuLabel } from "@/components/kit/menu";
 import { Select } from "@/components/kit/select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/rare/toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { Checkbox } from "@/components/bencho/checkbox";
@@ -17,6 +18,7 @@ import { LeadSheet } from "@/components/LeadSheet";
 import { LeadCategoryFilter } from "@/components/LeadCategories";
 import { matchesLeadCategory, type LeadCategoryFilterValue } from "@/lib/lead-categories";
 import {
+  ChannelGlyph,
   ChannelIcon,
   CompanyTile,
   LastTouch,
@@ -309,42 +311,95 @@ function LeadsPage() {
           />
         </label>
 
-        <Select
-          id="lead-owner"
-          aria-label="Owner"
-          value={owner}
-          onChange={(e) => setSearch({ owner: e.target.value })}
-          className="c-select-fill"
+        <FilterPill
+          label="Owner"
+          value={
+            owner === "all"
+              ? "Everyone"
+              : owner === "mine"
+                ? "Me"
+                : owner === "nobody"
+                  ? "Nobody yet"
+                  : (profiles.find((p) => p.id === owner)?.full_name ?? "Someone")
+          }
         >
-          <option value="all">Owner: everyone</option>
-          <option value="mine">Owner: me</option>
-          <option value="nobody">Owner: nobody yet</option>
-          {profiles
-            .filter((p) => p.id !== me?.id)
-            .map((p) => (
-              <option key={p.id} value={p.id}>
-                Owner: {p.full_name ?? p.email}
-              </option>
-            ))}
-        </Select>
-
-        <Select
-          id="lead-channel"
-          aria-label="Channel"
-          value={channel}
-          onChange={(e) => {
-            setChannel(e.target.value);
-            setPage(0);
+          {(close) => {
+            const pick = (value: string) => {
+              setSearch({ owner: value });
+              close();
+            };
+            return (
+              <>
+                <MenuItem selected={owner === "all"} icon={<Users size={14} />} onSelect={() => pick("all")}>
+                  Everyone
+                </MenuItem>
+                {me && (
+                  <MenuItem
+                    selected={owner === "mine"}
+                    icon={<OwnerAvatar id={me.id} name={me.fullName ?? me.email} size={20} />}
+                    onSelect={() => pick("mine")}
+                  >
+                    Me
+                  </MenuItem>
+                )}
+                <MenuItem
+                  selected={owner === "nobody"}
+                  icon={<OwnerAvatar id={null} name={null} size={18} />}
+                  onSelect={() => pick("nobody")}
+                >
+                  Nobody yet
+                </MenuItem>
+                {profiles.some((p) => p.id !== me?.id) && <MenuLabel>Team</MenuLabel>}
+                {profiles
+                  .filter((p) => p.id !== me?.id)
+                  .map((p) => (
+                    <MenuItem
+                      key={p.id}
+                      selected={owner === p.id}
+                      icon={<OwnerAvatar id={p.id} name={p.full_name ?? p.email} size={20} />}
+                      onSelect={() => pick(p.id)}
+                    >
+                      <span translate="no">{p.full_name ?? p.email}</span>
+                    </MenuItem>
+                  ))}
+              </>
+            );
           }}
-          className="c-select-fill"
+        </FilterPill>
+
+        <FilterPill
+          label="Channel"
+          value={channel === "all" ? "All" : (SOURCES.find((s) => s.value === channel)?.label ?? channel)}
         >
-          <option value="all">All channels</option>
-          {SOURCES.map((source) => (
-            <option key={source.value} value={source.value}>
-              {source.label}
-            </option>
-          ))}
-        </Select>
+          {(close) => (
+            <>
+              <MenuItem
+                selected={channel === "all"}
+                onSelect={() => {
+                  setChannel("all");
+                  setPage(0);
+                  close();
+                }}
+              >
+                All channels
+              </MenuItem>
+              {SOURCES.map((source) => (
+                <MenuItem
+                  key={source.value}
+                  selected={channel === source.value}
+                  icon={<ChannelGlyph source={source.value} size={13} />}
+                  onSelect={() => {
+                    setChannel(source.value);
+                    setPage(0);
+                    close();
+                  }}
+                >
+                  {source.label}
+                </MenuItem>
+              ))}
+            </>
+          )}
+        </FilterPill>
 
         <div className="c-toolbar-end">
           <Link to="/import" className="c-button">
@@ -471,6 +526,7 @@ function LeadsPage() {
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span translate="no" className="truncate text-[14px] font-semibold text-ink">
                         {lead.company}
+                        {lead.flagged && <span className="lead-star" role="img" aria-label="Starred">★</span>}
                       </span>
                       <span translate="no" className="truncate text-[12px] text-caption">
                         {[lead.city, lead.contact_name].filter(Boolean).join(" · ") || "—"}
@@ -586,6 +642,7 @@ function LeadsPage() {
                             className="truncate text-[13px] font-semibold text-ink"
                           >
                             {lead.company}
+                            {lead.flagged && <span className="lead-star" role="img" aria-label="Starred">★</span>}
                           </span>
                           <span translate="no" className="truncate text-[11px] text-caption">
                             {lead.city ?? "—"}
@@ -634,7 +691,7 @@ function LeadsPage() {
                             aria-label={`Log a call with ${lead.company}`}
                             title="Log a call"
                             onClick={() => setSearch({ lead: lead.id })}
-                            className="flex size-7 items-center justify-center rounded-[7px] border border-border bg-panel text-body"
+                            className="c-icon-button row-act"
                           >
                             <svg
                               width="13"
@@ -655,7 +712,7 @@ function LeadsPage() {
                             aria-label={`Open ${lead.company}`}
                             title="Open the lead"
                             onClick={() => setSearch({ lead: lead.id })}
-                            className="flex size-7 items-center justify-center rounded-[7px] border border-border bg-panel text-body"
+                            className="c-icon-button row-act"
                           >
                             <svg
                               width="13"

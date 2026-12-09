@@ -338,3 +338,14 @@ export function planLeadImport<T extends Omit<DuplicateCandidate, "id">>(
   }
   return { fresh, dupes };
 }
+
+/** How likely a lead in each stage is to close. The board, Forecast and the weighted pipeline all read it. */
+export const STAGE_LIKELY: Record<Stage, number> = {
+  new: 0.1,
+  contacted: 0.2,
+  engaged: 0.35,
+  meeting: 0.55,
+  proposal: 0.75,
+  won: 1,
+  lost: 0,
+};

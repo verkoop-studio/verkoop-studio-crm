@@ -7,6 +7,9 @@
  * accent. The accent is chrome only.
  */
 import type { CSSProperties, ReactNode } from "react";
+import { Avatar as KitAvatar } from "@/components/kit/avatar";
+import { PlatformMark } from "@/components/kit/brand";
+import { Segmented as KitSegmented } from "@/components/kit/ui";
 import { STAGE_META, type Stage } from "@/lib/sales";
 
 /* ── Channels ─────────────────────────────────────────────────────────────── */
@@ -45,6 +48,9 @@ export const CHANNEL_MARK: Record<string, { label: string; path: string; ink: st
   },
 };
 
+/** Channels that are a brand, and the name of their logo in the dashboard's mark set. */
+const BRANDED: Record<string, string> = { linkedin: "LinkedIn" };
+
 export function channelMark(source: string | null | undefined) {
   return CHANNEL_MARK[source ?? ""] ?? CHANNEL_MARK["csv"]!;
 }
@@ -52,6 +58,12 @@ export function channelMark(source: string | null | undefined) {
 /** The Via cell: an icon only, with the channel name as its accessible name. */
 export function ChannelIcon({ source, size = 15 }: { source: string | null; size?: number }) {
   const mark = channelMark(source);
+  if (BRANDED[source ?? ""])
+    return (
+      <span role="img" aria-label={mark.label} className="c-brand mark" style={{ width: size + 10, height: size + 10 }}>
+        <PlatformMark name={BRANDED[source ?? ""]!} size={size} />
+      </span>
+    );
   return (
     <span
       title={mark.label}
@@ -78,6 +90,13 @@ export function ChannelIcon({ source, size = 15 }: { source: string | null; size
 /** The same mark bare, as the prospect cards draw it. */
 export function ChannelGlyph({ source, size = 13 }: { source: string | null; size?: number }) {
   const mark = channelMark(source);
+  // A channel that is a real brand shows its own logo, the way the dashboard draws platforms.
+  if (BRANDED[source ?? ""])
+    return (
+      <span role="img" aria-label={mark.label} className="inline-flex shrink-0">
+        <PlatformMark name={BRANDED[source ?? ""]!} size={size} />
+      </span>
+    );
   return (
     <svg
       width={size}
@@ -132,18 +151,20 @@ export function stageLabel(stage: string) {
   return STAGE_META[stage as Stage]?.short ?? stage;
 }
 
-/** The pill the table, the sheet header and the cards all use. */
+/** Filled chip colours per stage, the dashboard's chip set: dark enough for white text. */
+const STAGE_CHIP: Record<string, string> = {
+  new: "grey",
+  contacted: "blue",
+  engaged: "violet",
+  meeting: "amber",
+  proposal: "teal",
+  won: "green",
+  lost: "red",
+};
+
+/** The stage tag the table, the sheet header and the cards all use: a filled chip, like the dashboard's. */
 export function StageBadge({ stage }: { stage: string }) {
-  const skin = stageSkin(stage);
-  return (
-    <span
-      className="inline-flex items-center gap-[7px] rounded-pill px-2.5 py-1 text-[12px] font-semibold"
-      style={{ background: skin.bg, color: skin.ink }}
-    >
-      <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: skin.dot }} />
-      {stageLabel(stage)}
-    </span>
-  );
+  return <span className={`c-chip stage-chip ${STAGE_CHIP[stage] ?? "grey"}`}>{stageLabel(stage)}</span>;
 }
 
 /* ── People ───────────────────────────────────────────────────────────────── */
@@ -230,21 +251,18 @@ export function OwnerAvatar({
   name: string | null;
   size?: number;
 }) {
-  const skin = ownerSkin(id);
+  if (!id)
+    return (
+      <span
+        aria-hidden="true"
+        title="Nobody yet"
+        className="owner-none"
+        style={{ width: size, height: size }}
+      />
+    );
   return (
-    <span
-      aria-hidden="true"
-      title={name ?? "Nobody yet"}
-      className="flex shrink-0 items-center justify-center rounded-full font-bold"
-      style={{
-        width: size,
-        height: size,
-        background: skin.bg,
-        color: skin.ink,
-        fontSize: Math.max(9, Math.round(size * 0.38)),
-      }}
-    >
-      {initialsOf(name)}
+    <span title={name ?? undefined} className="inline-flex shrink-0">
+      <KitAvatar name={name ?? id} size={size} />
     </span>
   );
 }
@@ -386,28 +404,13 @@ export function Segmented<T extends string>({
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
 }) {
-  const index = Math.max(
-    0,
-    options.findIndex((option) => option.value === value),
-  );
+  // The dashboard's own control: a raised thumb that springs to the chosen option.
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="vsp-seg"
-      style={{ ["--vsp-seg-n" as string]: options.length, ["--vsp-seg-i" as string]: index }}
-    >
-      <span className="vsp-seg-thumb" aria-hidden="true" />
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <KitSegmented<T>
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options.map((option) => [option.value, option.label] as const)}
+    />
   );
 }

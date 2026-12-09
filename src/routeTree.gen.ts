@@ -27,10 +27,8 @@ import { Route as AuthenticatedProspectflowRouteImport } from './routes/_authent
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
-import { Route as OnboardingAboutRouteImport } from './routes/onboarding/about'
 import { Route as OnboardingAccountRouteImport } from './routes/onboarding/account'
 import { Route as OnboardingCompanyRouteImport } from './routes/onboarding/company'
-import { Route as OnboardingTeamRouteImport } from './routes/onboarding/team'
 import { Route as OnboardingVideoRouteImport } from './routes/onboarding/video'
 import { Route as AuthenticatedCurrentConnectRouteImport } from './routes/_authenticated/current.connect'
 import { Route as ApiPublicInboundLeadRouteImport } from './routes/api/public/inbound-lead'
@@ -128,11 +126,6 @@ const OauthConsentRoute = OauthConsentRouteImport.update({
   path: '/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OnboardingAboutRoute = OnboardingAboutRouteImport.update({
-  id: '/onboarding/about',
-  path: '/onboarding/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OnboardingAccountRoute = OnboardingAccountRouteImport.update({
   id: '/onboarding/account',
   path: '/onboarding/account',
@@ -141,11 +134,6 @@ const OnboardingAccountRoute = OnboardingAccountRouteImport.update({
 const OnboardingCompanyRoute = OnboardingCompanyRouteImport.update({
   id: '/onboarding/company',
   path: '/onboarding/company',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingTeamRoute = OnboardingTeamRouteImport.update({
-  id: '/onboarding/team',
-  path: '/onboarding/team',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingVideoRoute = OnboardingVideoRouteImport.update({
@@ -195,10 +183,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/team': typeof AuthenticatedTeamRoute
   '/oauth/consent': typeof OauthConsentRoute
-  '/onboarding/about': typeof OnboardingAboutRoute
   '/onboarding/account': typeof OnboardingAccountRoute
   '/onboarding/company': typeof OnboardingCompanyRoute
-  '/onboarding/team': typeof OnboardingTeamRoute
   '/onboarding/video': typeof OnboardingVideoRoute
   '/current/connect': typeof AuthenticatedCurrentConnectRoute
   '/api/public/inbound-lead': typeof ApiPublicInboundLeadRoute
@@ -223,10 +209,8 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/team': typeof AuthenticatedTeamRoute
   '/oauth/consent': typeof OauthConsentRoute
-  '/onboarding/about': typeof OnboardingAboutRoute
   '/onboarding/account': typeof OnboardingAccountRoute
   '/onboarding/company': typeof OnboardingCompanyRoute
-  '/onboarding/team': typeof OnboardingTeamRoute
   '/onboarding/video': typeof OnboardingVideoRoute
   '/current/connect': typeof AuthenticatedCurrentConnectRoute
   '/api/public/inbound-lead': typeof ApiPublicInboundLeadRoute
@@ -253,10 +237,8 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/team': typeof AuthenticatedTeamRoute
   '/oauth/consent': typeof OauthConsentRoute
-  '/onboarding/about': typeof OnboardingAboutRoute
   '/onboarding/account': typeof OnboardingAccountRoute
   '/onboarding/company': typeof OnboardingCompanyRoute
-  '/onboarding/team': typeof OnboardingTeamRoute
   '/onboarding/video': typeof OnboardingVideoRoute
   '/_authenticated/current/connect': typeof AuthenticatedCurrentConnectRoute
   '/api/public/inbound-lead': typeof ApiPublicInboundLeadRoute
@@ -283,10 +265,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/team'
     | '/oauth/consent'
-    | '/onboarding/about'
     | '/onboarding/account'
     | '/onboarding/company'
-    | '/onboarding/team'
     | '/onboarding/video'
     | '/current/connect'
     | '/api/public/inbound-lead'
@@ -311,10 +291,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/team'
     | '/oauth/consent'
-    | '/onboarding/about'
     | '/onboarding/account'
     | '/onboarding/company'
-    | '/onboarding/team'
     | '/onboarding/video'
     | '/current/connect'
     | '/api/public/inbound-lead'
@@ -340,10 +318,8 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/team'
     | '/oauth/consent'
-    | '/onboarding/about'
     | '/onboarding/account'
     | '/onboarding/company'
-    | '/onboarding/team'
     | '/onboarding/video'
     | '/_authenticated/current/connect'
     | '/api/public/inbound-lead'
@@ -362,10 +338,8 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   OauthConsentRoute: typeof OauthConsentRoute
-  OnboardingAboutRoute: typeof OnboardingAboutRoute
   OnboardingAccountRoute: typeof OnboardingAccountRoute
   OnboardingCompanyRoute: typeof OnboardingCompanyRoute
-  OnboardingTeamRoute: typeof OnboardingTeamRoute
   OnboardingVideoRoute: typeof OnboardingVideoRoute
   ApiPublicInboundLeadRoute: typeof ApiPublicInboundLeadRoute
   ApiIntegrationsCurrentExchangeRoute: typeof ApiIntegrationsCurrentExchangeRoute
@@ -500,13 +474,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/onboarding/about': {
-      id: '/onboarding/about'
-      path: '/onboarding/about'
-      fullPath: '/onboarding/about'
-      preLoaderRoute: typeof OnboardingAboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/onboarding/account': {
       id: '/onboarding/account'
       path: '/onboarding/account'
@@ -519,13 +486,6 @@ declare module '@tanstack/react-router' {
       path: '/onboarding/company'
       fullPath: '/onboarding/company'
       preLoaderRoute: typeof OnboardingCompanyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding/team': {
-      id: '/onboarding/team'
-      path: '/onboarding/team'
-      fullPath: '/onboarding/team'
-      preLoaderRoute: typeof OnboardingTeamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding/video': {
@@ -605,10 +565,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   OauthConsentRoute: OauthConsentRoute,
-  OnboardingAboutRoute: OnboardingAboutRoute,
   OnboardingAccountRoute: OnboardingAccountRoute,
   OnboardingCompanyRoute: OnboardingCompanyRoute,
-  OnboardingTeamRoute: OnboardingTeamRoute,
   OnboardingVideoRoute: OnboardingVideoRoute,
   ApiPublicInboundLeadRoute: ApiPublicInboundLeadRoute,
   ApiIntegrationsCurrentExchangeRoute: ApiIntegrationsCurrentExchangeRoute,

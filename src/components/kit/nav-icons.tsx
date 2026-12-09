@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { FileSpreadsheet, Settings, Upload } from "./icons";
+import { Calendar, FileSpreadsheet, Radar, Settings, Target, Upload, Users, Zap } from "./icons";
 import { DashboardIcon, DocumentsIcon, FlowIcon, LeadsIcon } from "@/components/nav-icons";
 
 /*
@@ -22,4 +22,9 @@ export const NAV_ICONS: Record<string, ComponentType> = {
   prospectflow: IconFlow,
   settings: IconSettings,
   import: IconImport,
+  "coming-up": () => <Calendar size={S} />,
+  activities: () => <Zap size={S} />,
+  team: () => <Users size={S} />,
+  forecast: () => <Target size={S} />,
+  sources: () => <Radar size={S} />,
 };

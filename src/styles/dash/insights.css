@@ -1,0 +1,149 @@
+/* The insight pages: Coming up, Activities, Team, Forecast, Sources. Built from the dashboard's
+   cards, tiles and tables; only what is particular to these pages lives here. */
+
+.ins-title{display:flex;align-items:center;gap:8px}
+.ins-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:12px;align-items:start}
+.ins-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:1100px){.ins-split{grid-template-columns:1fr}}
+.ins-person{display:inline-flex;align-items:center;gap:8px;min-width:0;font-size:13px;color:var(--vsp-ink)}
+.ins-person>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-shell .ins-lead{display:flex;align-items:center;gap:11px;min-width:0;color:inherit;text-decoration:none}
+.ins-kind{display:inline-grid;place-items:center;flex:none;border-radius:10px;background:var(--k-bg);color:var(--k-ink);transition:transform .4s var(--vsp-press)}
+.ins-kind[data-tone=green]{--k-bg:#e3f6ea;--k-ink:#15803d}
+.ins-kind[data-tone=blue]{--k-bg:#e8efff;--k-ink:#2563eb}
+.ins-kind[data-tone=brand]{--k-bg:#e7f0fa;--k-ink:#0a66c2}
+.ins-kind[data-tone=amber]{--k-bg:#fdf0dc;--k-ink:#b45309}
+.ins-kind[data-tone=violet]{--k-bg:#efebff;--k-ink:#6d28d9}
+.ins-kind[data-tone=grey]{--k-bg:#f1f1f3;--k-ink:#52525b}
+:root[data-theme=dark] .ins-kind{background:color-mix(in srgb,var(--k-ink) 22%,transparent);color:color-mix(in srgb,var(--k-ink) 50%,#fff)}
+
+/* ── Coming up ── */
+.up-group .c-card-head{gap:8px}
+.c-shell .c-card-head>.up-count,.up-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--vsp-chip);font-size:11.5px;font-weight:600;color:var(--vsp-ink)}
+.c-shell .up-group[data-tone=bad] .c-card-head>.up-count{background:#dc2626;color:#fff}
+.c-shell .up-group[data-tone=warn] .c-card-head>.up-count{background:#d97706;color:#fff}
+.up-group[data-tone=bad]{box-shadow:inset 3px 0 0 #dc2626}
+.up-group[data-tone=warn]{box-shadow:inset 3px 0 0 #d97706}
+.up-list,.up-plain{list-style:none;margin:0;padding:0 6px 6px}
+/* every row on the same columns, so the due date, stage, owner and actions line up down the card */
+.up-list li{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px 124px 96px;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;transition:background .2s}
+.up-list li>*{justify-self:start;min-width:0}
+.up-list li>.up-acts{justify-self:end}
+.up-list li .c-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.up-list li:hover{background:var(--vsp-wash,var(--vsp-chip))}
+.up-who{display:flex;flex-direction:column;gap:1px;min-width:0}
+.up-who strong{font-size:13.5px;font-weight:600;color:var(--vsp-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-who>span{font-size:12px;color:var(--vsp-caption);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-due{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;border:1px solid var(--vsp-border);font-size:11.5px;font-weight:500;white-space:nowrap}
+.up-due[data-tone=bad]{border-color:transparent;background:#fde8e8;color:#b91c1c}
+.up-due[data-tone=warn]{border-color:transparent;background:#fdf0dc;color:#b45309}
+.up-acts{display:inline-flex;gap:4px;opacity:.35;transition:opacity .2s}
+.up-list li:hover .up-acts,.up-acts:focus-within{opacity:1}
+.c-shell .up-done:hover:not(:disabled){background:#15803d;color:#fff;box-shadow:0 0 0 1px #15803d}
+@media (max-width:760px){.up-list li{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.up-list li .c-chip,.up-list li .ins-person{display:none}}
+.up-plain li .ins-lead{padding:8px 10px;border-radius:12px;transition:background .2s}
+.up-plain li .ins-lead:hover{background:var(--vsp-wash,var(--vsp-chip))}
+.up-plan{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:12px;font-weight:600;color:var(--vsp-accent-ink,var(--vsp-accent));opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .3s var(--vsp-spring)}
+.ins-lead:hover .up-plan{opacity:1;transform:none}
+.up-more{margin:0;padding:4px 16px 14px;font-size:12px;color:var(--vsp-caption)}
+.up-side{position:sticky;top:16px}
+
+/* ── Activities ── */
+.act-day{padding:0 6px}
+.act-day h3{margin:10px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vsp-caption)}
+.act-day ul{list-style:none;margin:0;padding:0}
+.act-day li{display:flex;align-items:flex-start;gap:12px;padding:9px 10px;border-radius:12px;transition:background .2s}
+.act-day li:hover{background:var(--vsp-wash,var(--vsp-chip))}
+.act-day li:hover .ins-kind{transform:rotate(-6deg) scale(1.06)}
+.act-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;padding-top:1px}
+.act-line{font-size:13px;color:var(--vsp-text,var(--vsp-ink))}
+.act-line .ins-lead{display:inline;color:var(--vsp-ink)}
+.act-line .ins-lead:hover strong{text-decoration:underline;text-underline-offset:3px}
+.act-in{display:inline-flex;margin-left:8px;padding:1px 7px;border-radius:99px;background:#e8efff;color:#2563eb;font-size:10.5px;font-weight:600;vertical-align:1px}
+.act-body{font-size:12.5px;color:var(--vsp-caption);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.act-time{flex:none;padding-top:2px;font-size:11.5px;color:var(--vsp-caption)}
+.act-more{margin:6px 16px 14px}
+
+/* ── Team ── */
+.team-lead{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#4b3bd6 0%,#231a6b 45%,#120f2a 100%);box-shadow:0 18px 40px -24px rgb(35 26 107 / .8)}
+.team-lead>span:nth-child(2){display:flex;flex-direction:column;gap:2px}
+.team-lead small{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:rgb(255 255 255 / .7)}
+.team-lead strong{font-size:16px;font-weight:600}
+.team-lead-figs{margin-left:auto;text-align:right;display:flex;flex-direction:column}
+.team-lead-figs strong{font-family:var(--vsp-font-display);font-size:22px}
+.team-rank{width:36px;font-weight:600;color:var(--vsp-caption)}
+.team-rank[data-top]{color:var(--vsp-ink)}
+.team-table tbody tr:first-child .team-rank{color:#b45309}
+.team-logged{display:inline-flex;align-items:center;gap:8px}
+.team-logged .c-score>span:last-child{display:none}
+.team-sub{display:block;margin-top:2px;font-size:11px;font-weight:400;color:var(--vsp-caption)}
+
+/* ── Forecast and Sources: paired bars, open value behind, weighted or won in front ── */
+.fc-legend{display:inline-flex;align-items:center;gap:6px;font-size:11.5px}
+.fc-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:8px}
+.fc-legend i[data-kind=open]{background:color-mix(in srgb,var(--vsp-accent) 22%,transparent)}
+.fc-legend i[data-kind=weighted]{background:var(--vsp-accent)}
+.fc-stages{list-style:none;margin:0;padding:4px 18px 16px;display:flex;flex-direction:column;gap:4px}
+.fc-stages li{display:grid;grid-template-columns:190px minmax(0,1fr) 150px;align-items:center;gap:16px;padding:8px 0}
+.fc-name{display:grid;grid-template-columns:118px auto;align-items:center;gap:8px}
+.fc-name>.c-chip{justify-self:start}
+/* two cards side by side keep their own height, so a short table leaves no empty block under it */
+.c-grid.ins-pair{align-items:start}
+.fc-name small{font-size:11.5px;color:var(--vsp-caption)}
+.fc-track{position:relative;height:14px;border-radius:7px;background:var(--vsp-chip);overflow:hidden}
+.fc-track b{position:absolute;inset:0 auto 0 0;border-radius:inherit;transform-origin:left;animation:fc-grow .8s var(--vsp-spring) both}
+.fc-open{background:color-mix(in srgb,var(--vsp-accent) 22%,transparent)}
+.fc-weighted{background:linear-gradient(90deg,#7c5cff,#4124fb);box-shadow:0 2px 8px -3px rgb(65 36 251 / .5)}
+@keyframes fc-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fc-figs{display:flex;flex-direction:column;align-items:flex-end}
+.fc-figs strong{font-family:var(--vsp-font-display);font-size:15px;font-weight:600;color:var(--vsp-ink)}
+.fc-figs small{font-size:11.5px;color:var(--vsp-caption)}
+.fc-chance{margin-left:auto;font-weight:600;color:var(--vsp-ink)}
+.src-name{display:inline-flex;align-items:center;gap:9px;font-size:13px}
+.src-name.small{gap:6px;font-size:12.5px}
+/* Sources: two tables on one set of columns */
+.src-table{table-layout:fixed;width:100%}
+.src-col-n{width:84px}
+.src-col-rate{width:150px}
+.src-col-value{width:230px}
+.src-table td{height:52px}
+.src-name strong{font-weight:600;color:var(--vsp-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src-name{max-width:100%}
+.src-value{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.src-value strong{flex:none;min-width:72px;text-align:right;font-weight:600;color:var(--vsp-ink)}
+.src-track{position:relative;flex:1;height:8px;border-radius:4px;background:var(--vsp-chip);overflow:hidden}
+.src-track b{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:linear-gradient(90deg,#7c5cff,#4124fb);transform-origin:left;animation:fc-grow .8s var(--vsp-spring) both}
+@media (max-width:760px){.fc-stages li{grid-template-columns:1fr;gap:6px}.fc-figs{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.fc-track b{animation:none}}
+
+/* ── Sidebar: alert counts and the invite row ── */
+.c-nav-count[data-alert]{background:#dc2626!important;color:#fff!important}
+.c-side-foot{display:flex;flex-direction:column;gap:6px}
+.c-side-invite{color:var(--vsp-caption)}
+.c-side-invite:hover{color:var(--vsp-ink)}
+
+/* ── Star: a toggle in the lead panel, a small gold mark wherever the lead is listed ── */
+.lead-star{margin-left:5px;color:#f59e0b;font-size:.9em}
+.sheet-star{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--vsp-border);background:var(--vsp-panel);cursor:pointer;transition:background .2s,border-color .2s,transform .35s var(--vsp-press)}
+.sheet-star svg{fill:none;stroke:var(--vsp-caption);stroke-width:1.8;stroke-linejoin:round;transition:fill .2s,stroke .2s,transform .4s var(--vsp-press)}
+.sheet-star:hover:not(:disabled){border-color:#f59e0b}
+.sheet-star:hover:not(:disabled) svg{stroke:#f59e0b;transform:rotate(-12deg) scale(1.1)}
+.sheet-star[aria-pressed=true]{background:#fef3c7;border-color:#fcd34d}
+.sheet-star[aria-pressed=true] svg{fill:#f59e0b;stroke:#f59e0b;animation:star-pop .5s var(--vsp-press)}
+.sheet-star:active:not(:disabled){transform:scale(.9)}
+@keyframes star-pop{0%{transform:scale(.5) rotate(-30deg)}60%{transform:scale(1.25)}100%{transform:none}}
+/* Priority and owner in the panel head open a menu; the chip is the trigger, without the toolbar pill frame. */
+.c-shell .sheet-pick .c-pill-trigger{height:auto;min-height:0;padding:0;border:0;background:none;box-shadow:none}
+.c-shell .sheet-pick .c-pill-trigger:hover{box-shadow:none}
+.sheet-pick .c-pill-hit{display:inline-flex;align-items:center;gap:2px;padding:0}
+.sheet-pick .c-pill-chev{margin-left:-2px;opacity:.5}
+.sheet-pick .c-pill-trigger:hover .sheet-tag{filter:brightness(.96)}
+@media (prefers-reduced-motion:reduce){.sheet-star svg{animation:none!important}}
+
+/* Insight tables: names and bars read from the left, figures from the right (cells marked .num). */
+.c-shell .c-table.ins-table th:not(.num):not(#vsp),.c-shell .c-table.ins-table td:not(.num):not(#vsp){text-align:left}
+.c-shell .c-table.ins-table td{vertical-align:middle}
+
+:root[data-theme=dark] .up-due[data-tone=bad]{background:rgb(220 38 38 / .16);color:#fca5a5}
+:root[data-theme=dark] .up-due[data-tone=warn]{background:rgb(217 119 6 / .16);color:#fcd34d}
+:root[data-theme=dark] .sheet-star[aria-pressed=true]{background:rgb(245 158 11 / .16);border-color:rgb(245 158 11 / .5)}

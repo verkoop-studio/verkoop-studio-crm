@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ARRIVE, GROW } from "./morph";
-import { Check, ChevronDown, ChevronLeft, Search } from "./icons";
+import { Check, ChevronDown, ChevronLeft, Search, UserPlus } from "./icons";
 import { NAV_ICONS } from "./nav-icons";
 import { Avatar } from "./avatar";
 import { AccountMenu } from "./account-menu";
@@ -18,15 +18,36 @@ import { DockLens, useDock } from "@/components/bencho/dock";
  */
 
 export type NavPage = { id: string; label: string; hint: string; to: NavPath };
-export type NavPath = "/dashboard" | "/leads" | "/documents" | "/settings" | "/prospectflow" | "/import";
+export type NavPath =
+  | "/dashboard"
+  | "/coming-up"
+  | "/leads"
+  | "/documents"
+  | "/activities"
+  | "/team"
+  | "/forecast"
+  | "/sources"
+  | "/settings"
+  | "/prospectflow"
+  | "/import";
 
 export const GROUPS: readonly { label: string; pages: readonly NavPage[] }[] = [
   {
     label: "Sales",
     pages: [
       { id: "dashboard", label: "Dashboard", hint: "Pipeline, inflow and what to do today.", to: "/dashboard" },
+      { id: "coming-up", label: "Coming up", hint: "Next steps by the day they are due.", to: "/coming-up" },
       { id: "leads", label: "Leads", hint: "Every lead, its stage and its owner.", to: "/leads" },
       { id: "documents", label: "Documents", hint: "Quotes and contracts.", to: "/documents" },
+    ],
+  },
+  {
+    label: "Insights",
+    pages: [
+      { id: "activities", label: "Activities", hint: "Every call, email and meeting logged.", to: "/activities" },
+      { id: "team", label: "Team", hint: "Who works which leads, and what they won.", to: "/team" },
+      { id: "forecast", label: "Forecast", hint: "The pipeline weighted by stage.", to: "/forecast" },
+      { id: "sources", label: "Sources", hint: "Where leads come from and how they end.", to: "/sources" },
     ],
   },
   {
@@ -43,6 +64,9 @@ export const MORE_PAGES: readonly NavPage[] = [
 
 export type SidebarCompany = { id: string; name: string; role: string | null };
 export type SidebarUser = { displayName: string; email: string; avatar?: string | null; role: string };
+
+/** Pages whose count is something to act on: drawn red, not grey. */
+const ALERT_BADGES = new Set(["coming-up"]);
 
 const SPRING = { type: "spring" as const, stiffness: 500, damping: 38, mass: 0.7 };
 /* the menu's reveal: a clip that opens away from the control, reaching past the box so the shadow is not cut */
@@ -62,6 +86,7 @@ export function Sidebar({
   onSearch,
   onSignOut,
   badges = {},
+  onInvite,
 }: {
   view: string;
   navigate: (page: NavPage) => void;
@@ -75,6 +100,7 @@ export function Sidebar({
   onSearch: () => void;
   onSignOut: () => void;
   badges?: Record<string, number | undefined>;
+  onInvite?: () => void;
 }) {
   const still = useReducedMotion() ?? false;
   const [switcher, setSwitcher] = useState(false);
@@ -227,7 +253,11 @@ export function Sidebar({
                     {Icon && <Icon />}
                   </span>
                   <span className="c-nav-text">{p.label}</span>
-                  {badge != null && badge > 0 && <span className="c-nav-count bn-dock-ride">{badge}</span>}
+                  {badge != null && badge > 0 && (
+                    <span className="c-nav-count bn-dock-ride" data-alert={ALERT_BADGES.has(p.id) || undefined}>
+                      {badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -236,6 +266,14 @@ export function Sidebar({
       </nav>
 
       <div className="c-side-foot">
+        {onInvite && (
+          <button type="button" className="c-nav-item c-side-invite" onClick={onInvite} data-tip={collapsed ? "Invite teammates" : undefined}>
+            <span className="c-nav-icon" aria-hidden="true">
+              <UserPlus size={14} />
+            </span>
+            <span className="c-nav-text">Invite teammates</span>
+          </button>
+        )}
         <AccountMenu
           user={user}
           rail={collapsed}

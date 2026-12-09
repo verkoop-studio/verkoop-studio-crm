@@ -1,5 +1,6 @@
+import { usePipelineLeads } from "@/hooks/use-pipeline-leads";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getCompanyId, switchCompany } from "@/lib/company-context";
@@ -27,16 +28,31 @@ const RAIL_KEY = "crm-sidebar-rail";
 function viewOf(pathname: string) {
   const first = pathname.split("/")[1] ?? "";
   if (first === "prospectflow" || first === "import") return "leads";
-  if (first === "team" || first === "connect") return "settings";
+  if (first === "connect") return "settings";
   return first;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const leadCount = useLeadCount();
   const pending = usePendingRequests();
+  const overdue = useOverdueSteps();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // The page on screen lags the one clicked while its code loads. Until it
+  // catches up the panel shows a placeholder, never the page you just left.
+  const shown = useRouterState({
+    select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname,
+  });
+  const loading = pathname !== shown;
+  // A page that is ready within a blink swaps straight in, with no flash.
+  const [arriving, setArriving] = useState(false);
+  useEffect(() => {
+    if (!loading) return setArriving(false);
+    const wait = window.setTimeout(() => setArriving(true), 90);
+    return () => window.clearTimeout(wait);
+  }, [loading]);
   const { data: user } = useCurrentUser();
   const { data: companies = [] } = useCompanies();
 
@@ -62,6 +78,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
   // The drawer closes whenever the page changes.
   useEffect(() => setDrawer(false), [pathname]);
+
+  // Fetch every page's code once the first one is up, so a click on the
+  // sidebar has nothing left to download.
+  useEffect(() => {
+    const warm = () => {
+      for (const to of ["/dashboard", "/coming-up", "/leads", "/documents", "/activities", "/team", "/forecast", "/sources", "/settings", "/prospectflow", "/import"])
+        void router.preloadRoute({ to }).catch(() => undefined);
+    };
+    const idle = window.requestIdleCallback?.(warm) ?? window.setTimeout(warm, 600);
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, [router]);
 
   const openSearch = useCallback(() => setSearch(true), []);
   useCommandHotkey(openSearch);
@@ -134,7 +164,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         onSwitch={switchTo}
         onSearch={openSearch}
         onSignOut={() => void signOut()}
-        badges={{ leads: leadCount ?? undefined, settings: pending || undefined }}
+        badges={{ "coming-up": overdue || undefined, leads: leadCount ?? undefined, settings: pending || undefined }}
+        onInvite={() => void router.navigate({ to: "/settings", search: { tab: "team" } })}
       />
       {drawer && <button type="button" className="c-scrim" aria-label="Close menu" onClick={() => setDrawer(false)} />}
       <div className="c-main">
@@ -153,7 +184,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main key={pathname} className="c-page">{children}</main>
+        <main key={loading && arriving ? `to:${pathname}` : shown} className="c-page">
+          {loading && arriving ? <PagePlaceholder /> : children}
+        </main>
       </div>
       <CommandPalette
         open={search}
@@ -203,4 +236,31 @@ function usePendingRequests() {
     },
   });
   return data;
+}
+
+/** Stands in for a page whose code is still on its way. */
+function PagePlaceholder() {
+  return (
+    <div role="status" aria-label="Loading" style={{ display: "grid", gap: 18 }}>
+      <span className="sk sk-title" />
+      <span className="sk sk-line short" />
+      <span className="sk" style={{ height: 96, borderRadius: 14 }} />
+      <span className="sk" style={{ height: 260, borderRadius: 14, animationDelay: "80ms" }} />
+    </div>
+  );
+}
+
+/** Open leads whose next step is past its day: the red count on Coming up. Reads the shared leads cache. */
+function useOverdueSteps() {
+  const { data = [] } = usePipelineLeads();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const cutoff = today.getTime();
+  return data.filter(
+    (lead) =>
+      lead.next_step_at &&
+      lead.stage !== "won" &&
+      lead.stage !== "lost" &&
+      new Date(`${lead.next_step_at.slice(0, 10)}T00:00:00`).getTime() < cutoff,
+  ).length;
 }

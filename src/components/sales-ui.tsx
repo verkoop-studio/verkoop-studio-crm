@@ -60,15 +60,12 @@ export function ChannelIcon({ source, size = 15 }: { source: string | null; size
   const mark = channelMark(source);
   if (BRANDED[source ?? ""])
     return (
-      <span role="img" aria-label={mark.label} className="c-brand mark" style={{ width: size + 10, height: size + 10 }}>
+      <span role="img" aria-label={mark.label} className="ch-tile" style={{ width: size + 13, height: size + 13 }}>
         <PlatformMark name={BRANDED[source ?? ""]!} size={size} />
       </span>
     );
   return (
-    <span
-      title={mark.label}
-      className="flex size-7 shrink-0 items-center justify-center rounded-chip bg-wash"
-    >
+    <span title={mark.label} className="ch-tile" style={{ width: size + 13, height: size + 13 }}>
       <svg
         width={size}
         height={size}

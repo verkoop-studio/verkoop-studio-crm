@@ -15,9 +15,9 @@ export async function finishInvitation(
   progress: InvitationProgress,
   companyToken?: string,
 ) {
-  if (!token) throw new Error("Open de volledige uitnodigingslink van je beheerder.");
-  if (password.length < 8 || password !== confirmation) {
-    throw new Error("Gebruik minstens 8 tekens en vul tweemaal hetzelfde wachtwoord in.");
+  if (!token) throw new Error("Open the full link from your invitation email.");
+  if (password.length < 12 || password !== confirmation) {
+    throw new Error("Use at least 12 characters and type the same password twice.");
   }
   // Remember only which authenticated user verified this link, never the invite token.
   // This allows retrying after a network/password-policy error or a page reload.
@@ -34,11 +34,11 @@ export async function finishInvitation(
           error.name === "AuthRetryableFetchError")
       ) {
         throw new Error(
-          "De verbinding is tijdelijk niet beschikbaar. Probeer dezelfde link opnieuw.",
+          "The connection dropped. Open the same link again.",
         );
       }
       throw new Error(
-        "Deze uitnodiging is verlopen, ongeldig of al gebruikt. Vraag je beheerder om een nieuwe link. Heb je al een wachtwoord ingesteld? Meld je dan aan.",
+        "This invitation has expired or was already used. Ask your admin for a new link, or sign in if you already set a password.",
       );
     }
     userId = data.user.id;
@@ -47,7 +47,7 @@ export async function finishInvitation(
   const { data: auth, error: authError } = await client.auth.getUser();
   if (authError || auth.user?.id !== userId) {
     throw new Error(
-      "Je aanmeldsessie is gewijzigd of verlopen. Meld je aan met je eigen account of vraag je beheerder om hulp.",
+      "Your session changed or expired. Sign in with your own account, or ask your admin.",
     );
   }
   if (companyToken) {
@@ -55,10 +55,10 @@ export async function finishInvitation(
     if (error) throw new Error(error.message);
   }
   const { data: roles, error: roleError } = await client.rpc("list_my_companies");
-  if (roleError) throw new Error("Je toegang kon niet worden gecontroleerd. Probeer opnieuw.");
+  if (roleError) throw new Error("We could not check your access. Try again.");
   if (!roles?.length)
     throw new Error(
-      "Deze uitnodiging geeft geen CRM-toegang meer. Neem contact op met je beheerder.",
+      "This invitation no longer gives access. Ask your admin.",
     );
   const { error: passwordError } = await client.auth.updateUser({ password });
   if (passwordError) throw new Error(passwordError.message);

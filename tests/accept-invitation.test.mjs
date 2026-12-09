@@ -52,13 +52,13 @@ test("bad confirmation and short password do not consume token", async () => {
   const f = fixture();
   await assert.rejects(
     finishInvitation(f.client, "token", password, "different", f.progress),
-    /hetzelfde/,
+    /same password/,
   );
   await assert.rejects(
     finishInvitation(f.client, "token", "short", "short", f.progress),
-    /8 tekens/,
+    /12 characters/,
   );
-  await assert.rejects(finishInvitation(f.client, "", password, password, f.progress), /volledige/);
+  await assert.rejects(finishInvitation(f.client, "", password, password, f.progress), /full link/);
   assert.equal(f.calls.length, 0);
 });
 test("password failure can be retried after reload without reusing one-time token", async () => {
@@ -89,32 +89,32 @@ test("resuming with another signed-in account never changes its password", async
   await assert.rejects(run(f));
   f.state.userId = "another-user";
   f.state.passwordError = null;
-  await assert.rejects(run(f), /sessie/);
+  await assert.rejects(run(f), /session/);
   assert.equal(f.calls.filter((c) => c[0] === "password").length, 1);
 });
 test("expired or used links show actionable error without setting password", async () => {
   const f = fixture();
   f.state.verifyError = { message: "expired", status: 403 };
-  await assert.rejects(run(f), /verlopen/);
+  await assert.rejects(run(f), /expired/);
   assert.equal(f.calls.length, 1);
   assert.equal(f.values.size, 0);
 });
 test("network failure does not tell user their invitation expired", async () => {
   const f = fixture();
   f.state.verifyError = { message: "offline", name: "AuthRetryableFetchError", status: 0 };
-  await assert.rejects(run(f), /verbinding/);
+  await assert.rejects(run(f), /connection/);
   assert.equal(f.values.size, 0);
 });
 test("revoked access cannot finish onboarding even with verified token", async () => {
   const f = fixture();
   f.state.roles = [];
-  await assert.rejects(run(f), /geen CRM-toegang/);
+  await assert.rejects(run(f), /no longer gives access/);
   assert.equal(f.calls.filter((c) => c[0] === "password").length, 0);
 });
 test("temporary role lookup failure can be retried without consuming token twice", async () => {
   const f = fixture();
   f.state.roleError = { message: "offline" };
-  await assert.rejects(run(f), /gecontroleerd/);
+  await assert.rejects(run(f), /check your access/);
   f.state.roleError = null;
   await run(f);
   assert.equal(f.calls.filter((c) => c[0] === "verify").length, 1);

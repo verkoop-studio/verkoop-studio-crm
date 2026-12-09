@@ -2,17 +2,28 @@ import { rememberCompany, resetCompanyContext } from "@/lib/company-context";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { motion, useReducedMotion } from "motion/react";
 import { supabase, isDatabaseConfigured } from "@/integrations/supabase/client";
 import { finishInvitation, type InvitationProgress } from "@/lib/accept-invitation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AuthPage, AuthHead } from "@/components/auth/auth-page";
+import { PageLoader } from "@/components/auth/page-loader";
+import {
+  EMAIL_PATTERN,
+  EyeButton,
+  PASSWORD_MIN,
+  PASSWORD_SHORT,
+  PasswordMeter,
+  RoleChip,
+  roleLabel,
+} from "@/components/auth/auth-parts";
+import { Field } from "@/components/bencho/field";
+import { Check } from "@/components/kit/icons";
 
 export const Route = createFileRoute("/accept-invite")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Uitnodiging accepteren | Sales CRM" },
+      { title: "Accept invitation | Sales CRM" },
       { name: "referrer", content: "no-referrer" },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -20,26 +31,40 @@ export const Route = createFileRoute("/accept-invite")({
   component: AcceptInvite,
 });
 
+/** Who sent the invitation, to which company, as what: read from the link when it carries them. */
+type Invitation = { by?: string | undefined; company?: string | undefined; role?: string | undefined };
+type Joined = { company: string; role?: string | undefined };
+
 function AcceptInvite() {
   const [token, setToken] = useState("");
   const [companyToken, setCompanyToken] = useState("");
+  const [invitation, setInvitation] = useState<Invitation>({});
   const [existingAccount, setExistingAccount] = useState(false);
   const newAccount = Boolean(token) && !existingAccount;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [shown, setShown] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [currentEmail, setCurrentEmail] = useState<string>();
   const [ready, setReady] = useState(false);
+  const [joined, setJoined] = useState<Joined>();
   const memory = useRef(new Map<string, string>());
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const still = useReducedMotion() ?? false;
 
   useEffect(() => {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     setToken(fragment.get("token_hash") ?? "");
     setCompanyToken(fragment.get("company_invite") ?? "");
+    const clean = (value: string | null) => value?.trim().slice(0, 120) || undefined;
+    setInvitation({
+      by: clean(fragment.get("invited_by")),
+      company: clean(fragment.get("company")),
+      role: roleLabel(fragment.get("role")),
+    });
     resetCompanyContext();
     setReady(true);
     if (isDatabaseConfigured) {
@@ -50,12 +75,16 @@ function AcceptInvite() {
   async function accept(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
-    if (newAccount && (password.length < 8 || password !== confirm)) {
-      setError("Gebruik minstens 8 tekens en vul tweemaal hetzelfde wachtwoord in.");
-      return;
+    setError("");
+    if (newAccount) {
+      if (password.length < PASSWORD_MIN) return setError(PASSWORD_SHORT);
+      if (password !== confirm) return setError("The passwords don't match.");
+    } else if (!currentEmail) {
+      if (!EMAIL_PATTERN.test(email.trim()))
+        return setError("Enter the email the invitation was sent to.");
+      if (!password) return setError("Enter your password.");
     }
     setBusy(true);
-    setError("");
     try {
       const progress: InvitationProgress = {
         getItem: (key) => {
@@ -96,28 +125,41 @@ function AcceptInvite() {
           email: email.trim(),
           password,
         });
-        if (signInError) throw signInError;
+        if (signInError) {
+          throw new Error(
+            signInError.message === "Invalid login credentials"
+              ? "That email and password don't match."
+              : signInError.message,
+          );
+        }
       }
+      let companyId: string | undefined;
       if (companyToken) {
-        const { data: companyId, error: joinError } = await supabase.rpc(
-          "accept_company_invitation",
-          { _token: companyToken },
-        );
+        const { data, error: joinError } = await supabase.rpc("accept_company_invitation", {
+          _token: companyToken,
+        });
         if (joinError) throw new Error(joinError.message);
-        const { data } = await supabase.auth.getUser();
-        if (!data.user) throw new Error("Meld je opnieuw aan.");
-        rememberCompany(data.user.id, companyId);
+        const { data: auth } = await supabase.auth.getUser();
+        if (!auth.user) throw new Error("Sign in again.");
+        rememberCompany(auth.user.id, data);
+        companyId = data;
       }
       window.history.replaceState(null, "", window.location.pathname);
       setPassword("");
       setConfirm("");
       queryClient.clear();
-      await navigate({ to: "/dashboard", replace: true });
+      // What you joined, for the ready screen: read back from your own access, not from the link.
+      const { data: companies } = await supabase.rpc("list_my_companies");
+      const company = companies?.find((c) => c.id === companyId) ?? companies?.[0];
+      setJoined({
+        company: company?.name ?? invitation.company ?? "Your company",
+        role: roleLabel(company?.role) ?? invitation.role,
+      });
     } catch (err) {
       setError(
-        err instanceof Error
+        err instanceof Error && err.message
           ? err.message
-          : "Uitnodiging accepteren is niet gelukt. Probeer opnieuw.",
+          : "The invitation couldn't be accepted. Try again.",
       );
     } finally {
       // Verification may switch identities even when the password step needs a retry.
@@ -126,84 +168,151 @@ function AcceptInvite() {
     }
   }
 
+  if (!ready) return <PageLoader label="Opening your invitation" />;
+
+  if (joined) {
+    const initial = joined.company.trim().charAt(0).toUpperCase() || "S";
+    return (
+      <AuthPage>
+        <div className="account-form">
+          <AuthHead title="You're in" />
+          <div className="bw-ready">
+            <div className="bw-ready-hero">
+              <span className="bw-ready-logo" aria-hidden="true">
+                {initial}
+                <span className="bw-ready-tick">
+                  <Check size={14} />
+                </span>
+              </span>
+              <div className="bw-ready-say">
+                {joined.role && <span className="bw-ready-eyebrow">{joined.role}</span>}
+                <h3>{joined.company}</h3>
+                <p>{joined.role ? `You joined as ${joined.role.toLowerCase()}.` : "You joined the team."}</p>
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="c-button primary full-width"
+            onClick={() => navigate({ to: "/leads", replace: true })}
+          >
+            Start here
+          </button>
+        </div>
+      </AuthPage>
+    );
+  }
+
+  if (!isDatabaseConfigured || (!token && !companyToken))
+    return (
+      <AuthPage>
+        <div className="account-form">
+          <AuthHead
+            title={isDatabaseConfigured ? "This link is incomplete" : "Not set up yet"}
+            intro={
+              isDatabaseConfigured
+                ? "Open the full link from your invitation email."
+                : "This workspace has no database yet. Contact your admin."
+            }
+          />
+          <div className="auth-links">
+            <Link to="/auth" className="auth-text-button">
+              Go to sign in
+            </Link>
+          </div>
+        </div>
+      </AuthPage>
+    );
+
+  const { by, company, role } = invitation;
+  const instruction = newAccount
+    ? "Choose a password to accept."
+    : currentEmail
+      ? ""
+      : "Sign in with the email the invitation was sent to.";
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-secondary p-6">
-      <div className="w-full max-w-md space-y-5 rounded-2xl border bg-card p-8 shadow-sm">
-        <h1 className="text-2xl">Welkom bij Sales CRM</h1>
-        <p className="text-sm text-muted-foreground">
-          {newAccount
-            ? "Kies je eigen wachtwoord om de uitnodiging te accepteren."
-            : "Accepteer de uitnodiging om dit bedrijf aan je CRM toe te voegen. Meld je aan met het e-mailadres waarop je bent uitgenodigd."}
-        </p>
-        {!ready ? (
-          <p role="status">Uitnodiging laden…</p>
-        ) : !isDatabaseConfigured ? (
-          <p role="alert">De CRM is nog niet geconfigureerd. Neem contact op met je beheerder.</p>
-        ) : !token && !companyToken ? (
-          <p role="alert">
-            De uitnodigingslink is onvolledig. Open de volledige link die je beheerder heeft
-            doorgestuurd.
-          </p>
-        ) : (
-          <form onSubmit={accept} className="space-y-4">
+    <AuthPage fine={<>This link is personal. Don't forward it.</>}>
+      <form className="account-form" onSubmit={accept} noValidate>
+        <AuthHead
+          key={`head-${newAccount}`}
+          title={company ? `Join ${company}` : "Accept your invitation"}
+          intro={
+            <>
+              {by ? <><strong>{by}</strong> invited you</> : "You're invited"}
+              {company ? <> to <strong>{company}</strong></> : null}
+              {role ? <> as <RoleChip>{role}</RoleChip></> : null}
+              {"."}
+              {instruction ? ` ${instruction}` : null}
+            </>
+          }
+        />
+        <motion.div layout={!still} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }} className="ob-card auth-card">
+          <div key={`fields-${newAccount}`} className="auth-fields">
             {currentEmail && (
-              <p className="text-sm text-muted-foreground">
-                Je bent aangemeld als {currentEmail}.{" "}
+              <p className="auth-note">
+                Signed in as <strong>{currentEmail}</strong>.{" "}
                 {newAccount
-                  ? "Bij accepteren schakel je over naar het uitgenodigde account."
-                  : "Je bestaande bedrijven blijven beschikbaar."}
+                  ? "Accepting switches to the invited account."
+                  : "Your other companies stay available."}
               </p>
             )}
             {!newAccount && !currentEmail && (
-              <div className="space-y-2">
-                <Label htmlFor="invite-email">E-mailadres</Label>
-                <Input
-                  id="invite-email"
+              <Field label="Email">
+                <input
+                  name="email"
                   type="email"
                   autoComplete="email"
                   required
+                  maxLength={254}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={busy}
+                  spellCheck={false}
                 />
-              </div>
+              </Field>
             )}
             {(newAccount || !currentEmail) && (
-              <div className="space-y-2">
-                <Label htmlFor="invite-password">
-                  {newAccount ? "Nieuw wachtwoord" : "Wachtwoord"}
-                </Label>
-                <Input
-                  id="invite-password"
-                  type="password"
+              <Field
+                label={newAccount ? "New password" : "Password"}
+                after={<EyeButton shown={shown} onToggle={() => setShown(!shown)} />}
+              >
+                <input
+                  name="password"
+                  type={shown ? "text" : "password"}
                   autoComplete={newAccount ? "new-password" : "current-password"}
-                  minLength={newAccount ? 8 : 1}
                   required
+                  minLength={newAccount ? PASSWORD_MIN : undefined}
+                  maxLength={128}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={busy}
+                  aria-describedby={newAccount ? "invite-password-hint" : undefined}
                 />
-              </div>
+              </Field>
             )}
             {newAccount && (
-              <div className="space-y-2">
-                <Label htmlFor="invite-confirm">Herhaal wachtwoord</Label>
-                <Input
-                  id="invite-confirm"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  required
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  disabled={busy}
-                />
-              </div>
+              <>
+                <PasswordMeter value={password} id="invite-password-hint" />
+                <Field label="Repeat password">
+                  <input
+                    name="confirm"
+                    type={shown ? "text" : "password"}
+                    autoComplete="new-password"
+                    required
+                    minLength={PASSWORD_MIN}
+                    maxLength={128}
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    disabled={busy}
+                  />
+                </Field>
+              </>
             )}
             {!newAccount && currentEmail && (
-              <Button
+              <button
                 type="button"
-                variant="outline"
+                className="c-button full-width"
                 disabled={busy}
                 onClick={async () => {
                   await supabase.auth.signOut();
@@ -211,38 +320,45 @@ function AcceptInvite() {
                   setCurrentEmail(undefined);
                 }}
               >
-                Met een ander account aanmelden
-              </Button>
+                Use a different account
+              </button>
             )}
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p className="auth-error" role="alert">
                 {error}
               </p>
             )}
-            <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Bezig…" : "Uitnodiging accepteren"}
-            </Button>
-          </form>
-        )}
-        {companyToken && token && !existingAccount ? (
-          <Button
-            variant="link"
-            disabled={busy}
-            onClick={() => {
-              setExistingAccount(true);
-              setPassword("");
-              setConfirm("");
-              setError("");
-            }}
-          >
-            Ik heb al een account
-          </Button>
-        ) : (
-          <Link to="/auth" className="block text-sm text-primary underline">
-            Naar aanmelden
-          </Link>
-        )}
-      </div>
-    </main>
+            <button type="submit" className="c-button primary full-width" disabled={busy}>
+              {busy ? "Joining…" : "Accept invitation"}
+            </button>
+          </div>
+        </motion.div>
+        <div className="auth-links">
+          {companyToken && token && !existingAccount ? (
+            <button
+              type="button"
+              className="auth-text-button"
+              disabled={busy}
+              onClick={() => {
+                setExistingAccount(true);
+                setPassword("");
+                setConfirm("");
+                setError("");
+              }}
+            >
+              I already have an account
+            </button>
+          ) : !newAccount && !currentEmail ? (
+            <Link to="/auth" className="auth-text-button">
+              Forgot your password?
+            </Link>
+          ) : (
+            <Link to="/auth" className="auth-text-button">
+              Go to sign in
+            </Link>
+          )}
+        </div>
+      </form>
+    </AuthPage>
   );
 }

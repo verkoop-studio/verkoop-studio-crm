@@ -1,4 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Kpi as DashKpi, kpiCols } from "@/components/kit/ui";
+import { StackedBars, type StackPoint, type StackSeries } from "@/components/bencho/stacked-bars";
+import { ContextMeter, type MeterPart } from "@/components/bencho/context-meter";
+import { ArrowRight } from "@/components/kit/icons";
+import { SOURCES } from "@/lib/sales";
 import { useState } from "react";
 import { addWeeks, format, startOfWeek } from "date-fns";
 import { usePipelineLeads, type Lead } from "@/hooks/use-pipeline-leads";
@@ -40,9 +45,30 @@ function Dashboard() {
 
   if (isPending) {
     return (
-      <p role="status" className="py-10 text-[13px] text-body-quiet">
-        Loading dashboard…
-      </p>
+      <div className="c-page-stack" role="status" aria-label="Loading dashboard">
+        <span className="sk sk-title" />
+        <div className="c-kpis cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="c-kpi sk-kpi">
+              <span className="sk sk-line" />
+              <span className="sk sk-figure" />
+              <span className="sk sk-line short" />
+            </div>
+          ))}
+        </div>
+        <div className="c-grid two">
+          <div className="c-card sk-chart">
+            {[40, 64, 52, 80, 58, 72, 90, 36].map((h, i) => (
+              <span key={i} className="sk sk-bar" style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }} />
+            ))}
+          </div>
+          <div className="c-card sk-chart sk-rows">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className="sk sk-line" style={{ animationDelay: `${i * 60}ms` }} />
+            ))}
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -124,251 +150,174 @@ function Dashboard() {
 
   const refreshedMinutes = Math.max(0, Math.round((now - dataUpdatedAt) / 60_000));
 
+  // Weekly inflow, stacked by the channel each lead came in through.
+  const channels = SOURCES.map((source) => source.value);
+  const inflow: StackPoint[] = weeks.map((week, i) => ({
+    key: week.start.toISOString(),
+    label: `Week of ${format(week.start, "d MMM")}`,
+    partial: i === 7,
+    values: channels.map(
+      (channel) =>
+        leads.filter((lead) => {
+          const created = new Date(lead.created_at).getTime();
+          return (
+            lead.source === channel &&
+            created >= week.start.getTime() &&
+            created < addWeeks(week.start, 1).getTime() &&
+            created <= now
+          );
+        }).length,
+    ),
+  }));
+  // The chart's own series palette, in a fixed order: the channel icon colours are three greys.
+  const series: StackSeries[] = SOURCES.map((source) => ({ name: source.label }));
+
+  const byStage: MeterPart[] = PIPELINE_STEPS.map((step) => ({
+    id: step,
+    name: STAGE_META[step].short,
+    value: open.filter((lead) => lead.stage === step).reduce((sum, lead) => sum + (lead.value_estimate ?? 0), 0),
+  })).filter((part) => part.value > 0);
+
+  const closedRecent = closed.filter((l) => daysSince(l.updated_at ?? l.created_at, now)! <= 90);
+  const winRate = closedRecent.length ? closedRecent.filter((l) => l.stage === "won").length / closedRecent.length : null;
+  const top = todos.filter((todo) => todo.count > 0).sort((x, y) => y.count - x.count)[0];
+
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="c-page-stack">
       {isError && <RefreshFailed onRetry={() => void refetch()} />}
-      {/*
-       * The canvas gives this screen no visible title — it opens straight on
-       * its controls — but a page still needs a heading to be navigable by
-       * anything other than sight. Hidden, so the drawing is unchanged and
-       * the document still has a top to it.
-       */}
-      <h1 className="sr-only">Dashboard</h1>
-      {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Segmented<Who>
-          label="Which leads"
-          value={who}
-          onChange={setWho}
-          options={[
-            { value: "all", label: "Everyone" },
-            { value: "mine", label: "Mine" },
-          ]}
-        />
-        <button
-          type="button"
-          disabled={isFetching}
-          onClick={() => refetch()}
-          className="flex min-h-10 items-center gap-2 rounded-control border border-border bg-panel px-[13px] py-2.5 text-[13px] font-medium text-body disabled:opacity-60"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 11A8 8 0 0 0 6.3 6.3L3 9.5" />
-            <path d="M3 4v5.5h5.5" />
-            <path d="M4 13a8 8 0 0 0 13.7 4.7L21 14.5" />
-            <path d="M21 20v-5.5h-5.5" />
-          </svg>
-          {isFetching
-            ? "Refreshing…"
-            : refreshedMinutes < 1
-              ? "Refreshed just now"
-              : `Refreshed ${refreshedMinutes} min ago`}
-        </button>
-        <Link
-          to="/leads"
-          className="ml-auto flex min-h-10 items-center gap-2 rounded-control bg-accent px-[15px] py-2.5 text-[13px] font-semibold text-white no-underline shadow-raised hover:bg-accent hover:text-white"
-          style={{ background: "var(--vsp-accent)" }}
-        >
-          Manage leads
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h13M13 6l6 6-6 6" />
-          </svg>
+      <header className="c-page-head">
+        <div>
+          <h1 className="c-page-title">Dashboard</h1>
+          <p className="c-page-sub">{`Updated ${refreshedMinutes === 0 ? "just now" : `${refreshedMinutes} min ago`}`}</p>
+        </div>
+        <div className="c-page-tools">
+          <Segmented<Who>
+            label="Which leads"
+            value={who}
+            onChange={setWho}
+            options={[
+              { value: "all", label: "Everyone" },
+              { value: "mine", label: "Mine" },
+            ]}
+          />
+          <button type="button" className="c-button" disabled={isFetching} onClick={() => void refetch()}>
+            {isFetching ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
+      </header>
+
+      {top && (
+        <Link to="/leads" search={top.search} className="dash-next">
+          <span className="dash-next-say">
+            <small>Next step</small>
+            <strong>{top.title}</strong>
+            <span>{top.note}</span>
+          </span>
+          <span className="dash-next-count">{top.count}</span>
+          <span className="dash-next-go">
+            Open
+            <ArrowRight size={14} aria-hidden="true" />
+          </span>
         </Link>
-      </div>
+      )}
 
-      {/* The four numbers. One panel, hairlines instead of gaps. */}
-      <Panel className="flex flex-wrap">
-        <Kpi label="New this week" value={String(thisWeek)} note={`${lastWeek} last full week`} />
-        <Kpi
-          label="Open pipeline (estimated)"
+      <section className={kpiCols(4)}>
+        <DashKpi
+          label="New this week"
+          value={String(thisWeek)}
+          vs={{ current: thisWeek, previous: lastWeek, days: 7 }}
+          spark={weeks.map((w) => w.count)}
+          sparkTip={(i) => `${weeks[i]?.count ?? 0} in the week of ${format(weeks[i]!.start, "d MMM")}`}
+        />
+        <DashKpi
+          label="Open pipeline"
+          tone="info"
           value={euro(pipeline)}
-          note={`${open.length} active · ${unvalued.length} not yet valued`}
+          hint={unvalued.length ? `${unvalued.length} without a value` : `${open.length} open leads`}
         />
-        <Kpi
+        <DashKpi
           label="Win rate"
-          value={closed.length ? `${Math.round((won.length / closed.length) * 100)}%` : "—"}
-          note={`${won.length} won / ${closed.length} closed`}
-          ink="var(--vsp-good-ink)"
+          tone={winRate == null ? "info" : "good"}
+          value={winRate == null ? "—" : `${Math.round(winRate * 100)}%`}
+          hint={`${won.length} won, last 90 days`}
         />
-        <Kpi
+        <DashKpi
           label="Needs follow-up"
+          tone={stale.length ? "bad" : "good"}
           value={String(stale.length)}
-          note="7+ days without contact"
-          ink="var(--vsp-bad-ink)"
+          hint="quiet for 7 days or more"
         />
-      </Panel>
+      </section>
 
-      {/* Inflow and where they are standing */}
-      <div className="flex flex-wrap items-stretch gap-3.5">
-        <Panel className="flex min-w-0 flex-[1_1_420px] flex-col">
-          <span className="flex flex-wrap items-baseline gap-2.5 px-[18px] pb-2.5 pt-4">
-            <span className="text-[15px] font-semibold tracking-normal">New leads per week</span>
-            <span className="ml-auto text-[12px] text-caption">last 8 weeks</span>
-          </span>
-
-          <div className="flex min-h-[180px] flex-1 items-end gap-2.5 px-[18px] pt-1.5">
-            {weeks.map((week, i) => {
-              const last = i === weeks.length - 1;
-              return (
-                <span
-                  key={week.start.toISOString()}
-                  className="flex min-w-0 flex-1 flex-col items-center gap-[7px]"
-                >
-                  <span
-                    className="text-[12px] font-semibold vsp-nums"
-                    style={{ color: last ? "var(--vsp-accent-ink)" : "var(--vsp-text)" }}
-                  >
-                    {week.count}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="w-full rounded-t-[5px]"
-                    style={{
-                      height: `${Math.round(26 + (week.count / peak) * 118)}px`,
-                      background: last ? "var(--vsp-bar-peak)" : "var(--vsp-bar-low)",
-                    }}
-                  />
-                </span>
-              );
-            })}
-          </div>
-          <div className="flex gap-2.5 px-[18px] pt-[7px]">
-            {weeks.map((week, i) => (
-              <span
-                key={week.start.toISOString()}
-                className="min-w-0 flex-1 text-center text-[11px] text-caption"
-              >
-                {/*
-                 * The month is named once and then only when it changes, the
-                 * way the canvas writes this axis: "15 Sep, 22, 29, 6 Oct".
-                 * Eight labels all carrying "Sep" is three times the ink for
-                 * the same information, and at a narrow width they collide.
-                 */}
-                {format(
-                  week.start,
-                  i === 0 || weeks[i - 1]?.start.getMonth() !== week.start.getMonth()
-                    ? "d MMM"
-                    : "d",
-                )}
-              </span>
-            ))}
-          </div>
-          <span className="mt-auto border-t border-hairline bg-panel-quiet px-[18px] py-3 text-[12px] text-body-quiet">
-            {`${thisWeek} this week, against ${lastWeek} the last full week.`}
-          </span>
-        </Panel>
-
-        <Panel className="flex min-w-0 flex-[1_1_320px] flex-col">
-          <span className="flex flex-wrap items-baseline gap-2.5 px-[18px] pb-3 pt-4">
-            <span className="text-[15px] font-semibold tracking-normal">
-              Where are your prospects?
-            </span>
-            <span className="ml-auto text-[12px] text-caption vsp-nums">{open.length} open</span>
-          </span>
-          {stages.map(({ step, label, count }, i) => (
-            <Link
-              key={step}
-              to="/prospectflow"
-              className="vsp-row flex items-center gap-3 border-t border-hairline px-[18px] py-2.5 no-underline"
-            >
-              <span className="w-[120px] shrink-0 truncate text-[13px] text-ink">{label}</span>
-              <span
-                aria-hidden="true"
-                className="h-2 min-w-0 flex-1 overflow-hidden rounded-[4px] bg-chip"
-              >
-                <span
-                  className="block h-full rounded-[4px]"
-                  style={{
-                    width: `${Math.round((count / stagePeak) * 100)}%`,
-                    background:
-                      i === 4
-                        ? "var(--vsp-stage-closing)"
-                        : i === 3
-                          ? "var(--vsp-accent-soft)"
-                          : "var(--vsp-stage-bar)",
-                  }}
-                />
-              </span>
-              <span className="w-[26px] shrink-0 text-right text-[13px] font-semibold text-ink vsp-nums">
-                {count}
-              </span>
-            </Link>
-          ))}
-          <span className="mt-auto border-t border-hairline bg-panel-quiet px-[18px] py-3 text-[12px] text-body-quiet">
-            Won and lost are not counted here.
-          </span>
-        </Panel>
+      <div className="c-grid two">
+        <StackedBars
+          title="Leads in"
+          unit="leads"
+          caption={`${thisWeek} this week`}
+          points={inflow}
+          series={series}
+          format={(n) => String(Math.round(n))}
+        />
+        {byStage.length ? (
+          <section className="c-card">
+            <div className="c-card-head">
+              <h2>Pipeline by stage</h2>
+            </div>
+            <ContextMeter label="Pipeline by stage" of="open pipeline" parts={byStage} format={(n) => euro(n)} />
+          </section>
+        ) : (
+          <section className="c-card">
+            <div className="c-card-head">
+              <h2>Pipeline by stage</h2>
+            </div>
+            <p className="c-empty-row">Add an estimated value to open leads to see where the money sits.</p>
+          </section>
+        )}
       </div>
 
-      {/* Next step */}
-      <div className="flex flex-wrap overflow-hidden rounded-panel bg-dark">
-        <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-[9px] px-[22px] py-5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-dark-muted">
-            Next step
-          </span>
-          <h2 className="m-0 text-balance text-[20px] font-bold tracking-normal text-white">
-            Keep things moving.
-          </h2>
-          <p className="m-0 text-[13px] leading-[1.6] text-dark-text">
-            Suggested from last contact, stage and value. None of it happens on its own: it is what
-            you could do today.
-          </p>
-        </div>
-        <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-[7px] p-4">
-          {todos.map((todo) => (
-            <Link
-              key={todo.key}
-              to="/leads"
-              search={{ ...todo.search, owner: who === "mine" ? "mine" : undefined }}
-              className="flex items-center gap-3 rounded-raised bg-dark-raised px-[13px] py-[11px] no-underline"
-            >
-              <span
-                aria-hidden="true"
-                className="flex size-[26px] shrink-0 items-center justify-center rounded-control bg-dark-raised-2"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--vsp-dark-bright)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d={todo.icon} />
-                </svg>
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[13px] font-semibold text-white">{todo.title}</span>
-                <span className="truncate text-[11px] text-dark-muted">{todo.note}</span>
-              </span>
-              <span className="shrink-0 rounded-full bg-dark-raised-2 px-[9px] py-[3px] text-[12px] font-semibold text-white vsp-nums">
-                {todo.count}
-              </span>
+      <div className="c-grid two">
+        <section className="c-card">
+          <div className="c-card-head">
+            <h2>Open leads by stage</h2>
+          </div>
+          <ul className="dash-stages">
+            {stages.map((stage, i) => (
+              <li key={stage.step}>
+                <Link to="/leads" search={{ stage: stage.step }}>
+                  <span>{stage.label}</span>
+                  <b style={{ width: `${(stage.count / stagePeak) * 100}%`, transitionDelay: `${i * 50}ms` }} />
+                  <em>{stage.count}</em>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="c-card">
+          <div className="c-card-head">
+            <h2>Gone quiet</h2>
+            <Link to="/leads" className="c-button quiet small">
+              See all
             </Link>
-          ))}
-        </div>
+          </div>
+          {stale.length ? (
+            <ul className="dash-quiet">
+              {[...stale]
+                .sort((x, y) => (daysSince(y.last_touch_at ?? y.created_at, now) ?? 0) - (daysSince(x.last_touch_at ?? x.created_at, now) ?? 0))
+                .slice(0, 5)
+                .map((lead) => (
+                  <li key={lead.id}>
+                    <Link to="/leads" search={{ lead: lead.id }}>
+                      <strong translate="no">{lead.company}</strong>
+                      <span>{STAGE_META[lead.stage as keyof typeof STAGE_META]?.short ?? lead.stage}</span>
+                      <em>{`${daysSince(lead.last_touch_at ?? lead.created_at, now) ?? 0} days`}</em>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className="c-empty-row">Every open lead was touched this week.</p>
+          )}
+        </section>
       </div>
     </div>
   );
@@ -379,24 +328,3 @@ function isStale(lead: Lead, now: number) {
   return days == null || days >= 7;
 }
 
-function Kpi({
-  label,
-  value,
-  note,
-  ink = "var(--vsp-ink)",
-}: {
-  label: string;
-  value: string;
-  note: string;
-  ink?: string;
-}) {
-  return (
-    <div className="flex min-h-24 min-w-0 flex-[1_1_200px] flex-col gap-[5px] border-b border-hairline px-[18px] py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
-      <span className="truncate text-[12px] text-body-quiet">{label}</span>
-      <span className="text-[24px] font-bold tracking-normal vsp-nums" style={{ color: ink }}>
-        {value}
-      </span>
-      <span className="text-[11px] text-caption">{note}</span>
-    </div>
-  );
-}

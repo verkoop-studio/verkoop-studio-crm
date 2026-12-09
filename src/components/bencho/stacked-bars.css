@@ -4,7 +4,7 @@
 
 .bn-stb{
  /* Bencho's Colour mode: cool at the foot of each stack, warming to the top */
- --stb-c1:#3d7bff;--stb-c2:#d77bf2;--stb-c3:#ff7a1a;--stb-c4:#ffbe1a;--stb-c5:#34c759;--stb-c6:#ffe23d;
+ --stb-c1:#3d7bff;--stb-c2:#d77bf2;--stb-c3:#ff7a1a;--stb-c4:#ffbe1a;--stb-c5:#34c759;--stb-c6:#0e7c86;
  --stb-soft:var(--bencho-ink-3);
  --stb-mute:var(--bencho-ink-4);
  --stb-w6:color-mix(in srgb,var(--bencho-fill-on) 6%,transparent);

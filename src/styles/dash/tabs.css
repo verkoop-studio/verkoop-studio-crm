@@ -26,3 +26,6 @@
  .c-tab{min-height:0;height:42px}
 }
 .c-tab:focus-visible{outline-offset:-3px;border-radius:6px}
+/* The tab row scrolls sideways, which clips anything outside it: keep the focus ring inside the tab, and only for keyboard focus. */
+.c-tabs .c-tab:focus-visible{outline-offset:-2px;border-radius:8px}
+.c-tabs .c-tab:focus:not(:focus-visible){outline:none}

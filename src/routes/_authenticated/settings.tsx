@@ -5,12 +5,13 @@ import { Field } from "@/components/bencho/field";
 import { SlideConfirm } from "@/components/bencho/slide-confirm";
 import { DEFAULT_THEMES, ThemeSelector } from "@/components/rare/theme-selector";
 import { Eye, EyeOff } from "@/components/kit/icons";
+import { Info } from "@/components/kit/info";
 import { applyTheme, readTheme } from "@/components/theme";
 import { Select } from "@/components/kit/select";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
+import { toast } from "@/components/rare/toast";
 import { supabase } from "@/integrations/supabase/client";
 import { getCompanyId } from "@/lib/company-context";
 import { useCompanies } from "@/hooks/use-companies";
@@ -148,8 +149,10 @@ function SettingsPage() {
         )}
         {tab === "team" && (
           <section className="set-card">
-            <GroupLabel first>People</GroupLabel>
-            <RolesRow />
+            <GroupLabel first>
+              People
+              <RolesInfo />
+            </GroupLabel>
             <PeopleRows isAdmin={isAdmin} meId={me?.id ?? null} />
             {isAdmin && pendingRequests.length > 0 && <PendingRow requests={pendingRequests} />}
             {isAdmin && <InviteRow />}
@@ -223,7 +226,7 @@ function YouRows() {
         <span className="set-role">{me?.roles.includes("admin") ? "Admin" : "Sales rep"}</span>
       </Row>
       <Row title="Password" note="At least 12 characters. 15 or more is stronger.">
-        <span className="set-password">
+        <span className="set-password c-field-row">
           <Field
             label="New password"
             after={
@@ -284,7 +287,7 @@ function YouRows() {
 function GroupLabel({ children, first = false }: { children: ReactNode; first?: boolean }) {
   return (
     <span
-      className={`px-[18px] pb-[9px] text-[11px] font-semibold uppercase tracking-[0.08em] text-caption ${
+      className={`flex items-center gap-1.5 px-[18px] pb-[9px] text-[11px] font-semibold uppercase tracking-[0.08em] text-caption ${
         first ? "pt-[13px]" : "border-t border-hairline bg-sunken pt-4"
       }`}
     >
@@ -417,7 +420,15 @@ function PlanRow() {
 
   return (
     <Row
-      title={`${price}, for the whole company`}
+      title={
+        <span className="inline-flex items-center gap-1.5">
+          {`${price}, for the whole company`}
+          <Info label="How the plan works">
+            Everyone in the company is included, however many people you invite. Nothing locks, goes read-only or
+            stops working when the count moves.
+          </Info>
+        </span>
+      }
       note={
         next
           ? `${leads} of ${tier.upTo} leads. ${left} more and it becomes ${euroCents(
@@ -425,12 +436,7 @@ function PlanRow() {
             )} a month, excl. VAT.`
           : `${leads} leads. This is the top tier; the price does not go up again.`
       }
-    >
-      <span className="flex-[0_1_260px] text-[11px] leading-[1.6] text-caption">
-        Everyone in the company is included, however many people you invite. Nothing locks, goes
-        read-only or stops working when the count moves.
-      </span>
-    </Row>
+    />
   );
 }
 
@@ -614,22 +620,20 @@ const ROLE_DUTIES: Record<Role, string> = {
   rep: "Works their own leads, and can read the rest without changing them.",
 };
 
-function RolesRow() {
+/** What each role may do, behind an info button by the People heading so the list stays clean. */
+function RolesInfo() {
   return (
-    <div className="flex flex-col gap-2 border-t border-hairline px-[18px] py-3">
-      {ROLES.map((role) => (
-        <span key={role.value} className="flex flex-wrap items-baseline gap-3">
-          <span className="w-24 shrink-0 text-[13px] font-semibold text-ink">{role.label}</span>
-          <span className="min-w-0 flex-[1_1_300px] text-[12px] leading-[1.55] text-body-quiet">
+    <Info label="What each role can do">
+      <span className="set-roles">
+        {ROLES.map((role) => (
+          <span key={role.value}>
+            <strong>{role.label}</strong>
             {ROLE_DUTIES[role.value]}
           </span>
-        </span>
-      ))}
-      <span className="text-[11px] leading-[1.6] text-caption">
-        A role is not a wall between people. Everyone sees the same pipeline; the role decides who
-        can change a stage on someone else&rsquo;s lead, invite people, and import a list.
+        ))}
+        <small>Everyone sees the same pipeline. The role decides who can change someone else&rsquo;s lead, invite people and import.</small>
       </span>
-    </div>
+    </Info>
   );
 }
 
@@ -989,34 +993,25 @@ function InviteRow() {
         note="they get an email, or you copy the link and send it yourself"
       >
         <form
-          className="flex flex-wrap items-center gap-[9px]"
+          className="set-invite c-field-row"
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             if (email.trim() && !send.isPending) send.mutate();
           }}
         >
-          <label htmlFor="st-invite-name" className="sr-only">
-            Their name
-          </label>
-          <input
-            id="st-invite-name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Their name"
-            className={`${control} flex-[0_1_160px]`}
-          />
-          <label htmlFor="st-invite" className="sr-only">
-            Email address
-          </label>
-          <input
-            id="st-invite"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@yourcompany.be"
-            className={`${control} flex-[0_1_200px]`}
-          />
+          <Field label="Their name" optional>
+            <input id="st-invite-name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="off" />
+          </Field>
+          <Field label="Email address">
+            <input
+              id="st-invite"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="off"
+            />
+          </Field>
           <label htmlFor="st-invite-role" className="sr-only">
             Their role
           </label>
@@ -1032,11 +1027,7 @@ function InviteRow() {
               </option>
             ))}
           </Select>
-          <button
-            type="submit"
-            disabled={!email.trim() || send.isPending}
-            className="c-button primary"
-          >
+          <button type="submit" disabled={!email.trim() || send.isPending} className="c-button primary">
             {send.isPending ? "Sending…" : "Send the invite"}
           </button>
         </form>

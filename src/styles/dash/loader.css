@@ -44,3 +44,10 @@
 .auth-error a{color:inherit;font-weight:600;text-decoration:underline}
 .ob-flow>.ob-card .bw-pane{animation:auth-in .45s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){.ob-flow>.ob-card .bw-pane{animation:none}}
+.bw-pane-form{display:flex;flex-direction:column;gap:18px}
+.bw-pane-form .bw-group{margin-top:4px}
+.bw-next li:has(.ob-next-row){display:block;padding:0}
+.ob-next-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;border-radius:inherit;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ob-next-row:focus-visible{outline:2px solid var(--vsp-accent);outline-offset:2px}
+.ob-opening{margin:8px 0}
+.ob-opening-failed{display:flex;flex-direction:column;gap:16px}

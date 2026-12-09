@@ -144,3 +144,11 @@
 /* Ad platforms that are not connected yet: the ChatGPT start page's sketch of the table to come. */
 .oa-ghost{display:flex;align-items:flex-end;gap:6px;width:100%;height:100%}
 .oa-ghost span{flex:1;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--vsp-accent) 16%,transparent)}
+
+/* Leads: the whole row opens the lead, a chosen row keeps a tint. */
+.leads-table .leads-check{width:42px}
+.leads-table .num{text-align:right}
+.leads-row{cursor:pointer;transition:background var(--vsp-fast,.15s)}
+.leads-row:hover{background:var(--vsp-panel-hover,var(--vsp-chip))}
+.leads-row[data-selected]{background:color-mix(in srgb,var(--vsp-accent) 7%,transparent)}
+.leads-row:hover td:first-child+td strong,.leads-row:hover td:first-child+td [translate=no]{color:var(--vsp-accent)}

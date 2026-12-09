@@ -129,7 +129,7 @@
 .c-shell .c-link:hover,.c-link:hover{text-decoration:none!important;color:color-mix(in srgb,var(--vsp-accent) 70%,var(--vsp-ink))}
 :root[data-theme=dark] .c-link{color:#a99bff}
 :root[data-theme=dark] .c-link:hover{color:#c8beff}
-.c-shell a:not(.c-button):not(.c-me-item):not(.c-menu-item):hover{text-decoration:none}
+:where(.c-shell) a:not(.c-button):not(.c-me-item):not(.c-menu-item):hover{text-decoration:none}
 
 /* Filter pills: the label names the filter and stays still; the value is the part you press,
    so the hover and the press belong to it alone. */

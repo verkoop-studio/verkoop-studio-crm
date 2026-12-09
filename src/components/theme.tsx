@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 type Theme = "light" | "dark";
 const KEY = "vsp-theme";
 
-function readTheme(): Theme {
+export function readTheme(): Theme {
   if (typeof document === "undefined") return "light";
   return document.documentElement.dataset["theme"] === "dark" ? "dark" : "light";
 }
 
 /** Set the theme on <html> and keep the choice in this browser. */
-function applyTheme(theme: Theme) {
+export function applyTheme(theme: Theme) {
   const root = document.documentElement;
   const swap = () => {
     root.dataset["theme"] = theme;

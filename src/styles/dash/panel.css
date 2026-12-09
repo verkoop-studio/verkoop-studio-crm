@@ -1,0 +1,34 @@
+.cal-scrim{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end;padding:10px;background:rgb(10 10 12 / .38);backdrop-filter:blur(1.5px)}
+.cal-panel{display:flex;flex-direction:column;width:min(420px,100%);max-height:100%;border-radius:16px;background:var(--vsp-panel);color:var(--vsp-ink);box-shadow:var(--vsp-shadow-dialog);overflow:hidden;font-family:var(--vsp-font);font-size:var(--vsp-size-body)}
+.cal-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--vsp-border)}
+.cal-panel-head h2{font-size:17px;font-weight:600;letter-spacing:var(--vsp-track-title)}
+.cal-panel-head span{display:block;margin-top:2px;font-size:var(--vsp-size-small);color:var(--vsp-caption)}
+.cal-panel-body{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;overflow:auto}
+@media (max-width:900px){.cal-scrim{padding:16px;align-items:center;justify-content:center}.cal-panel{width:min(440px,100%);max-height:calc(100dvh - 32px);border-radius:18px}}
+@media (min-width:901px){.cal-scrim{align-items:stretch}}
+.cal-panel{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.cal-panel-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--vsp-border);background:var(--vsp-panel)}
+.new-lead-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.new-lead-form>:first-child,.new-lead-form>.new-lead-pair{grid-column:1/-1}
+.new-lead-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.new-lead-pair .c-sel{width:100%}
+@media (max-width:480px){.new-lead-form,.new-lead-pair{grid-template-columns:1fr}}
+/* The lead sheet inside the panel. */
+.sheet-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sheet-tag{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:600}
+.sheet-owner{padding-left:3px}
+.sheet-touch{margin-left:auto;font-size:var(--vsp-size-small);color:var(--vsp-caption)}
+.sheet-pane{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.cal-panel-foot .sheet-bin{margin-right:auto;color:var(--vsp-bad-ink)}
+/* The body scrolls, so nothing inside it may shrink: the tab row collapsed to 1px without this. */
+.cal-panel-body>*{flex-shrink:0}
+/* Tags in the sheet are quiet: a soft fill, ink text. */
+.sheet-tag.c-chip{--chip-bg:var(--vsp-chip);--chip-ink:var(--vsp-ink);height:24px;font-weight:600}
+.sheet-tag.c-chip[data-tone="high"]{--chip-bg:color-mix(in srgb,var(--vsp-bad-ink) 12%,var(--vsp-panel));--chip-ink:var(--vsp-bad-ink)}
+.sheet-tag.c-chip[data-tone="mid"]{--chip-bg:color-mix(in srgb,var(--vsp-warn-ink,#b45309) 12%,var(--vsp-panel));--chip-ink:var(--vsp-warn-ink,#b45309)}
+.sheet-owner .c-avatar,.sheet-owner [data-avatar]{width:18px;height:18px;font-size:9px}
+@media (max-width:640px){
+ .sheet-touch{margin-left:0;flex-basis:100%}
+ .cal-panel-body section[class*="grid"],.cal-panel-body .vsp-sec{grid-template-columns:1fr!important}
+}
+.cal-panel-body{flex:1 1 auto;min-height:0}

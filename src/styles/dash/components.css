@@ -1,5 +1,5 @@
-.c-shell a{color:var(--c-accent)}
-.c-shell a:hover{color:var(--vsp-accent-hover)}
+:where(.c-shell) a{color:var(--c-accent)}
+:where(.c-shell) a:hover{color:var(--vsp-accent-hover)}
 .c-shell button:focus-visible,.c-shell a:focus-visible,.c-shell input:focus-visible,.c-shell select:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
 .c-muted{color:var(--c-muted)}
 .c-shell .small,.c-muted.small{font-size:var(--vsp-size-small)}

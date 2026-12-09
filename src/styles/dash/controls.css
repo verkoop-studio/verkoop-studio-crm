@@ -216,3 +216,18 @@
 .c-menu-item[aria-checked=true] .c-menu-tile:has(.c-brand,.c-platform-mark):not(#vsp):not(#vsp):not(#vsp){background:#fff;box-shadow:none}
 .c-menu-item[aria-checked=true] .c-menu-tile:has(.c-brand,.c-platform-mark) svg:not(#vsp):not(#vsp):not(#vsp){color:#141327}
 .c-menu-item[aria-checked=true] .c-menu-tile svg[data-ink=dark]:not(#vsp):not(#vsp):not(#vsp){fill:#141327}
+
+/* The shared drop-down, filling its slot in a form row or a filter bar. */
+.c-sel.c-select-fill{min-width:0;flex:none}
+.vsp-set .c-sel.c-select-fill{flex:0 1 260px}
+.c-sel.c-select-fill.is-key{border-color:var(--vsp-accent)}
+.c-sel.c-select-fill.is-skip .c-sel-text{color:var(--vsp-disabled)}
+
+/* EN · FR · NL */
+.lang-switch{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--vsp-border);border-radius:99px;background:var(--vsp-panel)}
+.lang-switch button{position:relative;min-width:34px;height:26px;padding:0 9px;border:0;border-radius:99px;background:none;font:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--vsp-caption);cursor:pointer;transition:color .2s}
+.lang-switch button:hover{color:var(--vsp-ink)}
+.lang-switch button[aria-checked=true]{color:var(--vsp-panel)}
+.lang-switch button>span:last-child{position:relative}
+.lang-thumb{position:absolute;inset:0;border-radius:99px;background:var(--vsp-ink)}
+.ob-brand .lang-switch{margin-left:auto}

@@ -1,10 +1,14 @@
 import { useRef, useState } from "react";
+import { Select } from "@/components/kit/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { useModal } from "@/hooks/use-modal";
+import { DateField } from "@/components/kit/date-picker";
+import { SidePanel } from "@/components/kit/side-panel";
+import { Trash2 } from "@/components/kit/icons";
+import { motion, useReducedMotion } from "motion/react";
 import type { Lead } from "@/hooks/use-pipeline-leads";
 import {
   CHANNELS,
@@ -121,144 +125,206 @@ export function LeadSheet({
   const touch = lastTouch(lead.last_touch_at ?? lead.created_at);
   const channel = channelMark(lead.source);
 
-  const dialog = useRef<HTMLDivElement>(null);
-  useModal(dialog, onClose);
+  const [tab, setTab] = useState<"activity" | "details" | "files">("activity");
+  const still = useReducedMotion() ?? false;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default"
-        style={{ background: "#0b0f1c4d" }}
-      />
-      <div
-        ref={dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={lead.company}
-        tabIndex={-1}
-        className="relative flex h-full w-full max-w-[640px] flex-col overflow-hidden border-l border-border bg-panel shadow-sheet outline-none"
-      >
-        {/* Head */}
-        <div className="flex flex-col gap-3 border-b border-hairline px-[22px] pb-3.5 pt-[18px]">
-          <div className="flex items-start gap-3">
-            <CompanyTile company={lead.company} size={38} skin={stageSkin(lead.stage)} />
-            <span className="flex min-w-0 flex-1 flex-col gap-px">
-              <span
-                translate="no"
-                className="truncate text-[18px] font-bold tracking-normal text-ink-strong"
-              >
-                {lead.company}
-              </span>
-              <span className="truncate text-[12px] text-body-quiet">
-                <span translate="no">
-                  {[lead.contact_name, lead.city].filter(Boolean).join(" · ")}
-                </span>
-                {lead.contact_name || lead.city ? " · " : ""}
-                {`came in through ${channel.label.toLowerCase()}`}
-              </span>
+    <SidePanel
+      open
+      wide
+      onClose={onClose}
+      title={lead.company}
+      sub={
+        <>
+          <span translate="no">{[lead.contact_name, lead.city].filter(Boolean).join(" · ")}</span>
+          {lead.contact_name || lead.city ? " · " : ""}
+          {`via ${channel.label.toLowerCase()}`}
+        </>
+      }
+      foot={
+        lead.deleted_at ? (
+          <button
+            type="button"
+            className="c-button"
+            disabled={patch.isPending}
+            onClick={() => void save({ deleted_at: null }).then(() => toast.success("Lead restored"))}
+          >
+            Restore from the bin
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="c-button quiet sheet-bin"
+            disabled={!canEdit || patch.isPending}
+            onClick={() => {
+              void save({ deleted_at: new Date().toISOString() }).then(() => {
+                toast.success("Moved to the bin");
+                onClose();
+              });
+            }}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            Move to the bin
+          </button>
+        )
+      }
+    >
+      <div className="sheet-tags">
+        <StageBadge stage={lead.stage} />
+        <span className="c-chip sheet-tag" data-tone={lead.priority >= 4 ? "high" : lead.priority === 3 ? "mid" : undefined}>{priorityLabel(lead.priority)}</span>
+        <span className="c-chip sheet-tag sheet-owner">
+          <OwnerAvatar id={lead.owner_id} name={ownerName} size={18} />
+          {ownerName ? <span translate="no">{ownerName.split(" ")[0]}</span> : "No owner"}
+        </span>
+        <span className="sheet-touch">{`Last touch ${touch.text.toLowerCase()}`}</span>
+      </div>
+
+      <div className="c-tabs c-tabs-ruled" role="tablist" aria-label="Lead">
+        {(
+          [
+            ["activity", "Activity"],
+            ["details", "Details"],
+            ["files", "Files"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className="c-tab"
+            onClick={() => setTab(key)}
+          >
+            <span className="c-tab-label" data-text={label}>
+              {label}
             </span>
+            {tab === key && (
+              <motion.span
+                layoutId="sheet-tab-line"
+                className="c-tab-line"
+                transition={still ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40, mass: 0.6 }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <motion.div
+        key={tab}
+        role="tabpanel"
+        className="sheet-pane"
+        initial={still ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {tab === "activity" && (
+          <>
+            <NextStep lead={lead} canEdit={canEdit} onSave={save} />
+            <LogSomething lead={lead} canEdit={canEdit} />
+            <History lead={lead} nameOf={nameOf} />
+          </>
+        )}
+        {tab === "details" && (
+          <>
+            <ValueAndStage lead={lead} canEdit={canEdit} ownerName={ownerName} meId={me?.id ?? null} onSave={save} />
+            <WhoTheyAre lead={lead} canEdit={canEdit} onSave={save} />
+          </>
+        )}
+        {tab === "files" && <Paperwork lead={lead} canEdit={canEdit} />}
+      </motion.div>
+    </SidePanel>
+  );
+}
+
+/* ── Next step: what happens next, and on which day ───────────────────────── */
+
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+
+function dueLabel(day: string) {
+  const today = isoDay(new Date());
+  const diff = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
+  if (diff === 0) return { text: "Today", tone: "warn" as const };
+  if (diff < 0) return { text: `${-diff} ${diff === -1 ? "day" : "days"} late`, tone: "bad" as const };
+  if (diff === 1) return { text: "Tomorrow", tone: "calm" as const };
+  return { text: `In ${diff} days`, tone: "calm" as const };
+}
+
+function NextStep({
+  lead,
+  canEdit,
+  onSave,
+}: {
+  lead: Lead;
+  canEdit: boolean;
+  onSave: (update: LeadUpdate) => Promise<unknown>;
+}) {
+  const tomorrow = isoDay(new Date(Date.now() + 86_400_000));
+  const [text, setText] = useState(lead.next_step ?? "");
+  const [day, setDay] = useState(lead.next_step_at ?? tomorrow);
+  const [busy, setBusy] = useState(false);
+  const saved = (lead.next_step ?? "") === text.trim() && (lead.next_step_at ?? tomorrow) === day;
+  const due = lead.next_step && lead.next_step_at ? dueLabel(lead.next_step_at) : null;
+
+  const commit = async (update: LeadUpdate) => {
+    setBusy(true);
+    try {
+      await onSave(update);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="sheet-next" data-due={due?.tone}>
+      <div className="sheet-next-head">
+        <span className="sheet-next-title">Next step</span>
+        {due && <span className="sheet-next-due">{due.text}</span>}
+      </div>
+      <div className="sheet-next-row">
+        <input
+          className="sheet-next-input"
+          aria-label="Next step"
+          placeholder="Send the quote, call back, visit the showroom"
+          value={text}
+          disabled={!canEdit}
+          maxLength={160}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && text.trim() && !saved) {
+              event.preventDefault();
+              void commit({ next_step: text.trim(), next_step_at: day });
+            }
+          }}
+        />
+        <DateField value={day} min={isoDay(new Date())} onChange={setDay} />
+      </div>
+      {canEdit && (
+        <div className="sheet-next-actions">
+          {lead.next_step && (
             <button
               type="button"
-              aria-label="Close"
-              onClick={onClose}
-              className="flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-panel text-body"
+              className="c-button quiet small"
+              disabled={busy}
+              onClick={() => {
+                setText("");
+                setDay(tomorrow);
+                void commit({ next_step: null, next_step_at: null });
+              }}
             >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              Done
             </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <StageBadge stage={lead.stage} />
-            <span className="inline-flex items-center gap-[7px] rounded-pill bg-warn-bg px-[11px] py-[5px] text-[12px] font-semibold text-warn">
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="m12 3 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z" />
-              </svg>
-              {priorityLabel(lead.priority)}
-            </span>
-            <span className="inline-flex items-center gap-[7px] rounded-pill bg-wash py-1 pl-1 pr-2.5 text-[12px] text-body">
-              <OwnerAvatar id={lead.owner_id} name={ownerName} size={20} />
-              {ownerName ? <span translate="no">{ownerName.split(" ")[0]}</span> : "Nobody yet"}
-            </span>
-            <span className="ml-auto text-[12px] text-caption">
-              Last touch {touch.text.toLowerCase()}
-            </span>
-          </div>
+          )}
+          <button
+            type="button"
+            className="c-button primary small"
+            disabled={busy || saved || !text.trim()}
+            onClick={() => void commit({ next_step: text.trim(), next_step_at: day })}
+          >
+            {busy ? "Saving…" : lead.next_step ? "Update" : "Set next step"}
+          </button>
         </div>
-
-        {/* Body */}
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-[22px] pb-[22px] pt-4 [&>*]:shrink-0">
-          <ValueAndStage
-            lead={lead}
-            canEdit={canEdit}
-            ownerName={ownerName}
-            meId={me?.id ?? null}
-            onSave={save}
-          />
-
-          <LogSomething lead={lead} canEdit={canEdit} />
-
-          <WhoTheyAre lead={lead} canEdit={canEdit} onSave={save} />
-
-          <Paperwork lead={lead} canEdit={canEdit} />
-
-          <History lead={lead} nameOf={nameOf} />
-
-          {/* The dangerous end */}
-          <div className="flex flex-wrap items-center gap-3 rounded-panel border border-bad-line bg-panel px-4 py-3.5">
-            <span className="min-w-0 flex-[1_1_240px] text-[12px] leading-[1.6] text-body">
-              Nothing here is deleted. A lead you drop goes to the bin and can come back with its
-              whole history.
-            </span>
-            {lead.deleted_at ? (
-              <button
-                type="button"
-                disabled={patch.isPending}
-                onClick={() =>
-                  void save({ deleted_at: null }).then(() => toast.success("Lead restored"))
-                }
-                className="min-h-10 rounded-control border border-good-line bg-panel px-3.5 py-2.5 text-[13px] font-semibold text-good"
-              >
-                Take it out of the bin
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!canEdit || patch.isPending}
-                onClick={() => {
-                  void save({ deleted_at: new Date().toISOString() }).then(() => {
-                    toast.success("Moved to the bin");
-                    onClose();
-                  });
-                }}
-                className="min-h-10 rounded-control border border-bad-line bg-panel px-3.5 py-2.5 text-[13px] font-semibold text-bad-ink disabled:opacity-50"
-              >
-                Move to the bin
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }
 
@@ -905,15 +971,15 @@ function Paperwork({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
         );
       })}
       <span className="flex flex-wrap items-center gap-[11px] px-4 py-3">
-        <select
+        <Select
           aria-label="What kind of document"
           value={kind}
           onChange={(e) => setKind(e.target.value as DocumentKind)}
-          className="min-h-10 rounded-control border border-border-control bg-panel pl-3 pr-9 text-[13px]"
+          className="c-select-fill"
         >
           <option value="quote">Quote</option>
           <option value="contract">Contract</option>
-        </select>
+        </Select>
         <input
           ref={picker}
           type="file"
@@ -977,7 +1043,7 @@ function History({ lead, nameOf }: { lead: Lead; nameOf: (id: string | null) => 
 
   return (
     <div className="flex flex-col overflow-hidden rounded-panel border border-border bg-panel">
-      <span className="flex items-baseline gap-2.5 border-b border-hairline px-4 pb-[11px] pt-[13px]">
+      <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-hairline px-4 pb-[11px] pt-[13px]">
         <span className="text-[13px] font-semibold tracking-normal">Everything that happened</span>
         <span className="ml-auto text-[12px] text-caption">
           {activities.length === 0

@@ -32,3 +32,17 @@
  .cal-panel-body section[class*="grid"],.cal-panel-body .vsp-sec{grid-template-columns:1fr!important}
 }
 .cal-panel-body{flex:1 1 auto;min-height:0}
+/* Next step: one line of what happens next, a day, and how far off it is. */
+.sheet-next{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--vsp-border);border-radius:14px;background:var(--vsp-panel)}
+.sheet-next[data-due="bad"]{border-color:color-mix(in srgb,var(--vsp-bad-ink) 40%,var(--vsp-border))}
+.sheet-next-head{display:flex;align-items:center;gap:8px}
+.sheet-next-title{font-size:13px;font-weight:600;color:var(--vsp-ink)}
+.sheet-next-due{margin-left:auto;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--vsp-chip);color:var(--vsp-text)}
+.sheet-next[data-due="warn"] .sheet-next-due{background:color-mix(in srgb,var(--vsp-warn-ink,#b45309) 12%,var(--vsp-panel));color:var(--vsp-warn-ink,#b45309)}
+.sheet-next[data-due="bad"] .sheet-next-due{background:color-mix(in srgb,var(--vsp-bad-ink) 12%,var(--vsp-panel));color:var(--vsp-bad-ink)}
+.sheet-next-row{display:flex;gap:8px;flex-wrap:wrap}
+.sheet-next-input{flex:1 1 220px;min-width:0;height:38px;padding:0 12px;border:1px solid var(--vsp-border-control,var(--vsp-border));border-radius:10px;background:var(--vsp-panel);color:var(--vsp-ink);font:inherit;font-size:13px;transition:border-color .2s,box-shadow .2s}
+.sheet-next-input:focus{outline:none;border-color:var(--vsp-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--vsp-accent) 16%,transparent)}
+.sheet-next-row .c-dp-field{height:38px}
+.sheet-next-actions{display:flex;justify-content:flex-end;gap:8px}
+.sheet-next-row .c-dp-field{flex:0 0 auto;width:auto;min-width:150px}

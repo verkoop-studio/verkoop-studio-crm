@@ -400,7 +400,9 @@ function translate(value: string, language: Language) {
 
 type LanguageContextValue = { language: Language; setLanguage: (language: Language) => void };
 const LanguageContext = createContext<LanguageContextValue | null>(null);
-const ORIGINAL_TEXT = new WeakMap<Node, string>();
+// Per text node: the words the page put there, and what we last wrote over
+// them. Text that still matches what we wrote is ours, anything else is new.
+const ORIGINAL_TEXT = new WeakMap<Node, { original: string; written: string }>();
 const ATTRIBUTE_TEXT = new WeakMap<
   Element,
   Map<string, { original: string; translated: string }>
@@ -424,10 +426,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       if (root.nodeType === Node.TEXT_NODE) {
         const current = root.textContent ?? "";
         const saved = ORIGINAL_TEXT.get(root);
-        const expected = saved ? translate(saved, language) : undefined;
-        if (!saved || current !== expected) ORIGINAL_TEXT.set(root, current);
-        const original = ORIGINAL_TEXT.get(root) ?? current;
+        const original = saved && current === saved.written ? saved.original : current;
         const next = translate(original, language);
+        ORIGINAL_TEXT.set(root, { original, written: next });
         if (current !== next) root.textContent = next;
         return;
       }

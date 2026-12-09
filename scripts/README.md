@@ -61,6 +61,10 @@ readable only by whoever uploaded a file (`owner_id = auth.uid()`), so
 uses. Writing `storage.objects` rows directly would produce paperwork the
 Quotes and contracts screen cannot see.
 
+**A shared review database has to be named.** `demo-documents.mjs` refuses
+any host that is not local. To fill a review database on purpose, set
+`DEMO_TARGET_HOST` to its exact host name. Never point it at production.
+
 **The timestamps are computed when you run it.** The dashboard buckets leads
 into the last eight calendar weeks and calls a lead stale after seven quiet
 days, so a fixed `.sql` file would drift out of shape within days. Re-run

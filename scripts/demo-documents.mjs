@@ -48,7 +48,10 @@ function env() {
   }
   if (!url || !key) throw new Error("set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY");
   const host = new URL(url).hostname;
-  if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(host))
+  // A shared review database is allowed only when named exactly, so a stray
+  // production URL in the environment still gets refused.
+  const named = process.env["DEMO_TARGET_HOST"] === host;
+  if (!named && !["127.0.0.1", "localhost", "::1", "[::1]"].includes(host))
     throw new Error(`refusing to touch ${host}: this script is for a local database only`);
   return { url, key };
 }

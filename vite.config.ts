@@ -18,7 +18,7 @@ export default defineConfig(({ mode, command }) => {
       tsconfigPaths(),
       tailwindcss(),
       tanstackStart({ server: { entry: "server" } }),
-      ...(command === "build" ? [nitro({ preset: "node-server", noExternals: true })] : []),
+      ...(command === "build" ? [nitro({ preset: process.env["VERCEL"] ? "vercel" : "node-server", noExternals: true })] : []),
       react(),
     ],
     server: { host: "127.0.0.1", port: 5173, strictPort: true },

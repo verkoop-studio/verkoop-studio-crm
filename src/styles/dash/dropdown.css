@@ -207,3 +207,11 @@ svg.c-arrow.ball{clip-path:circle(50%)}
 .c-sel-opt[aria-selected=true] .c-sel-mark:not(#vsp),.c-menu-item[aria-checked=true] :is(.c-menu-check,.c-menu-text,.c-menu-text small):not(#vsp){color:#fff}
 .c-menu-item[aria-checked=true] .c-menu-text small:not(#vsp){color:#c1cbff}
 .c-menu-item[aria-checked=true] .c-menu-tile:not(#vsp):not(#vsp),.c-menu-item[aria-checked=true] .c-menu-tile svg:not(#vsp):not(#vsp){background:rgb(255 255 255 / .14);box-shadow:none;color:#fff}
+/* A select's mark is always one 22px tile: a channel's logo and a stage's dot read as the same kind of thing */
+.c-sel-lead:not(#vsp){width:22px;height:22px;min-width:22px}
+.c-sel-lead .ch-tile:not(#vsp){width:22px!important;height:22px!important;border-radius:6px}
+.c-sel-lead .ch-tile svg:not(#vsp){width:13px;height:13px}
+.c-sel-lead:has(>.stage-dot):not(#vsp){border-radius:6px;background:var(--vsp-chip)}
+:root[data-theme=dark] .c-sel-lead:has(>.stage-dot):not(#vsp){background:rgb(255 255 255 / .08)}
+.c-sel-lead>.stage-dot:not(#vsp){width:8px!important;height:8px!important;box-shadow:none}
+.c-sel:has(>.c-sel-lead){padding-left:8px}

@@ -298,3 +298,11 @@
 }
 /* Language in the account menu: label left, EN FR NL right. */
 .c-me-lang{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:2px 4px 4px 9px;font-size:var(--vsp-size-small);color:var(--vsp-text,var(--vsp-ink))}
+
+/* ── The rail: the nav fits its width exactly, each group starts with a short centred rule, items sit centred ── */
+.c-shell .c-side.rail .c-nav:not(#vsp){margin-left:0;margin-right:0;width:auto;overflow-x:hidden}
+.c-shell .c-side.rail .c-nav-group:not(#vsp){padding:4px 0 6px;border-bottom:0}
+.c-side.rail .c-nav-rule{display:block;width:18px;height:2px;margin:8px auto 8px;border-radius:2px;background:var(--vsp-line-strong,var(--vsp-border));transition:width .3s var(--vsp-spring,ease)}
+.c-side.rail .c-nav-group:hover .c-nav-rule{width:26px}
+.c-side.rail .c-nav-group:first-child .c-nav-rule{margin-top:4px}
+.c-shell .c-side.rail .c-nav-item:not(#vsp){width:40px;margin-left:auto;margin-right:auto}

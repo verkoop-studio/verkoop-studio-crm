@@ -124,7 +124,7 @@ export function Sidebar({
   }, [switcher]);
 
   const name = company?.name ?? "Loading…";
-  const settings = GROUPS[1]?.pages[0];
+  const settings = GROUPS.flatMap((g) => g.pages).find((p) => p.id === "settings");
 
   return (
     <aside ref={dock} className={`c-side ${open ? "open" : ""} ${collapsed ? "rail" : ""}`} aria-label="Main">
@@ -225,9 +225,13 @@ export function Sidebar({
       <nav className="c-nav">
         {GROUPS.map((g) => (
           <div key={g.label} className="c-nav-group">
-            <span className="c-nav-label bn-dock-ride" data-dock="">
-              {g.label}
-            </span>
+            {collapsed ? (
+              <span className="c-nav-rule" aria-hidden="true" />
+            ) : (
+              <span className="c-nav-label bn-dock-ride" data-dock="">
+                {g.label}
+              </span>
+            )}
             {g.pages.map((p) => {
               const Icon: ComponentType | undefined = NAV_ICONS[p.id];
               const on = view === p.id;

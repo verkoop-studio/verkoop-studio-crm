@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
 import { supabase, isDatabaseConfigured } from "@/integrations/supabase/client";
 import { initializeCompany, getCompanyId } from "@/lib/company-context";
+import { fetchPipelineLeads, pipelineQueryKey } from "@/hooks/use-pipeline-leads";
 import { routeWithoutWorkspace } from "@/lib/onboarding";
 import { AppShell } from "@/components/AppShell";
 import { PageLoader } from "@/components/auth/page-loader";
@@ -9,11 +10,16 @@ export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async ({ context }) => {
     if (!isDatabaseConfigured) throw redirect({ to: "/auth" });
-    const { data, error } = await supabase.auth.getUser();
+    // The session stored in this browser, not a round trip to the auth server on every load. The
+    // database checks the token on each request, so a revoked account still reads nothing.
+    const { data: stored, error } = await supabase.auth.getSession();
+    const data = { user: stored.session?.user ?? null };
     if (error || !data.user) throw redirect({ to: "/auth" });
     const previousCompany = getCompanyId();
     const selectedCompany = await initializeCompany(supabase, data.user.id);
     if (previousCompany !== selectedCompany?.id) context.queryClient.clear();
+    // Start reading the leads now, while the shell renders, instead of after the page mounts.
+    if (selectedCompany) void context.queryClient.prefetchQuery({ queryKey: pipelineQueryKey, queryFn: fetchPipelineLeads });
     if (!selectedCompany) {
       const fullName = (data.user.user_metadata?.["full_name"] as string | undefined) ?? null;
       await supabase

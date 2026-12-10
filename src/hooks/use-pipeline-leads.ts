@@ -1,9 +1,51 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getCompanyId } from "@/lib/company-context";
 import type { Database } from "@/integrations/supabase/types";
 export type Lead = Database["public"]["Tables"]["leads"]["Row"];
 export const pipelineQueryKey = ["leads", "dashboard-pipeline"];
+
+/*
+ * The last list read in this tab, per company, so a reload draws the pages at
+ * once and refreshes behind them. sessionStorage only: it survives a reload and
+ * is gone when the tab closes, so the list never outlives the browsing session.
+ */
+const stashKey = () => `crm-leads:${getCompanyId() ?? ""}`;
+function readStash(): { rows: Lead[]; at: number } | undefined {
+  try {
+    const raw = window.sessionStorage.getItem(stashKey());
+    return raw ? (JSON.parse(raw) as { rows: Lead[]; at: number }) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function writeStash(rows: Lead[]) {
+  try {
+    window.sessionStorage.setItem(stashKey(), JSON.stringify({ rows, at: Date.now() }));
+  } catch {
+    /* Over the storage quota: the next reload simply reads from the server. */
+  }
+}
+
+/** Reads every lead in the workspace, 500 at a time. Shared by the hook and the route's early start. */
+export async function fetchPipelineLeads(): Promise<Lead[]> {
+  const rows: Lead[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase
+      .from("leads")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(offset, offset + 499);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 500) {
+      writeStash(rows);
+      return rows;
+    }
+  }
+}
 
 /**
  * Every lead in the workspace, read once and shared.
@@ -22,20 +64,10 @@ export const pipelineQueryKey = ["leads", "dashboard-pipeline"];
 export function usePipelineLeads(includeDeleted = false) {
   const query = useQuery({
     queryKey: pipelineQueryKey,
-    queryFn: async () => {
-      const rows: Lead[] = [];
-      for (let offset = 0; ; offset += 500) {
-        const { data, error } = await supabase
-          .from("leads")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .order("id")
-          .range(offset, offset + 499);
-        if (error) throw error;
-        rows.push(...data);
-        if (data.length < 500) return rows;
-      }
-    },
+    queryFn: fetchPipelineLeads,
+    // The tab's last list shows at once; being older than now, it is refetched on mount.
+    initialData: () => readStash()?.rows,
+    initialDataUpdatedAt: () => readStash()?.at,
     /*
      * Every screen in the product reads this one query, so it is the thing
      * most worth not re-fetching on sight. The dashboard's "Refreshed N min

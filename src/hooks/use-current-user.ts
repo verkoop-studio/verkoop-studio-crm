@@ -15,21 +15,23 @@ export function useCurrentUser() {
   return useQuery<CurrentUser | null>({
     queryKey: ["current-user"],
     queryFn: async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      const user = auth.user;
+      // The session stored in this browser; the database checks its token on every read below.
+      const { data: stored } = await supabase.auth.getSession();
+      const user = stored.session?.user;
       if (!user) return null;
 
-      // Make sure the signed-in person exists in the team directory.
-      await supabase.from("profiles").upsert(
-        {
-          id: user.id,
-          email: user.email ?? null,
-          full_name:
-            (user.user_metadata?.["full_name"] as string | undefined) ?? user.email ?? null,
-        },
-        { onConflict: "id", ignoreDuplicates: true },
-      );
-      const [{ data: profile }, { data: roleRows }] = await Promise.all([
+      // Make sure the signed-in person exists in the team directory, alongside the reads rather
+      // than before them: a first-time profile falls back to the account's own email below.
+      const [, { data: profile }, { data: roleRows }] = await Promise.all([
+        supabase.from("profiles").upsert(
+          {
+            id: user.id,
+            email: user.email ?? null,
+            full_name:
+              (user.user_metadata?.["full_name"] as string | undefined) ?? user.email ?? null,
+          },
+          { onConflict: "id", ignoreDuplicates: true },
+        ),
         supabase.from("profiles").select("full_name, email").eq("id", user.id).maybeSingle(),
         supabase.from("user_roles").select("role, team").eq("user_id", user.id),
       ]);

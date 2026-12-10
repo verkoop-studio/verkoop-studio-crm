@@ -1846,3 +1846,21 @@ FR_PATTERNS.unshift(
   [/^Make (.+) team leader$/, (m) => `Nommer ${m[1]} chef d’équipe`],
   [/^Make (.+) sales rep$/, (m) => `Nommer ${m[1]} commercial`],
 );
+
+// First run on the navy set-up card, and the empty seat in owner menus
+Object.assign(FR, {
+  "Finish setting up": "Terminez la configuration",
+  "A CSV from a trade show, LinkedIn or an old spreadsheet": "Un CSV d’un salon, de LinkedIn ou d’un ancien tableur",
+  "Everyone is included in the price": "Tout le monde est inclus dans le prix",
+  "Leads arrive on their own": "Les leads arrivent tout seuls",
+  "Your leads appear here.": "Vos leads apparaissent ici.",
+  "Add one by hand, import a list, or put the form on your site so they arrive on their own.":
+    "Ajoutez-en un à la main, importez une liste ou placez le formulaire sur votre site pour qu’ils arrivent tout seuls.",
+  "Get the form": "Obtenir le formulaire",
+  Invite: "Inviter",
+  Import: "Importer",
+});
+FR_PATTERNS.unshift(
+  [/^(\d+) of (\d+) done$/, (m) => `${m[1]} sur ${m[2]} terminées`],
+  [/^(\d+) of (\d+) set-up steps done$/, (m) => `${m[1]} étapes de configuration sur ${m[2]} terminées`],
+);

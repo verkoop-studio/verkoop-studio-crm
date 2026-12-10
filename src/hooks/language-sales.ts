@@ -1278,3 +1278,21 @@ SALES_PATTERNS.unshift(
   [/^Make (.+) team leader$/, (m) => `${m[1]} teamleider maken`],
   [/^Make (.+) sales rep$/, (m) => `${m[1]} verkoper maken`],
 );
+
+// First run on the navy set-up card, and the empty seat in owner menus
+Object.assign(SALES_NL, {
+  "Finish setting up": "Rond de set-up af",
+  "A CSV from a trade show, LinkedIn or an old spreadsheet": "Een CSV van een beurs, LinkedIn of een oude spreadsheet",
+  "Everyone is included in the price": "Iedereen zit in de prijs",
+  "Leads arrive on their own": "Leads komen vanzelf binnen",
+  "Your leads appear here.": "Je leads verschijnen hier.",
+  "Add one by hand, import a list, or put the form on your site so they arrive on their own.":
+    "Voeg er een met de hand toe, importeer een lijst of zet het formulier op je site zodat ze vanzelf binnenkomen.",
+  "Get the form": "Formulier ophalen",
+  Invite: "Uitnodigen",
+  Import: "Importeren",
+});
+SALES_PATTERNS.unshift(
+  [/^(\d+) of (\d+) done$/, (m) => `${m[1]} van ${m[2]} klaar`],
+  [/^(\d+) of (\d+) set-up steps done$/, (m) => `${m[1]} van ${m[2]} set-upstappen klaar`],
+);

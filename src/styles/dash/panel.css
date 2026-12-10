@@ -91,13 +91,15 @@
 
 /* ── Change password: its own short flow in the side panel ── */
 .pw-steps{display:flex;gap:6px;list-style:none;margin:0 0 18px;padding:0}
-.pw-steps li{flex:1;min-width:0;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--vsp-chip);font-size:12px;font-weight:500;color:var(--vsp-caption);transition:background .3s,color .3s}
+.pw-steps li{flex:1 1 auto;min-width:0;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--vsp-chip);font-size:12px;font-weight:500;color:var(--vsp-caption);transition:background .3s,color .3s}
 .pw-steps li[data-state=now]{background:var(--vsp-ink);color:var(--vsp-panel)}
 .pw-steps li[data-state=done]{color:var(--vsp-ink)}
 .pw-dot{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);font-size:10.5px;font-weight:600}
 .pw-steps li[data-state=now] .pw-dot{background:rgb(255 255 255 / .18)}
 :root[data-theme=dark] .pw-steps li[data-state=now] .pw-dot{background:rgb(0 0 0 / .14)}
 .pw-steps li[data-state=done] .pw-dot{background:#16a34a;color:#fff}
+/* each step is as wide as its label ("New password" is the long one); a narrow panel cuts the label, never the tab */
+.pw-steps li>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pw-body form,.pw-body .pw-done{display:flex;flex-direction:column;gap:14px}
 .pw-lead{display:flex;gap:12px;align-items:flex-start;margin-bottom:2px}
 .pw-lead>span:last-child{display:flex;flex-direction:column;gap:3px}

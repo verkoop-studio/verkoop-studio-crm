@@ -19,6 +19,8 @@
 .c-shell .c-nav-item:hover{color:var(--vsp-ink)}
 .c-shell .c-nav-item[aria-current]{height:32px;color:var(--vsp-ink)}
 .c-shell .c-nav-icon{width:14px;height:14px;color:var(--vsp-nav-icon);transition:color .15s}
+/* the collapsed rail draws 18px icons, so the box grows with them and they stay centred on the plate */
+@media (min-width:901px){.c-shell .c-side.rail .c-nav-icon{width:18px;height:18px}.c-shell .c-side.rail .c-side-foot{padding-inline:0}.c-shell .c-side.rail .c-side-invite{margin-inline:auto;align-self:center}}
 .c-shell .c-nav-item:hover .c-nav-icon,.c-shell .c-nav-item[aria-current] .c-nav-icon{color:var(--vsp-ink)}
 .c-shell .c-nav-plate{background:var(--vsp-nav-active);box-shadow:var(--vsp-raised-flat)}
 .c-shell .c-nav-item .c-nav-text{translate:none!important}

@@ -26,9 +26,8 @@
 /* Open, the whole control lifts above its neighbours (the older :has(.c-menu) lift is lower). */
 .c-shell .c-morph[data-open]:not(#vsp){position:relative;z-index:60}
 /* The panel is its own window, a gap under the control, lined up with one of its edges. */
-.c-morph-window{position:absolute;top:calc(100% + 8px);z-index:60;display:flex;flex-direction:column;width:max-content;max-width:calc(100vw - 32px);border-radius:12px;background:var(--vsp-panel);box-shadow:var(--vsp-shadow-menu)}
-.c-morph-window.left{left:0}
-.c-morph-window.right{right:0}
+.c-morph-window{position:fixed;top:auto;z-index:120;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;width:max-content;max-width:calc(100vw - 32px);border-radius:12px;background:var(--vsp-panel);box-shadow:var(--vsp-shadow-menu)}
+.c-morph-window:is(.left,.right){right:auto}
 .c-morph-head{min-width:0}
 .c-shell .c-morph[data-open] .c-pill-chev:not(#vsp){transform:rotate(180deg)}
 

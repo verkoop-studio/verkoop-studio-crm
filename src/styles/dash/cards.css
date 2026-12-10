@@ -387,3 +387,5 @@
 .c-shell .c-empty p{font-size:12px;color:var(--vsp-t2)}
 
 .c-shell .c-kpi strong{letter-spacing:-.025em}
+/* The hovered tile sits above its neighbours so its tooltip is never painted over by the next tile. */
+.c-shell .c-kpi:has(.c-kpi-tip),.c-shell .c-kpi:has(.c-kpi-spark.live:hover){z-index:6}

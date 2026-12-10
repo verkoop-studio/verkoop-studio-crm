@@ -107,18 +107,21 @@ export function StackedBars({title,points,series,format,unit,caption,height=148}
  const parts=cur&&series.length>1?cur.values.map((v,k)=>({v,k})).filter(p=>p.v>0).sort((a,b)=>b.v-a.v).slice(0,3):[];
 
  /* ring and tooltip: placed at once when they appear, glide after */
- const ringX=useMotionValue(0),ringY=useMotionValue(0),ringH=useMotionValue(0),tipX=useMotionValue(0);
+ const ringX=useMotionValue(0),ringY=useMotionValue(0),ringH=useMotionValue(0),tipX=useMotionValue(0),tipY=useMotionValue(0);
+ const tipBox=useRef<HTMLDivElement>(null);
  const was=useRef(false);
  const on=cur!==null,L=on?left(at!):0,up=on&&seen?layout[at!].top:0;
  /* beside the column: right while it fits there, else left */
  const right=L+bw+8,tx=right+TIP_W<=W||L-8-TIP_W<0?Math.max(0,Math.min(W-TIP_W,right)):L-8-TIP_W;
  const y=height-LIFT-up-3,h=up+6;
+ /* level with the top of the hovered column, so a short bar keeps its tooltip close; held inside the plot */
+ const tipH=tipBox.current?.offsetHeight??72,ty=Math.max(0,Math.min(height-tipH,y-4));
  useEffect(()=>{
   if(!on){was.current=false;return;}
   const go=(mv:MotionValue<number>,v:number)=>{if(!was.current||still)mv.set(v);else animate(mv,v,GLIDE);};
-  go(ringX,L-3);go(ringY,y);go(ringH,h);go(tipX,tx);
+  go(ringX,L-3);go(ringY,y);go(ringH,h);go(tipX,tx);go(tipY,ty);
   was.current=true;
- },[on,L,y,h,tx,still,ringX,ringY,ringH,tipX]);
+ },[on,L,y,h,tx,ty,still,ringX,ringY,ringH,tipX,tipY]);
 
  if(!points.length)return null;
 
@@ -176,7 +179,7 @@ export function StackedBars({title,points,series,format,unit,caption,height=148}
 
    <motion.span className="bn-stb-ring" aria-hidden="true" style={{x:ringX,y:ringY,height:ringH,width:bw+6}}/>
 
-   <motion.div className="bn-stb-tip" role="status" style={{x:tipX,width:TIP_W}}>
+   <motion.div ref={tipBox} className="bn-stb-tip" role="status" style={{x:tipX,y:tipY,width:TIP_W}}>
     {cur&&<>
      <div className="bn-stb-tip-head"><span>{cur.label}</span><b>{format(totals[at!])}</b></div>
      {parts.map(({v,k})=><div className="bn-stb-tip-row" key={k}><i style={colour(k)}/><span>{series[k].name}</span><b>{format(v)}</b></div>)}

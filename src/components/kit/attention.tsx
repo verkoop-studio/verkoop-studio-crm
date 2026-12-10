@@ -3,7 +3,7 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {NotificationBell} from '@/components/rare/notification-bell';
 import {ArrowRight,CheckCircle2,CircleAlert,TriangleAlert} from './icons';
-import {Morph} from './morph';
+import {Morph,insideMorph} from './morph';
 
 /**
  * The bell in the top bar: what needs attention right now, from the dashboard's own
@@ -17,7 +17,7 @@ export function AttentionBell({items,onOpen}:{items:Attention[];onOpen:(view:str
  const [open,setOpen]=useState(false),wrap=useRef<HTMLDivElement>(null),id=useId();
  useEffect(()=>{
   if(!open)return;
-  const away=(e:PointerEvent)=>{if(!wrap.current?.contains(e.target as Node))setOpen(false);};
+  const away=(e:PointerEvent)=>{if(!insideMorph(wrap.current,e.target))setOpen(false);};
   const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false);};
   document.addEventListener('pointerdown',away);document.addEventListener('keydown',key);
   return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',key);};

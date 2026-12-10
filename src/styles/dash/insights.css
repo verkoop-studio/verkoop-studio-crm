@@ -177,8 +177,9 @@
 .lang-flag{display:block;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgb(0 0 0 / .12)}
 /* A detail field that opens a menu looks like the other fields until you press it. */
 .c-shell .who-pick{flex:1;min-width:0}
-.c-shell .who-pick .c-pill-trigger{display:flex;width:100%;height:auto;min-height:0;padding:0;border:0;background:none;box-shadow:none;text-align:left;color:inherit}
-.c-shell .who-pick .c-pill-trigger:hover{box-shadow:none;background:none}
+/* a field that opens a menu, not a pill: the shared pill rule is id-strength, so the reset matches it */
+.c-shell .who-pick .c-pill-trigger:not(#vsp),.c-shell .who-pick .c-pill-trigger:is(:hover,[aria-expanded=true]):not(#vsp){display:flex;align-items:stretch;width:100%;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;text-align:left;font:inherit;color:inherit}
+.c-shell .who-pick .c-pill-hit:not(#vsp){display:flex;width:100%;height:auto;padding:0}
 .c-shell .who-pick .who-main{flex:1}
 .c-shell .ins-failed{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:440px;margin:48px auto;padding:28px 24px;text-align:center;animation:ins-rise .4s var(--vsp-spring,ease) both}
 .ins-failed-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:6px;border-radius:14px;background:#fdecec;color:#c0262d}

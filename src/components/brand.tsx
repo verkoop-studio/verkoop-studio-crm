@@ -4,6 +4,8 @@
 //
 // In the app chrome the product reads as "Sales", the way the sibling product
 // reads as "Performance". The repository and package names are untouched.
+import { useId } from "react";
+
 export const PRODUCT = "Verkoop Studio Sales";
 export const PRODUCT_SHORT = "Sales";
 export const COMPANY = "Verkoop Studio";
@@ -11,7 +13,9 @@ export const SIBLING_PRODUCT = "Verkoop Studio Performance";
 
 /** The Verkoop Studio symbol. Paths are the agreed brand mark. */
 export function Mark({ size = 32, className }: { size?: number; className?: string }) {
-  const id = `vs-mark-${size}`;
+  // Every copy gets its own gradient ids. With one id per size, a copy inside a hidden element
+  // (a collapsed sidebar, an off-screen panel) owned the gradients and the visible one drew blank.
+  const id = `vs-mark-${useId().replace(/:/g, "")}`;
   return (
     <svg
       className={className}

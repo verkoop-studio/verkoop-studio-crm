@@ -256,7 +256,13 @@ export function OwnerAvatar({
         title="Nobody yet"
         className="owner-none"
         style={{ width: size, height: size }}
-      />
+      >
+        {/* a person outline in a dashed ring: an empty seat, readable on light and dark menus */}
+        <svg viewBox="0 0 24 24" width={Math.round(size * 0.5)} height={Math.round(size * 0.5)} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 8 0 0 1 16 0" />
+        </svg>
+      </span>
     );
   return (
     <span title={name ?? undefined} className="inline-flex shrink-0">

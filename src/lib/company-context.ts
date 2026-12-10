@@ -55,5 +55,5 @@ export function switchCompany(userId: string, companyId: string) {
   rememberCompany(userId, companyId);
   // A full navigation discards cached queries, drafts and in-flight UI updates from the old company.
   // Keep the old in-memory header until navigation, so a pending mutation cannot change destination.
-  window.location.assign(`/settings?company=${encodeURIComponent(companyId)}`);
+  window.location.assign(`/dashboard?company=${encodeURIComponent(companyId)}`);
 }

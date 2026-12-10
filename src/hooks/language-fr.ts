@@ -1819,3 +1819,30 @@ FR_PATTERNS.unshift([/^We sent a one-time code to (.+)\. Enter it to save the ne
 
 Object.assign(FR, { "Enter the one-time code we just emailed you. It saves the new password.": "Saisissez le code à usage unique que nous venons de vous envoyer. Il enregistre le nouveau mot de passe." });
 Object.assign(FR, { Verify: "Vérifier" });
+Object.assign(FR, {
+  "Selected leads": "Leads sélectionnés", selected: "sélectionnés", "Move stage": "Changer d’étape", "Assign owner": "Attribuer",
+  "Clear the selection": "Effacer la sélection", Clear: "Effacer", Undo: "Annuler", "Put back": "Rétabli",
+  "Some leads could not be put back": "Certains leads n’ont pas pu être rétablis", "1 lead updated": "1 lead mis à jour",
+  "Not contacted yet": "Pas encore contacté", "First touch done": "Premier contact fait", "They replied": "Ils ont répondu",
+  "A meeting is set": "Un rendez-vous est fixé", "Offer sent": "Offre envoyée", "Deal signed": "Affaire signée", "Not going ahead": "Ne se fera pas",
+  You: "Vous",
+  "Rotate the form token": "Renouveler le jeton du formulaire", "Rotate the reporting token": "Renouveler le jeton de reporting",
+  "A new token replaces the current one straight away.": "Un nouveau jeton remplace l’actuel immédiatement.",
+  "Your website form stops sending leads until its snippet has the new token.": "Votre formulaire n’envoie plus de leads tant que son extrait n’a pas le nouveau jeton.",
+  "Anything else using the old token stops working too.": "Tout ce qui utilise l’ancien jeton cesse aussi de fonctionner.",
+  "Current stops receiving your sales data until you connect it again.": "Current ne reçoit plus vos données de vente tant que vous ne le reconnectez pas.",
+  "Slide to rotate": "Glissez pour renouveler", "Slide to change": "Glissez pour changer", "Change role": "Changer le rôle",
+  "Their access changes the moment you confirm.": "Son accès change dès que vous confirmez.", "Rotate it": "Renouveler", "Rotating…": "Renouvellement…",
+  "This page could not load": "Cette page n’a pas pu se charger", "Check your connection, then try again.": "Vérifiez votre connexion, puis réessayez.",
+  "Try again": "Réessayer",
+});
+FR_PATTERNS.unshift(
+  [/^Move (\d+) to$/, (m) => `Déplacer ${m[1]} vers`],
+  [/^Give (\d+) to$/, (m) => `Attribuer ${m[1]} à`],
+  [/^Export (\d+)$/, (m) => `Exporter ${m[1]}`],
+  [/^Select all (\d+)$/, (m) => `Tout sélectionner (${m[1]})`],
+  [/^(\d+) leads updated$/, (m) => `${m[1]} leads mis à jour`],
+  [/^Make (.+) admin$/, (m) => `Nommer ${m[1]} administrateur`],
+  [/^Make (.+) team leader$/, (m) => `Nommer ${m[1]} chef d’équipe`],
+  [/^Make (.+) sales rep$/, (m) => `Nommer ${m[1]} commercial`],
+);

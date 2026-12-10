@@ -107,3 +107,31 @@
 .c-shell [data-roll=out]:not(#vsp){background-image:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--vsp-ink) 5%,transparent) 50%,transparent 65%);background-size:250% 100%;background-repeat:no-repeat;animation:c-roll-sheen 1.3s ease-in-out infinite}
 @keyframes c-roll-sheen{from{background-position:120% 0}to{background-position:-20% 0}}
 @media (prefers-reduced-motion:reduce){.c-shell [data-roll=out]>*{opacity:1}.c-shell [data-roll=out]:not(#vsp){animation:none}}
+
+/* ── Arrival: sections, tiles and rows come in one after another instead of all at once ── */
+.c-shell main.c-page>*:nth-child(2){animation-delay:45ms}
+.c-shell main.c-page>*:nth-child(3){animation-delay:90ms}
+.c-shell main.c-page>*:nth-child(4){animation-delay:135ms}
+.c-shell main.c-page>*:nth-child(5){animation-delay:180ms}
+.c-shell main.c-page>*:nth-child(n+6){animation-delay:220ms}
+.c-shell .c-kpis>.c-kpi{animation:c-tile-in .45s cubic-bezier(.22,1,.36,1) both}
+.c-shell .c-kpis>.c-kpi:nth-child(2){animation-delay:50ms}
+.c-shell .c-kpis>.c-kpi:nth-child(3){animation-delay:100ms}
+.c-shell .c-kpis>.c-kpi:nth-child(4){animation-delay:150ms}
+@keyframes c-tile-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.c-shell .c-table tbody tr{animation:c-row-in .34s cubic-bezier(.22,1,.36,1) both}
+.c-shell .c-table tbody tr:nth-child(2){animation-delay:18ms}.c-shell .c-table tbody tr:nth-child(3){animation-delay:36ms}
+.c-shell .c-table tbody tr:nth-child(4){animation-delay:54ms}.c-shell .c-table tbody tr:nth-child(5){animation-delay:72ms}
+.c-shell .c-table tbody tr:nth-child(6){animation-delay:90ms}.c-shell .c-table tbody tr:nth-child(7){animation-delay:108ms}
+.c-shell .c-table tbody tr:nth-child(8){animation-delay:126ms}.c-shell .c-table tbody tr:nth-child(n+9){animation-delay:140ms}
+@keyframes c-row-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Cards answer the pointer with a small lift. */
+.c-shell .c-card{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .2s}
+@media (hover:hover){.c-shell .c-grid>.c-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px -22px rgb(0 0 0 / .45)}}
+/* Buttons press in. */
+.c-shell :is(.c-button,.c-icon-button,.c-pill-trigger):active:not(:disabled){transform:scale(.97)}
+.c-shell :is(.c-button,.c-icon-button,.c-pill-trigger){transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .15s,box-shadow .15s,border-color .15s,color .15s}
+@media (prefers-reduced-motion:reduce){
+ .c-shell main.c-page>*,.c-shell .c-kpis>.c-kpi,.c-shell .c-table tbody tr{animation:none!important}
+ .c-shell .c-grid>.c-card:hover,.c-shell :is(.c-button,.c-icon-button,.c-pill-trigger):active{transform:none}
+}

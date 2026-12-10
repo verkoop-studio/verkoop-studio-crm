@@ -1251,3 +1251,30 @@ SALES_PATTERNS.unshift([/^We sent a one-time code to (.+)\. Enter it to save the
 
 Object.assign(SALES_NL, { "Enter the one-time code we just emailed you. It saves the new password.": "Vul de eenmalige code in die we je net mailden. Daarmee wordt het nieuwe wachtwoord opgeslagen." });
 Object.assign(SALES_NL, { Verify: "Bevestigen" });
+Object.assign(SALES_NL, {
+  "Selected leads": "Geselecteerde leads", selected: "geselecteerd", "Move stage": "Fase wijzigen", "Assign owner": "Eigenaar toewijzen",
+  "Clear the selection": "Selectie wissen", Clear: "Wissen", Undo: "Ongedaan maken", "Put back": "Teruggezet",
+  "Some leads could not be put back": "Sommige leads konden niet teruggezet worden", "1 lead updated": "1 lead bijgewerkt",
+  "Not contacted yet": "Nog niet gecontacteerd", "First touch done": "Eerste contact gelegd", "They replied": "Ze antwoordden",
+  "A meeting is set": "Er staat een afspraak", "Offer sent": "Offerte verstuurd", "Deal signed": "Deal getekend", "Not going ahead": "Gaat niet door",
+  You: "Jij",
+  "Rotate the form token": "Formuliertoken vernieuwen", "Rotate the reporting token": "Rapportagetoken vernieuwen",
+  "A new token replaces the current one straight away.": "Een nieuw token vervangt het huidige meteen.",
+  "Your website form stops sending leads until its snippet has the new token.": "Je websiteformulier stuurt geen leads meer tot het fragment het nieuwe token heeft.",
+  "Anything else using the old token stops working too.": "Alles wat het oude token gebruikt, werkt ook niet meer.",
+  "Current stops receiving your sales data until you connect it again.": "Current krijgt je verkoopcijfers niet meer tot je het opnieuw koppelt.",
+  "Slide to rotate": "Schuif om te vernieuwen", "Slide to change": "Schuif om te wijzigen", "Change role": "Rol wijzigen",
+  "Their access changes the moment you confirm.": "Hun toegang verandert zodra je bevestigt.", "Rotate it": "Vernieuwen", "Rotating…": "Vernieuwen…",
+  "This page could not load": "Deze pagina kon niet laden", "Check your connection, then try again.": "Controleer je verbinding en probeer opnieuw.",
+  "Try again": "Opnieuw proberen"
+});
+SALES_PATTERNS.unshift(
+  [/^Move (\d+) to$/, (m) => `${m[1]} verplaatsen naar`],
+  [/^Give (\d+) to$/, (m) => `${m[1]} geven aan`],
+  [/^Export (\d+)$/, (m) => `${m[1]} exporteren`],
+  [/^Select all (\d+)$/, (m) => `Alle ${m[1]} selecteren`],
+  [/^(\d+) leads updated$/, (m) => `${m[1]} leads bijgewerkt`],
+  [/^Make (.+) admin$/, (m) => `${m[1]} beheerder maken`],
+  [/^Make (.+) team leader$/, (m) => `${m[1]} teamleider maken`],
+  [/^Make (.+) sales rep$/, (m) => `${m[1]} verkoper maken`],
+);

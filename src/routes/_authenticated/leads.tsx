@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ProspectFlow } from "./prospectflow";
 import { Segmented } from "@/components/sales-ui";
 import { motion, useReducedMotion } from "motion/react";
-import { Plus, Search, Upload, Users } from "@/components/kit/icons";
+import { Check, Download, Layers, Plus, Search, Upload, UserPlus, Users, X } from "@/components/kit/icons";
+import { Unfold } from "@/components/kit/morph";
 import { FilterPill, MenuItem, MenuLabel } from "@/components/kit/menu";
 import { Select } from "@/components/kit/select";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -24,6 +25,7 @@ import {
   LastTouch,
   OwnerAvatar,
   StageBadge,
+  StageDot,
   euro,
 } from "@/components/sales-ui";
 import {
@@ -51,6 +53,16 @@ type Search = {
   valued?: "no" | undefined;
   bin?: boolean | undefined;
   view?: "board" | undefined;
+};
+
+const STAGE_HINT: Record<string, string> = {
+  new: "Not contacted yet",
+  contacted: "First touch done",
+  engaged: "They replied",
+  meeting: "A meeting is set",
+  proposal: "Offer sent",
+  won: "Deal signed",
+  lost: "Not going ahead",
 };
 
 export const Route = createFileRoute("/_authenticated/leads")({
@@ -112,6 +124,7 @@ function LeadsPage() {
   const [query, setQuery] = useState("");
   const [channel, setChannel] = useState("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const still = useReducedMotion() ?? false;
   const [page, setPage] = useState(0);
   const [category, setCategory] = useState<LeadCategoryFilterValue>("all");
 
@@ -201,20 +214,49 @@ function LeadsPage() {
   const binCount = everything.filter((lead) => lead.deleted_at).length;
   const openLead = everything.find((lead) => lead.id === search.lead) ?? null;
 
+  // Bulk changes keep what each lead had before, so the toast can put every one of them back.
   const bulk = useMutation({
     mutationFn: async (patch: { stage?: Stage; owner_id?: string | null }) => {
       const ids = [...selected];
+      const field = "stage" in patch ? "stage" : "owner_id";
+      const before = ids.map((id) => {
+        const lead = everything.find((l) => l.id === id);
+        return { id, value: (lead?.[field as "stage" | "owner_id"] ?? null) as string | null };
+      });
       const { error } = await supabase.from("leads").update(patch).in("id", ids);
       if (error) throw error;
-      return ids.length;
+      return { count: ids.length, field, before };
     },
-    onSuccess: (count) => {
-      toast.success(`${count} leads updated`);
+    onSuccess: ({ count, field, before }) => {
       setSelected(new Set());
       queryClient.invalidateQueries({ queryKey: ["leads"] });
+      toast.success(count === 1 ? "1 lead updated" : `${count} leads updated`, {
+        action: {
+          label: "Undo",
+          onClick: () => {
+            const groups = new Map<string | null, string[]>();
+            for (const { id, value } of before) groups.set(value, [...(groups.get(value) ?? []), id]);
+            void Promise.all(
+              [...groups].map(([value, ids]) => supabase
+                  .from("leads")
+                  .update(field === "stage" ? { stage: (value ?? "new") as Stage } : { owner_id: value })
+                  .in("id", ids)),
+            ).then((results) => {
+              queryClient.invalidateQueries({ queryKey: ["leads"] });
+              if (results.some((r) => r.error)) toast.error("Some leads could not be put back");
+              else toast.success("Put back");
+            });
+          },
+        },
+      });
     },
     onError: (error: Error) => toast.error(error.message),
   });
+  const canAssign = Boolean(me?.roles.some((role) => role === "admin" || role === "team_leader"));
+  // A selection only ever holds rows you can see: changing what is shown starts it again.
+  useEffect(() => {
+    setSelected(new Set());
+  }, [query, channel, category, search.stage, search.owner, search.valued, search.bin]);
 
   const toggle = (id: string) => {
     const next = new Set(selected);
@@ -432,72 +474,88 @@ function LeadsPage() {
 
       {/* The table */}
       <div className="flex flex-col overflow-hidden rounded-panel border border-border bg-panel">
-        {selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2.5 border-b border-accent-tint-line bg-accent-tint px-[18px] py-[11px]">
-            <span className="text-[13px] font-semibold text-accent-ink vsp-nums">
-              {selected.size} selected
+        <Unfold open={selected.size > 0}>
+          <div className="leads-bulk" role="toolbar" aria-label="Selected leads">
+            <span className="leads-bulk-count">
+              <span className="leads-bulk-tick" aria-hidden="true">
+                <Check size={12} />
+              </span>
+              <motion.b key={selected.size} initial={still ? false : { y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="vsp-nums">
+                {selected.size}
+              </motion.b>
+              <span>selected</span>
             </span>
-            <label htmlFor="bulk-stage" className="sr-only">
-              Move stage
-            </label>
-            <Select
-              id="bulk-stage"
-              value=""
-              disabled={bulk.isPending}
-              onChange={(e) => e.target.value && bulk.mutate({ stage: e.target.value as Stage })}
-              className="c-select-fill"
-            >
-              <option value="">Move stage</option>
-              {STAGES.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {STAGE_META[option.value].short}
-                </option>
-              ))}
-            </Select>
-            <label htmlFor="bulk-owner" className="sr-only">
-              Assign owner
-            </label>
-            <Select
-              id="bulk-owner"
-              value=""
-              disabled={bulk.isPending}
-              onChange={(e) =>
-                e.target.value &&
-                bulk.mutate({ owner_id: e.target.value === "none" ? null : e.target.value })
-              }
-              className="c-select-fill"
-            >
-              <option value="">Assign owner</option>
-              <option value="none">Nobody</option>
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.full_name ?? p.email}
-                </option>
-              ))}
-            </Select>
-            <button
-              type="button"
-              onClick={exportSelected}
-              className="rounded-[7px] border border-accent-tint-line bg-panel px-3 py-[7px] text-[12px] font-semibold text-accent-ink"
-            >
-              Export
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelected(new Set(filtered.map((lead) => lead.id)))}
-              className="rounded-[7px] border border-accent-tint-line bg-panel px-3 py-[7px] text-[12px] font-semibold text-accent-ink"
-            >
-              Select all {filtered.length}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelected(new Set())}
-              className="ml-auto px-3 py-[7px] text-[12px] font-semibold text-accent-ink"
-            >
-              Clear
-            </button>
+            {selected.size < filtered.length && (
+              <button type="button" className="leads-bulk-link" onClick={() => setSelected(new Set(filtered.map((lead) => lead.id)))}>
+                Select all {filtered.length}
+              </button>
+            )}
+            <span className="leads-bulk-rule" aria-hidden="true" />
+            <FilterPill icon={<Layers size={14} />} value="Move stage" className="leads-bulk-pill">
+              {(close) => (
+                <>
+                  <MenuLabel>Move {selected.size} to</MenuLabel>
+                  {STAGES.map((option) => (
+                    <MenuItem
+                      key={option.value}
+                      icon={<span className={`leads-bulk-dot ${option.value}`} />}
+                      hint={STAGE_HINT[option.value]}
+                      disabled={bulk.isPending}
+                      onSelect={() => {
+                        close();
+                        bulk.mutate({ stage: option.value as Stage });
+                      }}
+                    >
+                      <StageBadge stage={option.value} />
+                    </MenuItem>
+                  ))}
+                </>
+              )}
+            </FilterPill>
+            {canAssign && (
+              <FilterPill icon={<UserPlus size={14} />} value="Assign owner" className="leads-bulk-pill">
+                {(close) => (
+                  <>
+                    <MenuLabel>Give {selected.size} to</MenuLabel>
+                    {profiles.map((p) => (
+                      <MenuItem
+                        key={p.id}
+                        icon={<OwnerAvatar id={p.id} name={p.full_name ?? p.email} size={20} />}
+                        hint={p.id === me?.id ? "You" : undefined}
+                        disabled={bulk.isPending}
+                        onSelect={() => {
+                          close();
+                          bulk.mutate({ owner_id: p.id });
+                        }}
+                      >
+                        <span translate="no">{p.full_name ?? p.email}</span>
+                      </MenuItem>
+                    ))}
+                    <MenuItem
+                      icon={<OwnerAvatar id={null} name={null} size={18} />}
+                      disabled={bulk.isPending}
+                      onSelect={() => {
+                        close();
+                        bulk.mutate({ owner_id: null });
+                      }}
+                    >
+                      Nobody yet
+                    </MenuItem>
+                  </>
+                )}
+              </FilterPill>
+            )}
+            <span className="leads-bulk-end">
+              <button type="button" className="c-button" onClick={exportSelected}>
+                <Download size={14} aria-hidden="true" />
+                Export {selected.size}
+              </button>
+              <button type="button" className="c-icon-button" aria-label="Clear the selection" title="Clear" onClick={() => setSelected(new Set())}>
+                <X size={15} aria-hidden="true" />
+              </button>
+            </span>
           </div>
-        )}
+        </Unfold>
 
         {/*
          * A phone gets the same seven facts as a card, not a seven-column
@@ -1038,6 +1096,7 @@ function NewLead({ onClose }: { onClose: () => void }) {
               aria-label="Came in via"
               value={form.source}
               onChange={(e) => setForm({ ...form, source: e.target.value as Source })}
+              mark={(value) => <ChannelIcon source={value} size={14} />}
               className="c-select-fill"
             >
               {SOURCES.map((source) => (
@@ -1053,6 +1112,7 @@ function NewLead({ onClose }: { onClose: () => void }) {
               aria-label="Stage"
               value={form.stage}
               onChange={(e) => setForm({ ...form, stage: e.target.value as Stage })}
+              mark={(value) => <StageDot stage={value} />}
               className="c-select-fill"
             >
               {PIPELINE_STEPS.map((step) => (

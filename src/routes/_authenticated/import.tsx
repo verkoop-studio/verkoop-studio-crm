@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
-import { Check, ChevronLeft } from "@/components/kit/icons";
+import { Check, ChevronLeft, Users } from "@/components/kit/icons";
 import { Select } from "@/components/kit/select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/rare/toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { Panel } from "@/components/sales-ui";
+import { OwnerAvatar, Panel, StageDot } from "@/components/sales-ui";
 import {
   DELIMITER_NAME,
   IMPORT_FIELDS,
@@ -536,6 +536,17 @@ function ImportPage() {
                   id="im-owner"
                   value={owner}
                   onChange={(event) => setOwner(event.target.value)}
+                  mark={(value) =>
+                    value === "split" ? (
+                      <Users size={14} />
+                    ) : (
+                      <OwnerAvatar
+                        id={value === "nobody" ? null : value}
+                        name={value === "nobody" ? null : (members.find((m) => m.id === value)?.full_name ?? null)}
+                        size={18}
+                      />
+                    )
+                  }
                   className="c-select-fill"
                 >
                   <option value="split">Split across the team</option>
@@ -559,6 +570,7 @@ function ImportPage() {
                   id="im-stage"
                   value={stage}
                   onChange={(event) => setStage(event.target.value as Stage)}
+                  mark={(value) => <StageDot stage={value} />}
                   className="c-select-fill"
                 >
                   {PIPELINE_STEPS.slice(0, 2).map((step) => (

@@ -32,6 +32,7 @@ import {
 } from "@/lib/lead-documents";
 import {
   ChannelGlyph,
+  ChannelIcon,
   CompanyTile,
   OwnerAvatar,
   Segmented,
@@ -772,6 +773,7 @@ function WhoTheyAre({
             href={field.href}
             canEdit={canEdit}
             options={field.options}
+            mark={field.column === "source" ? (value) => <ChannelIcon source={value} size={14} /> : undefined}
             onSave={(next) =>
               // A lead always has a company name; clearing it would be refused, so an empty edit keeps the old one.
               field.column === "company" && next.trim() === ""
@@ -830,8 +832,10 @@ function EditableCell({
   href,
   canEdit,
   options,
+  mark,
   onSave,
 }: {
+  mark?: ((value: string) => ReactNode) | undefined;
   label: string;
   value: string | null;
   icon: ReactNode;
@@ -852,31 +856,41 @@ function EditableCell({
       <span className="who-icon" aria-hidden="true">
         {icon}
       </span>
-      {editing ? (
+      {options && canEdit ? (
+        <FilterPill
+          className="who-pick"
+          value={null}
+          content={
+            <span className="who-main">
+              <span className="who-label">{label}</span>
+              <span className="who-value" data-empty={!value || undefined}>
+                {value ? shown : "Add"}
+              </span>
+            </span>
+          }
+        >
+          {(close) =>
+            options.map((option) => (
+              <MenuItem
+                key={option.value}
+                selected={option.value === value}
+                icon={mark?.(option.value)}
+                onSelect={() => {
+                  close();
+                  if (option.value !== value) void onSave(option.value);
+                }}
+              >
+                {option.label}
+              </MenuItem>
+            ))
+          }
+        </FilterPill>
+      ) : editing ? (
         <span className="who-main">
           <label htmlFor={id} className="who-label">
             {label}
           </label>
-          {options ? (
-            <select
-              id={id}
-              autoFocus
-              defaultValue={value ?? ""}
-              onBlur={() => setEditing(false)}
-              onChange={(e) => {
-                void onSave(e.target.value);
-                setEditing(false);
-              }}
-              className="who-input"
-            >
-              {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
+          <input
               id={id}
               ref={input}
               autoFocus
@@ -892,7 +906,6 @@ function EditableCell({
               }}
               className="who-input"
             />
-          )}
         </span>
       ) : (
         <button
@@ -1045,6 +1058,7 @@ function Paperwork({ lead, canEdit }: { lead: Lead; canEdit: boolean }) {
           accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
           className="sr-only"
           id={`upload-${lead.id}`}
+          disabled={!canEdit || upload.isPending}
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) upload.mutate(file);

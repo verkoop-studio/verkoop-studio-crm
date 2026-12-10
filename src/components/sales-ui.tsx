@@ -10,6 +10,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Avatar as KitAvatar } from "@/components/kit/avatar";
 import { PlatformMark } from "@/components/kit/brand";
 import { Segmented as KitSegmented } from "@/components/kit/ui";
+import { Flag, ShieldCheck, Target } from "@/components/kit/icons";
 import { STAGE_META, type Stage } from "@/lib/sales";
 
 /* ── Channels ─────────────────────────────────────────────────────────────── */
@@ -409,5 +410,58 @@ export function Segmented<T extends string>({
       onChange={onChange}
       options={options.map((option) => [option.value, option.label] as const)}
     />
+  );
+}
+
+/* ── Marks for menus: a dot per stage, a badge per role, a flag per language ── */
+
+export function StageDot({ stage, size = 10 }: { stage: string; size?: number }) {
+  return <span className={`stage-dot ${STAGE_CHIP[stage] ?? "grey"}`} style={{ width: size, height: size }} aria-hidden="true" />;
+}
+
+const REP_MARK = { icon: <Target size={13} />, tone: "blue" };
+const ROLE_MARK: Record<string, { icon: ReactNode; tone: string }> = {
+  admin: { icon: <ShieldCheck size={13} />, tone: "violet" },
+  team_leader: { icon: <Flag size={13} />, tone: "amber" },
+  rep: { icon: <Target size={13} />, tone: "blue" },
+};
+
+export function RoleMark({ role }: { role: string }) {
+  const mark = ROLE_MARK[role] ?? REP_MARK;
+  return (
+    <span className={`role-mark ${mark.tone}`} aria-hidden="true">
+      {mark.icon}
+    </span>
+  );
+}
+
+export function LanguageFlag({ language, size = 18 }: { language: string; size?: number }) {
+  const h = Math.round(size * 0.72);
+  const flag =
+    language === "fr" ? (
+      <>
+        <rect width="6" height="12" fill="#1f3fa8" />
+        <rect x="6" width="6" height="12" fill="#fff" />
+        <rect x="12" width="6" height="12" fill="#e0353f" />
+      </>
+    ) : language === "nl" ? (
+      <>
+        <rect width="18" height="4" fill="#c8202f" />
+        <rect y="4" width="18" height="4" fill="#fff" />
+        <rect y="8" width="18" height="4" fill="#21468b" />
+      </>
+    ) : (
+      <>
+        <rect width="18" height="12" fill="#1f3a8a" />
+        <path d="M0 0 18 12M18 0 0 12" stroke="#fff" strokeWidth="2.4" />
+        <path d="M0 0 18 12M18 0 0 12" stroke="#d6283a" strokeWidth=".9" />
+        <path d="M9 0v12M0 6h18" stroke="#fff" strokeWidth="3.6" />
+        <path d="M9 0v12M0 6h18" stroke="#d6283a" strokeWidth="2" />
+      </>
+    );
+  return (
+    <svg className="lang-flag" width={size} height={h} viewBox="0 0 18 12" aria-hidden="true">
+      {flag}
+    </svg>
   );
 }

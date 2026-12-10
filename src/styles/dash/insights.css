@@ -147,3 +147,42 @@
 :root[data-theme=dark] .up-due[data-tone=bad]{background:rgb(220 38 38 / .16);color:#fca5a5}
 :root[data-theme=dark] .up-due[data-tone=warn]{background:rgb(217 119 6 / .16);color:#fcd34d}
 :root[data-theme=dark] .sheet-star[aria-pressed=true]{background:rgb(245 158 11 / .16);border-color:rgb(245 158 11 / .5)}
+
+/* ── Bulk bar: what you picked, what you can do with it, then Export and Clear at the end ── */
+.c-shell .leads-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--vsp-border);background:linear-gradient(90deg,color-mix(in srgb,#7c5cff 14%,var(--vsp-panel)),color-mix(in srgb,#7c5cff 5%,var(--vsp-panel)))}
+.leads-bulk-count{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--vsp-caption)}
+.leads-bulk-count b{display:inline-block;font-weight:650;color:var(--vsp-ink)}
+.leads-bulk-tick{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#7c5cff;color:#fff;box-shadow:0 2px 8px -2px rgb(124 92 255 / .6)}
+.c-shell .leads-bulk-link{padding:4px 8px;border-radius:7px;font-size:12.5px;font-weight:600;color:#6d4dff;transition:background .15s}
+.c-shell .leads-bulk-link:hover{background:color-mix(in srgb,#7c5cff 14%,transparent)}
+:root[data-theme=dark] .c-shell .leads-bulk-link{color:#b9a8ff}
+.leads-bulk-rule{width:1px;height:22px;margin:0 4px;background:var(--vsp-border)}
+.leads-bulk-end{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.leads-bulk-dot{display:block;width:10px;height:10px;margin:auto;border-radius:50%;background:#9aa0ad;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent)}
+.leads-bulk-dot.contacted{background:#3b82f6}.leads-bulk-dot.engaged{background:#7c5cff}.leads-bulk-dot.meeting{background:#f59e0b}
+.leads-bulk-dot.proposal{background:#14b8a6}.leads-bulk-dot.won{background:#16a34a}.leads-bulk-dot.lost{background:#ef4444}
+.c-shell .c-menu .c-menu-item .stage-chip{pointer-events:none}
+@media (max-width:700px){.leads-bulk-rule{display:none}.leads-bulk-end{margin-left:0}}
+
+/* ── Marks in menus: stage dots, role badges, flags ── */
+.stage-dot{display:inline-block;flex:none;border-radius:50%;background:#9aa0ad;box-shadow:0 0 0 3px color-mix(in srgb,#9aa0ad 18%,transparent)}
+.stage-dot.blue{background:#3b82f6;box-shadow:0 0 0 3px rgb(59 130 246 / .18)}.stage-dot.violet{background:#7c5cff;box-shadow:0 0 0 3px rgb(124 92 255 / .18)}
+.stage-dot.amber{background:#f59e0b;box-shadow:0 0 0 3px rgb(245 158 11 / .18)}.stage-dot.teal{background:#14b8a6;box-shadow:0 0 0 3px rgb(20 184 166 / .18)}
+.stage-dot.green{background:#16a34a;box-shadow:0 0 0 3px rgb(22 163 74 / .18)}.stage-dot.red{background:#ef4444;box-shadow:0 0 0 3px rgb(239 68 68 / .18)}
+.role-mark{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:7px;background:#eef2ff;color:#3b5bdb}
+.role-mark.violet{background:#efebff;color:#5b3df5}.role-mark.amber{background:#fff4dc;color:#a45d00}.role-mark.blue{background:#e6f0ff;color:#1d5fd6}
+:root[data-theme=dark] .role-mark.violet{background:rgb(124 92 255 / .2);color:#c4b5ff}
+:root[data-theme=dark] .role-mark.amber{background:rgb(245 158 11 / .18);color:#fcd34d}
+:root[data-theme=dark] .role-mark.blue{background:rgb(59 130 246 / .2);color:#93c5fd}
+.lang-flag{display:block;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgb(0 0 0 / .12)}
+/* A detail field that opens a menu looks like the other fields until you press it. */
+.c-shell .who-pick{flex:1;min-width:0}
+.c-shell .who-pick .c-pill-trigger{display:flex;width:100%;height:auto;min-height:0;padding:0;border:0;background:none;box-shadow:none;text-align:left;color:inherit}
+.c-shell .who-pick .c-pill-trigger:hover{box-shadow:none;background:none}
+.c-shell .who-pick .who-main{flex:1}
+.c-shell .ins-failed{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:440px;margin:48px auto;padding:28px 24px;text-align:center;animation:ins-rise .4s var(--vsp-spring,ease) both}
+.ins-failed-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:6px;border-radius:14px;background:#fdecec;color:#c0262d}
+:root[data-theme=dark] .ins-failed-icon{background:rgb(239 68 68 / .16);color:#fca5a5}
+.ins-failed strong{font-size:16px;font-weight:600;color:var(--vsp-ink)}
+.ins-failed>span:not(.ins-failed-icon){font-size:13px;color:var(--vsp-caption);margin-bottom:8px}
+@keyframes ins-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

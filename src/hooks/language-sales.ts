@@ -1227,3 +1227,27 @@ SALES_PATTERNS.unshift([/^Week of (.+)$/, (m) => `Week van ${m[1]}`]);
 Object.assign(SALES_NL, { logged: "gelogd", won: "gewonnen", lead: "lead", leads: "leads" });
 SALES_PATTERNS.unshift([/^won from 1 deal$/, () => "gewonnen uit 1 deal"]);
 Object.assign(SALES_NL, { "1 deal": "1 deal" });
+Object.assign(SALES_NL, {
+  "Change password": "Wachtwoord wijzigen", "Confirm the current one, then choose a new one.": "Bevestig het huidige en kies dan een nieuw.",
+  "Confirm it's you": "Bevestig dat jij het bent", "New password": "Nieuw wachtwoord", Done: "Klaar", Steps: "Stappen",
+  "Enter the password you use now. This keeps anyone at an unlocked screen from changing it.": "Vul het wachtwoord in dat je nu gebruikt. Zo kan niemand aan een onvergrendeld scherm het wijzigen.",
+  "Current password": "Huidig wachtwoord", Cancel: "Annuleren", Continue: "Doorgaan", "Checking…": "Controleren…",
+  "That is not your current password.": "Dat is niet je huidige wachtwoord.",
+  "Choose a new password": "Kies een nieuw wachtwoord",
+  "Use something you do not use anywhere else. A password manager can make one for you.": "Gebruik iets dat je nergens anders gebruikt. Een wachtwoordmanager kan er een voor je maken.",
+  Strength: "Sterkte", "Type it again": "Typ het opnieuw", "At least 12 characters": "Minstens 12 tekens", "Both entries match": "Beide komen overeen",
+  "Not the same as the current one": "Niet hetzelfde als het huidige", "not yet": "nog niet", done: "klaar",
+  "Sign out on my other devices": "Afmelden op mijn andere toestellen",
+  "Anyone signed in elsewhere has to sign in again with the new password.": "Wie elders is aangemeld, moet opnieuw aanmelden met het nieuwe wachtwoord.",
+  Back: "Terug", "Saving…": "Opslaan…", "Check your email": "Kijk in je mailbox", "Code from the email": "Code uit de e-mail",
+  "Send a new code": "Nieuwe code sturen", "New code sent": "Nieuwe code verstuurd", "Save password": "Wachtwoord opslaan",
+  "Password changed": "Wachtwoord gewijzigd", "Use the new password next time you sign in.": "Gebruik het nieuwe wachtwoord als je weer aanmeldt.",
+  "Your other devices are signed out.": "Je andere toestellen zijn afgemeld.", "Your other devices stay signed in.": "Je andere toestellen blijven aangemeld.",
+  "Pick a password you have not used here before.": "Kies een wachtwoord dat je hier nog niet gebruikte.",
+  "That password is too easy to guess. Make it longer or mix in other characters.": "Dat wachtwoord is te makkelijk te raden. Maak het langer of gebruik andere tekens.",
+  "Too short": "Te kort", Good: "Goed", Strong: "Sterk",
+});
+SALES_PATTERNS.unshift([/^We sent a one-time code to (.+)\. Enter it to save the new password\.$/, (m) => `We stuurden een eenmalige code naar ${m[1]}. Vul die in om het nieuwe wachtwoord op te slaan.`]);
+
+Object.assign(SALES_NL, { "Enter the one-time code we just emailed you. It saves the new password.": "Vul de eenmalige code in die we je net mailden. Daarmee wordt het nieuwe wachtwoord opgeslagen." });
+Object.assign(SALES_NL, { Verify: "Bevestigen" });

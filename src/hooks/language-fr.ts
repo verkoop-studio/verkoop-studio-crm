@@ -1795,3 +1795,27 @@ FR_PATTERNS.unshift([/^Week of (.+)$/, (m) => `Semaine du ${m[1]}`]);
 Object.assign(FR, { logged: "enregistrés", won: "gagné", lead: "lead", leads: "leads" });
 FR_PATTERNS.unshift([/^won from 1 deal$/, () => "gagné sur 1 affaire"]);
 Object.assign(FR, { "1 deal": "1 affaire" });
+Object.assign(FR, {
+  "Change password": "Changer le mot de passe", "Confirm the current one, then choose a new one.": "Confirmez l’actuel, puis choisissez-en un nouveau.",
+  "Confirm it's you": "Confirmez que c’est vous", "New password": "Nouveau mot de passe", Done: "Terminé", Steps: "Étapes",
+  "Enter the password you use now. This keeps anyone at an unlocked screen from changing it.": "Saisissez votre mot de passe actuel. Personne ne peut ainsi le changer depuis un écran déverrouillé.",
+  "Current password": "Mot de passe actuel", Cancel: "Annuler", Continue: "Continuer", "Checking…": "Vérification…",
+  "That is not your current password.": "Ce n’est pas votre mot de passe actuel.",
+  "Choose a new password": "Choisissez un nouveau mot de passe",
+  "Use something you do not use anywhere else. A password manager can make one for you.": "Utilisez-en un que vous n’utilisez nulle part ailleurs. Un gestionnaire de mots de passe peut en créer un.",
+  Strength: "Robustesse", "Type it again": "Saisissez-le à nouveau", "At least 12 characters": "Au moins 12 caractères", "Both entries match": "Les deux saisies correspondent",
+  "Not the same as the current one": "Différent de l’actuel", "not yet": "pas encore", done: "fait",
+  "Sign out on my other devices": "Me déconnecter de mes autres appareils",
+  "Anyone signed in elsewhere has to sign in again with the new password.": "Toute session ouverte ailleurs devra se reconnecter avec le nouveau mot de passe.",
+  Back: "Retour", "Saving…": "Enregistrement…", "Check your email": "Consultez vos e-mails", "Code from the email": "Code reçu par e-mail",
+  "Send a new code": "Envoyer un nouveau code", "New code sent": "Nouveau code envoyé", "Save password": "Enregistrer le mot de passe",
+  "Password changed": "Mot de passe changé", "Use the new password next time you sign in.": "Utilisez le nouveau mot de passe à votre prochaine connexion.",
+  "Your other devices are signed out.": "Vos autres appareils sont déconnectés.", "Your other devices stay signed in.": "Vos autres appareils restent connectés.",
+  "Pick a password you have not used here before.": "Choisissez un mot de passe que vous n’avez pas encore utilisé ici.",
+  "That password is too easy to guess. Make it longer or mix in other characters.": "Ce mot de passe est trop facile à deviner. Allongez-le ou variez les caractères.",
+  "Too short": "Trop court", Good: "Correct", Strong: "Robuste",
+});
+FR_PATTERNS.unshift([/^We sent a one-time code to (.+)\. Enter it to save the new password\.$/, (m) => `Nous avons envoyé un code à usage unique à ${m[1]}. Saisissez-le pour enregistrer le nouveau mot de passe.`]);
+
+Object.assign(FR, { "Enter the one-time code we just emailed you. It saves the new password.": "Saisissez le code à usage unique que nous venons de vous envoyer. Il enregistre le nouveau mot de passe." });
+Object.assign(FR, { Verify: "Vérifier" });

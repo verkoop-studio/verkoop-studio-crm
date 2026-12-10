@@ -88,3 +88,37 @@
 .c-shell .sheet-upload .c-seg{height:38px}
 .c-shell .sheet-upload>.c-button{height:38px;min-height:38px;padding:0 16px;cursor:pointer}
 .sheet-upload-note{flex-basis:100%;font-size:11.5px;color:var(--vsp-caption)}
+
+/* ── Change password: its own short flow in the side panel ── */
+.pw-steps{display:flex;gap:6px;list-style:none;margin:0 0 18px;padding:0}
+.pw-steps li{flex:1;min-width:0;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--vsp-chip);font-size:12px;font-weight:500;color:var(--vsp-caption);transition:background .3s,color .3s}
+.pw-steps li[data-state=now]{background:var(--vsp-ink);color:var(--vsp-panel)}
+.pw-steps li[data-state=done]{color:var(--vsp-ink)}
+.pw-dot{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);font-size:10.5px;font-weight:600}
+.pw-steps li[data-state=now] .pw-dot{background:rgb(255 255 255 / .18)}
+:root[data-theme=dark] .pw-steps li[data-state=now] .pw-dot{background:rgb(0 0 0 / .14)}
+.pw-steps li[data-state=done] .pw-dot{background:#16a34a;color:#fff}
+.pw-body form,.pw-body .pw-done{display:flex;flex-direction:column;gap:14px}
+.pw-lead{display:flex;gap:12px;align-items:flex-start;margin-bottom:2px}
+.pw-lead>span:last-child{display:flex;flex-direction:column;gap:3px}
+.pw-lead strong{font-size:15px;font-weight:600;color:var(--vsp-ink)}
+.pw-lead small{font-size:13px;line-height:1.45;color:var(--vsp-caption)}
+.pw-lead small strong{font-size:inherit}
+.pw-lead-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:#efebff;color:#5b3df5}
+:root[data-theme=dark] .pw-lead-icon{background:rgb(124 92 255 / .18);color:#b9a8ff}
+.pw-strength{margin-top:-6px}
+.pw-rules{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:12px 14px;border-radius:12px;background:var(--vsp-chip)}
+.pw-rules li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--vsp-caption);transition:color .25s}
+.pw-rules li[data-ok]{color:var(--vsp-ink)}
+.pw-tick{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--vsp-caption) 55%,transparent);color:transparent;transition:background .25s,border-color .25s,color .25s,transform .35s var(--vsp-press)}
+.pw-rules li[data-ok] .pw-tick{background:#16a34a;border-color:#16a34a;color:#fff;transform:scale(1.08)}
+.pw-error{margin:0;padding:10px 12px;border-radius:10px;background:var(--vsp-bad-bg,#fde8e8);color:var(--vsp-bad-ink,#b91c1c);font-size:13px}
+.pw-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid var(--vsp-hairline)}
+.pw-done{align-items:center;text-align:center;padding-top:8px}
+.pw-done-mark{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#dcfce7;color:#15803d;box-shadow:0 0 0 8px rgb(22 163 74 / .08)}
+:root[data-theme=dark] .pw-done-mark{background:rgb(22 163 74 / .2);color:#86efac}
+.pw-done h3{margin:4px 0 0;font-size:17px;font-weight:600;color:var(--vsp-ink)}
+.pw-summary{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:12px 14px;border-radius:12px;background:var(--vsp-chip);text-align:left;align-self:stretch}
+.pw-summary li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--vsp-ink)}
+.pw-summary svg{color:#16a34a;flex:none}
+.pw-done .pw-foot{align-self:stretch}

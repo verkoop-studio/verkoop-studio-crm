@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { Field } from "@/components/bencho/field";
 import { SlideConfirm } from "@/components/bencho/slide-confirm";
 import { DEFAULT_THEMES, ThemeSelector } from "@/components/rare/theme-selector";
-import { Eye, EyeOff } from "@/components/kit/icons";
+import { LockKeyhole } from "@/components/kit/icons";
+import { ChangePassword } from "@/components/settings/change-password";
 import { Info } from "@/components/kit/info";
 import { applyTheme, readTheme } from "@/components/theme";
 import { Select } from "@/components/kit/select";
@@ -184,29 +185,9 @@ function YouRows() {
   const { data: me } = useCurrentUser();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [password, setPassword] = useState("");
-  const [shown, setShown] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [changing, setChanging] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   useEffect(() => setTheme(readTheme()), []);
-
-  const changePassword = async () => {
-    setError("");
-    if (password.length < 12) {
-      setError("Use at least 12 characters.");
-      return;
-    }
-    setSaving(true);
-    const { error: failed } = await supabase.auth.updateUser({ password });
-    setSaving(false);
-    if (failed) {
-      setError(failed.message);
-      return;
-    }
-    setPassword("");
-    toast.success("Password changed");
-  };
 
   const signOutOthers = async () => {
     const { error: failed } = await supabase.auth.signOut({ scope: "others" });
@@ -225,40 +206,12 @@ function YouRows() {
       <Row title={me?.fullName ?? "Your name"} note={me?.email ?? ""}>
         <span className="set-role">{me?.roles.includes("admin") ? "Admin" : "Sales rep"}</span>
       </Row>
-      <Row title="Password" note="At least 12 characters. 15 or more is stronger.">
-        <span className="set-password c-field-row">
-          <Field
-            label="New password"
-            after={
-              <button
-                type="button"
-                className="c-field-eye"
-                data-show={shown}
-                aria-label={shown ? "Hide password" : "Show password"}
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => setShown(!shown)}
-              >
-                <Eye size={16} aria-hidden="true" />
-                <EyeOff size={16} aria-hidden="true" />
-              </button>
-            }
-          >
-            <input
-              type={shown ? "text" : "password"}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Field>
-          <button type="button" className="c-button" disabled={saving || !password} onClick={() => void changePassword()}>
-            {saving ? "Saving…" : "Change"}
-          </button>
-        </span>
-        {error && (
-          <p className="auth-error set-error" role="alert">
-            {error}
-          </p>
-        )}
+      <Row title="Password" note="Confirm the current one, then choose a new one.">
+        <button type="button" className="c-button" onClick={() => setChanging(true)} disabled={!me?.email}>
+          <LockKeyhole size={14} aria-hidden="true" />
+          Change password
+        </button>
+        <ChangePassword open={changing} onClose={() => setChanging(false)} email={me?.email ?? ""} />
       </Row>
       <Row title="Other devices" note="Sign out everywhere except here.">
         <button type="button" className="c-button" onClick={() => void signOutOthers()}>

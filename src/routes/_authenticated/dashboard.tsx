@@ -250,7 +250,7 @@ function Dashboard() {
           label="Win rate"
           tone={winRate == null ? "info" : "good"}
           value={winRate == null ? "—" : `${Math.round(winRate * 100)}%`}
-          hint={`${won.length} won, last 90 days`}
+          hint={`${closedRecent.filter((l) => l.stage === "won").length} won, last 90 days`}
         />
         <DashKpi
           label="Needs follow-up"

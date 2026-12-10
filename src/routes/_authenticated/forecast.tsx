@@ -6,7 +6,7 @@ import { usePipelineLeads } from "@/hooks/use-pipeline-leads";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { OPEN_STAGES, PIPELINE_STEPS, STAGE_LIKELY, STAGE_META, type Stage } from "@/lib/sales";
 import { CompanyTile, StageBadge, euro } from "@/components/sales-ui";
-import { LeadLink, PageHead, Person, WhoSwitch, nameFrom, useProfiles, type Who } from "@/components/insights/shared";
+import { LeadLink, PageHead, Person, WhoSwitch, nameFrom, useProfiles, type Who, LoadFailed } from "@/components/insights/shared";
 
 export const Route = createFileRoute("/_authenticated/forecast")({
   head: () => ({ meta: [{ title: "Forecast | Sales" }] }),
@@ -18,7 +18,7 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 function Forecast() {
   const [who, setWho] = useState<Who>("all");
   const { data: me } = useCurrentUser();
-  const { data: all = [], isPending } = usePipelineLeads();
+  const { data: all = [], isPending, isError, refetch } = usePipelineLeads();
   const { data: profiles = [] } = useProfiles();
   const leads = who === "mine" && me ? all.filter((l) => l.owner_id === me.id) : all;
 
@@ -53,6 +53,8 @@ function Forecast() {
     .sort((a, b) => b.weighted - a.weighted);
 
   const biggest = [...open].filter((l) => l.value_estimate).sort((a, b) => weight(b) - weight(a)).slice(0, 6);
+
+  if (isError && all.length === 0) return <LoadFailed onRetry={() => void refetch()} />;
 
   return (
     <div className="c-page-stack">

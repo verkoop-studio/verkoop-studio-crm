@@ -18,8 +18,7 @@ import {
   firstName,
   useActivities,
   useProfiles,
-  type Range,
-} from "@/components/insights/shared";
+  type Range, LoadFailed } from "@/components/insights/shared";
 
 export const Route = createFileRoute("/_authenticated/team")({
   head: () => ({ meta: [{ title: "Team | Sales" }] }),
@@ -28,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/team")({
 
 function Team() {
   const [range, setRange] = useState<Range>(30);
-  const { data: leads = [], isPending } = usePipelineLeads();
+  const { data: leads = [], isPending, isError, refetch } = usePipelineLeads();
   const { data: profiles = [] } = useProfiles();
   const { data: rows = [] } = useActivities(range);
   const since = subDays(new Date(), range).getTime();
@@ -61,6 +60,8 @@ function Team() {
   const leader = people[0];
 
   const points: StackPoint[] = people.map((p) => ({ key: p.id, label: p.name, values: p.kinds }));
+
+  if (isError && leads.length === 0) return <LoadFailed onRetry={() => void refetch()} />;
 
   return (
     <div className="c-page-stack">

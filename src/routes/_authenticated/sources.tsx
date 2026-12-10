@@ -3,7 +3,7 @@ import { Kpi, kpiCols, Score } from "@/components/kit/ui";
 import { usePipelineLeads } from "@/hooks/use-pipeline-leads";
 import { OPEN_STAGES, SOURCES, labelFor, type Stage } from "@/lib/sales";
 import { ChannelIcon, euro } from "@/components/sales-ui";
-import { PageHead } from "@/components/insights/shared";
+import { PageHead, LoadFailed } from "@/components/insights/shared";
 
 export const Route = createFileRoute("/_authenticated/sources")({
   head: () => ({ meta: [{ title: "Sources | Sales" }] }),
@@ -26,7 +26,7 @@ function tally(list: { stage: string; value_estimate: number | null }[]): Omit<R
 }
 
 function Sources() {
-  const { data: leads = [], isPending } = usePipelineLeads();
+  const { data: leads = [], isPending, isError, refetch } = usePipelineLeads();
 
   const channels: Row[] = SOURCES.map((s) => ({ key: s.value, ...tally(leads.filter((l) => l.source === s.value)) }))
     .filter((r) => r.leads > 0)
@@ -42,6 +42,8 @@ function Sources() {
   const mostValue = channels[0];
   const peakValue = Math.max(1, ...channels.map((c) => c.wonValue));
   const name = (key: string) => labelFor(SOURCES, key);
+
+  if (isError && leads.length === 0) return <LoadFailed onRetry={() => void refetch()} />;
 
   return (
     <div className="c-page-stack">

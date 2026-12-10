@@ -32,6 +32,8 @@ export type OnboardingDraft = {
   answers?: SellingAnswers;
   startedAt?: string;
   checkout?: { status: "started" | "stub"; at: string };
+  /** The company this set-up already made, so a reload or Back never makes a second one. */
+  createdId?: string;
 };
 
 const EMPTY: OnboardingDraft = {};

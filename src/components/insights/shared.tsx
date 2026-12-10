@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { Info } from "@/components/kit/info";
 import { FilterPill, MenuItem } from "@/components/kit/menu";
-import { Calendar } from "@/components/kit/icons";
+import { Calendar, CircleAlert, RefreshCw } from "@/components/kit/icons";
 import { OwnerAvatar, Segmented } from "@/components/sales-ui";
 import type { Lead } from "@/hooks/use-pipeline-leads";
 
@@ -198,4 +198,23 @@ export function daysUntil(iso: string) {
 export function localDate(date: Date, options: Intl.DateTimeFormatOptions) {
   const lang = typeof document === "undefined" ? "en" : document.documentElement.lang || "en";
   return new Intl.DateTimeFormat(lang === "nl" ? "nl-BE" : lang === "fr" ? "fr-BE" : "en-GB", options).format(date);
+}
+
+/**
+ * A page whose data did not arrive says so, instead of showing zeros that read as "all good".
+ */
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div role="alert" className="c-card ins-failed">
+      <span className="ins-failed-icon" aria-hidden="true">
+        <CircleAlert size={20} />
+      </span>
+      <strong>This page could not load</strong>
+      <span>Check your connection, then try again.</span>
+      <button type="button" className="c-button primary" onClick={onRetry}>
+        <RefreshCw size={14} aria-hidden="true" />
+        Try again
+      </button>
+    </div>
+  );
 }

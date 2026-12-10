@@ -10,7 +10,7 @@ import { usePipelineLeads, pipelineQueryKey, type Lead } from "@/hooks/use-pipel
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { OPEN_STAGES, type Stage } from "@/lib/sales";
 import { CompanyTile, StageBadge, euro } from "@/components/sales-ui";
-import { LeadLink, PageHead, Person, WhoSwitch, daysUntil, localDate, nameFrom, useProfiles, type Who } from "@/components/insights/shared";
+import { LeadLink, PageHead, Person, WhoSwitch, daysUntil, localDate, nameFrom, useProfiles, type Who, LoadFailed } from "@/components/insights/shared";
 
 export const Route = createFileRoute("/_authenticated/coming-up")({
   head: () => ({ meta: [{ title: "Coming up | Sales" }] }),
@@ -22,7 +22,7 @@ type Group = { key: string; title: string; tone?: "bad" | "warn"; leads: Lead[] 
 function ComingUp() {
   const [who, setWho] = useState<Who>("all");
   const { data: me } = useCurrentUser();
-  const { data: all = [], isPending } = usePipelineLeads();
+  const { data: all = [], isPending, isError, refetch } = usePipelineLeads();
   const { data: profiles = [] } = useProfiles();
   const queryClient = useQueryClient();
 
@@ -58,6 +58,8 @@ function ComingUp() {
       { id: lead.id, patch: { next_step_at: format(day, "yyyy-MM-dd") } },
       { onSuccess: () => toast.success(`Moved to ${label}`) },
     );
+
+  if (isError && all.length === 0) return <LoadFailed onRetry={() => void refetch()} />;
 
   return (
     <div className="c-page-stack">

@@ -37,11 +37,16 @@ function ResetPassword() {
   const still = useReducedMotion() ?? false;
 
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) setReady("yes");
+    // Only a reset link opens the form. A tab that is simply signed in goes through Settings, where the
+    // current password is asked first. An expired or used link lands on the "send a new one" screen.
+    const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
+    const expired = Boolean(params.get("error_code") || params.get("error"));
+    const fromLink = params.get("type") === "recovery" || new URLSearchParams(window.location.search).has("code");
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session) setReady("yes");
     });
     void supabase.auth.getSession().then(({ data }) => {
-      setReady((current) => (data.session ? "yes" : current === "yes" ? "yes" : "no"));
+      setReady((current) => (current === "yes" ? "yes" : !expired && fromLink && data.session ? "yes" : "no"));
     });
     return () => listener.subscription.unsubscribe();
   }, []);

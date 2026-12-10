@@ -21,8 +21,7 @@ import {
   useProfiles,
   type Activity,
   localDate,
-  type Range,
-} from "@/components/insights/shared";
+  type Range, LoadFailed } from "@/components/insights/shared";
 
 export const Route = createFileRoute("/_authenticated/activities")({
   head: () => ({ meta: [{ title: "Activities | Sales" }] }),
@@ -43,7 +42,7 @@ function Activities() {
   const [person, setPerson] = useState<string>("all");
   const [kind, setKind] = useState<Activity["channel"] | "all">("all");
   const [shown, setShown] = useState(30);
-  const { data: rows = [], isPending } = useActivities(range * 2);
+  const { data: rows = [], isPending, isError, refetch } = useActivities(range * 2);
   const { data: profiles = [] } = useProfiles();
   const { data: leads = [] } = usePipelineLeads(true);
   const leadById = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
@@ -91,6 +90,8 @@ function Activities() {
   }
 
   const people = profiles.filter((p) => rows.some((a) => a.user_id === p.id));
+
+  if (isError && rows.length === 0) return <LoadFailed onRetry={() => void refetch()} />;
 
   return (
     <div className="c-page-stack">

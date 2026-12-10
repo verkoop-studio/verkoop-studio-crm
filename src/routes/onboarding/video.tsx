@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, Globe, Upload, UserPlus, Users } from "@/components/kit/icons";
 import { CompanyPreview, OnboardShell } from "@/components/onboarding/ob-shell";
-import { clearDraft, createWorkspace, readDraft, type FillWith } from "@/lib/onboarding";
+import { clearDraft, createWorkspace, readDraft, writeDraft, type FillWith } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/onboarding/video")({
   head: () => ({ meta: [{ title: "Opening your workspace | Sales" }] }),
@@ -32,6 +32,16 @@ function Opening() {
 
   const open = useCallback(async () => {
     setState({ kind: "busy", phase: 0 });
+    // Made once: a reload of this step, or Back from the app, finds the company already there.
+    if (readDraft().createdId) {
+      setState({ kind: "ready" });
+      return;
+    }
+    // No set-up in progress (Back from the app after the draft was cleared): nothing to make here.
+    if (!draft.companyName?.trim()) {
+      navigate({ to: "/dashboard" });
+      return;
+    }
     const call = createWorkspace(name);
     // The call is one request. The phases pace the card so each line is readable, never longer than the call.
     const tick = (phase: number) => setState((s) => (s.kind === "busy" ? { kind: "busy", phase } : s));
@@ -42,9 +52,10 @@ function Opening() {
       setState({ kind: "failed", message: result.message, signedOut: result.reason === "signed-out" });
       return;
     }
+    writeDraft({ createdId: result.id });
     tick(2);
     window.setTimeout(() => setState({ kind: "ready" }), still ? 0 : 700);
-  }, [name, still]);
+  }, [draft.companyName, name, navigate, still]);
 
   useEffect(() => {
     if (started.current) return;

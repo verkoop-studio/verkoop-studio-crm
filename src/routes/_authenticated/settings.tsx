@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { Field } from "@/components/bencho/field";
 import { SlideConfirm } from "@/components/bencho/slide-confirm";
 import { DEFAULT_THEMES, ThemeSelector } from "@/components/rare/theme-selector";
-import { LockKeyhole } from "@/components/kit/icons";
+import { KeyRound, LockKeyhole, RefreshCw, ShieldCheck } from "@/components/kit/icons";
+import { ConfirmPanel } from "@/components/settings/confirm-panel";
 import { ChangePassword } from "@/components/settings/change-password";
 import { Info } from "@/components/kit/info";
 import { applyTheme, readTheme } from "@/components/theme";
@@ -19,7 +20,7 @@ import { useCompanies } from "@/hooks/use-companies";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { usePipelineLeads } from "@/hooks/use-pipeline-leads";
 import { useLanguage } from "@/hooks/use-language";
-import { OwnerAvatar, euro, euroCents } from "@/components/sales-ui";
+import { LanguageFlag, OwnerAvatar, RoleMark, euro, euroCents } from "@/components/sales-ui";
 import { leadsLeftOnTier, nextTier, tierFor } from "@/lib/billing";
 import { SIBLING_PRODUCT } from "@/components/brand";
 import { CURRENT_EXPORT_PATH } from "@/lib/current-export";
@@ -333,6 +334,7 @@ function LanguageRow() {
         id="st-lang"
         value={language}
         onChange={(event) => setLanguage(event.target.value as "nl" | "en" | "fr")}
+        mark={(value) => <LanguageFlag language={value} />}
         className="c-select-fill"
       >
         <option value="en">English</option>
@@ -401,6 +403,7 @@ function WebsiteFormRow({ isAdmin }: { isAdmin: boolean }) {
 
   const fetchToken = useServerFn(getInboundToken);
   const rotate = useServerFn(rotateInboundToken);
+  const [ask, setAsk] = useState(false);
   const { data: tokenInfo } = useQuery({
     queryKey: ["inbound-token"],
     enabled: isAdmin,
@@ -470,11 +473,25 @@ document.getElementById('vs-lead').addEventListener('submit', async (event) => {
           <button
             type="button"
             disabled={rotateToken.isPending}
-            onClick={() => rotateToken.mutate()}
+            onClick={() => setAsk(true)}
             className={quietButton}
           >
+            <RefreshCw size={13} aria-hidden="true" />
             {rotateToken.isPending ? "Rotating…" : "Rotate it"}
           </button>
+          <ConfirmPanel
+            open={ask}
+            onClose={() => setAsk(false)}
+            title="Rotate the form token"
+            icon={<KeyRound size={18} />}
+            lead="A new token replaces the current one straight away."
+            effects={[
+              "Your website form stops sending leads until its snippet has the new token.",
+              "Anything else using the old token stops working too.",
+            ]}
+            slide="Slide to rotate"
+            onConfirm={() => rotateToken.mutate()}
+          />
           <span className="w-full text-[11px] text-caption">
             The token goes in the snippet&rsquo;s header. Rotating it stops the old one working, so
             replace the snippet on your site at the same time.
@@ -493,6 +510,7 @@ function PerformanceRow({ isAdmin }: { isAdmin: boolean }) {
 
   const fetchToken = useServerFn(getCurrentExportToken);
   const rotate = useServerFn(rotateCurrentExportToken);
+  const [ask, setAsk] = useState(false);
   const { data: tokenInfo } = useQuery({
     queryKey: ["current-export-token"],
     enabled: isAdmin,
@@ -553,11 +571,22 @@ function PerformanceRow({ isAdmin }: { isAdmin: boolean }) {
             <button
               type="button"
               disabled={rotateToken.isPending}
-              onClick={() => rotateToken.mutate()}
+              onClick={() => setAsk(true)}
               className={quietButton}
             >
+              <RefreshCw size={13} aria-hidden="true" />
               {rotateToken.isPending ? "Rotating…" : "Rotate it"}
             </button>
+            <ConfirmPanel
+              open={ask}
+              onClose={() => setAsk(false)}
+              title="Rotate the reporting token"
+              icon={<KeyRound size={18} />}
+              lead="A new token replaces the current one straight away."
+              effects={["Current stops receiving your sales data until you connect it again."]}
+              slide="Slide to rotate"
+              onConfirm={() => rotateToken.mutate()}
+            />
           </span>
         </div>
       )}
@@ -631,6 +660,7 @@ function PeopleRows({ isAdmin, meId }: { isAdmin: boolean; meId: string | null }
     [profiles, roleRows, leads],
   );
 
+  const [askRole, setAskRole] = useState<{ userId: string; name: string; role: Role } | null>(null);
   const setRole = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: Role }) => {
       const { error } = await supabase.rpc("set_company_member_role", {
@@ -697,7 +727,8 @@ function PeopleRows({ isAdmin, meId }: { isAdmin: boolean; meId: string | null }
               id={`role-${member.id}`}
               value={member.role}
               disabled={!isAdmin || you || setRole.isPending}
-              onChange={(e) => setRole.mutate({ userId: member.id, role: e.target.value as Role })}
+              onChange={(e) => setAskRole({ userId: member.id, name, role: e.target.value as Role })}
+              mark={(value) => <RoleMark role={value} />}
               className="c-select-fill"
             >
               {ROLES.map((role) => (
@@ -747,6 +778,17 @@ function PeopleRows({ isAdmin, meId }: { isAdmin: boolean; meId: string | null }
           onConfirm={() => remove.mutate(removing.id)}
         />
       )}
+      <ConfirmPanel
+        open={askRole != null}
+        onClose={() => setAskRole(null)}
+        title={askRole ? `Make ${askRole.name} ${ROLES.find((r) => r.value === askRole.role)?.label.toLowerCase() ?? ""}` : "Change role"}
+        icon={askRole ? <RoleMark role={askRole.role} /> : <ShieldCheck size={18} />}
+        lead="Their access changes the moment you confirm."
+        effects={askRole ? [ROLE_DUTIES[askRole.role]] : []}
+        slide="Slide to change"
+        danger={askRole?.role === "admin"}
+        onConfirm={() => askRole && setRole.mutate({ userId: askRole.userId, role: askRole.role })}
+      />
     </>
   );
 }
@@ -972,6 +1014,7 @@ function InviteRow() {
             id="st-invite-role"
             value={role}
             onChange={(e) => setRole(e.target.value as Role)}
+            mark={(value) => <RoleMark role={value} />}
             className="c-select-fill"
           >
             {ROLES.map((option) => (

@@ -122,3 +122,15 @@
 .pw-summary li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--vsp-ink)}
 .pw-summary svg{color:#16a34a;flex:none}
 .pw-done .pw-foot{align-self:stretch}
+
+/* ── Confirm panel: the step before a change that cannot be quietly undone ── */
+.cf-body{display:flex;flex-direction:column;gap:16px}
+.pw-lead-icon.danger{background:#fdecec;color:#c0262d}
+:root[data-theme=dark] .pw-lead-icon.danger{background:rgb(239 68 68 / .16);color:#fca5a5}
+.pw-lead-icon .role-mark{width:36px;height:36px;border-radius:11px}
+.cf-effects{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:12px 14px;border-radius:12px;background:var(--vsp-chip)}
+.cf-effects li{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.45;color:var(--vsp-ink)}
+.cf-effects svg{flex:none;margin-top:2px;color:#d97706}
+.cf-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;border-top:1px solid var(--vsp-hairline)}
+.cf-body .pw-lead{align-items:center}
+.cf-lead{font-size:14px;line-height:1.45;color:var(--vsp-ink)}

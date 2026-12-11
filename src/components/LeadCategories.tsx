@@ -38,13 +38,6 @@ const styles = {
     badge: "border-blue-200 bg-blue-50 text-blue-800",
     selected: "border-blue-400 bg-blue-50 text-blue-900 hover:bg-blue-100 hover:text-blue-900",
   },
-  academy: {
-    label: LEAD_CATEGORY_LABELS.academy,
-    dot: "bg-violet-500",
-    badge: "border-violet-200 bg-violet-50 text-violet-800",
-    selected:
-      "border-violet-400 bg-violet-50 text-violet-900 hover:bg-violet-100 hover:text-violet-900",
-  },
   giveaway: {
     label: LEAD_CATEGORY_LABELS.giveaway,
     dot: "bg-amber-500",
@@ -90,7 +83,6 @@ export function LeadCategoryFilter({
     gym: 0,
     unknown: 0,
     agency: 0,
-    academy: 0,
     giveaway: 0,
   };
   for (const lead of leads) {

@@ -143,3 +143,26 @@ Validation: `npm run test:integrations`, `tsc --noEmit`, production build, and `
 The request must send `Authorization: Bearer <64 hex characters>`. The token alone selects the company, and a malformed or unknown token returns 401. Without the server-side Supabase configuration the endpoint returns 503, and other methods return 405. Responses use `Cache-Control: no-store`, are never redirected, and contain schema version 1 with workspace, currency, timezone and up to 1000 of the newest leads (including soft-deleted leads with `deletedAt`). If there are more, `complete` is `false`. Each lead carries id, creation time, stage, value, source, campaign, category label, and the three contact fields `contactName`, `contactEmail` and `companyName` (every text field capped at 200 characters). The contact fields are optional and are `null` when the lead has nothing in them. Nothing else about a person travels: no phone number, no address, no notes and no LinkedIn URL. This export carried no personal data before 11 November 2026; adding these three was a deliberate decision so that Current's lead table can name a company and a person, and widening it further is a decision about personal data rather than a change of columns.
 
 Validation: `npm run test:integrations` (`tests/current-export.test.mjs`), `npx tsc --noEmit`, `npm run build`.
+
+## Studio accounts endpoint
+
+`GET /api/integrations/studio/accounts` tells Verkoop Studio's own admin page how many accounts the CRM has. That page is `/admin` in Verkoop Studio Performance, and it asks server to server. `src/lib/studio-accounts.ts` holds the contract.
+
+It is the one place that reads across every company, so it is narrow on purpose. It sends:
+
+- totals: people with a login, companies, memberships, leads that are not deleted, open invitations, pending access requests;
+- new accounts and new companies per month, for the last 12 months (UTC);
+- per company: id, name, creation date, member count, lead count, pricing tier and the date of its last lead. The newest 200 companies are listed; the totals count all of them.
+
+Nothing about a person leaves: no email, no name, no lead. Every statement is a read.
+
+Access is one secret, `STUDIO_ACCOUNTS_TOKEN` (64 hex characters), sent as `Authorization: Bearer <token>`. Performance holds the same value as `CRM_STUDIO_TOKEN`. The token belongs to no company and is not stored in the database, so no company administrator can read or mint it. Make it with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`, set it as a server variable on both, and never commit it.
+
+| Answer | When                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------------------- |
+| `200`  | The token matches.                                                                                            |
+| `401`  | No token, or another one. The database is not read.                                                           |
+| `503`  | `STUDIO_ACCOUNTS_TOKEN` is not set or not 64 hex characters, the database keys are missing, or a read failed. |
+| `405`  | Any method but `GET` or `HEAD`.                                                                               |
+
+Tests: `tests/studio-accounts.test.mjs`.

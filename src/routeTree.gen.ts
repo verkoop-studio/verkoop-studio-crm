@@ -36,6 +36,7 @@ import { Route as AuthenticatedCurrentConnectRouteImport } from './routes/_authe
 import { Route as ApiPublicInboundLeadRouteImport } from './routes/api/public/inbound-lead'
 import { Route as ApiIntegrationsCurrentExchangeRouteImport } from './routes/api/integrations/current/exchange'
 import { Route as ApiIntegrationsCurrentExportRouteImport } from './routes/api/integrations/current/export'
+import { Route as ApiIntegrationsStudioAccountsRouteImport } from './routes/api/integrations/studio/accounts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -176,6 +177,12 @@ const ApiIntegrationsCurrentExportRoute =
     path: '/api/integrations/current/export',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiIntegrationsStudioAccountsRoute =
+  ApiIntegrationsStudioAccountsRouteImport.update({
+    id: '/api/integrations/studio/accounts',
+    path: '/api/integrations/studio/accounts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/api/public/inbound-lead': typeof ApiPublicInboundLeadRoute
   '/api/integrations/current/exchange': typeof ApiIntegrationsCurrentExchangeRoute
   '/api/integrations/current/export': typeof ApiIntegrationsCurrentExportRoute
+  '/api/integrations/studio/accounts': typeof ApiIntegrationsStudioAccountsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -232,6 +240,7 @@ export interface FileRoutesByTo {
   '/api/public/inbound-lead': typeof ApiPublicInboundLeadRoute
   '/api/integrations/current/exchange': typeof ApiIntegrationsCurrentExchangeRoute
   '/api/integrations/current/export': typeof ApiIntegrationsCurrentExportRoute
+  '/api/integrations/studio/accounts': typeof ApiIntegrationsStudioAccountsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -262,6 +271,7 @@ export interface FileRoutesById {
   '/api/public/inbound-lead': typeof ApiPublicInboundLeadRoute
   '/api/integrations/current/exchange': typeof ApiIntegrationsCurrentExchangeRoute
   '/api/integrations/current/export': typeof ApiIntegrationsCurrentExportRoute
+  '/api/integrations/studio/accounts': typeof ApiIntegrationsStudioAccountsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound-lead'
     | '/api/integrations/current/exchange'
     | '/api/integrations/current/export'
+    | '/api/integrations/studio/accounts'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound-lead'
     | '/api/integrations/current/exchange'
     | '/api/integrations/current/export'
+    | '/api/integrations/studio/accounts'
   id:
     | '__root__'
     | '/'
@@ -349,6 +361,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound-lead'
     | '/api/integrations/current/exchange'
     | '/api/integrations/current/export'
+    | '/api/integrations/studio/accounts'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -370,6 +383,7 @@ export interface RootRouteChildren {
   ApiPublicInboundLeadRoute: typeof ApiPublicInboundLeadRoute
   ApiIntegrationsCurrentExchangeRoute: typeof ApiIntegrationsCurrentExchangeRoute
   ApiIntegrationsCurrentExportRoute: typeof ApiIntegrationsCurrentExportRoute
+  ApiIntegrationsStudioAccountsRoute: typeof ApiIntegrationsStudioAccountsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -563,6 +577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsCurrentExportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/integrations/studio/accounts': {
+      id: '/api/integrations/studio/accounts'
+      path: '/api/integrations/studio/accounts'
+      fullPath: '/api/integrations/studio/accounts'
+      preLoaderRoute: typeof ApiIntegrationsStudioAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -613,6 +634,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInboundLeadRoute: ApiPublicInboundLeadRoute,
   ApiIntegrationsCurrentExchangeRoute: ApiIntegrationsCurrentExchangeRoute,
   ApiIntegrationsCurrentExportRoute: ApiIntegrationsCurrentExportRoute,
+  ApiIntegrationsStudioAccountsRoute: ApiIntegrationsStudioAccountsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

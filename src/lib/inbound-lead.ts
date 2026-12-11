@@ -1,4 +1,6 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../integrations/supabase/types";
+import { bestEffort, type IntakeLog } from "./inbound-log.ts";
 
 type LeadInsert = Database["public"]["Tables"]["leads"]["Insert"];
 
@@ -53,16 +55,19 @@ export const belgianTime = (instant: string) =>
     minute: "2-digit",
   }).format(new Date(instant));
 
+export type NextStep = { next_step: string; next_step_at: string };
+
 /** The next step "call this lead", due today. */
-export const callNow = (stamp: string) => ({
+export const callNow = (stamp: string): NextStep => ({
   next_step: CALL_STEP,
   next_step_at: belgianDay(stamp),
 });
 
 /**
- * The row for a lead the website sends for the first time. It starts in `new`
- * with a call that is due today, so it is on top of the list of who to contact.
- * A lead without a next step and a date is one nobody is asked to follow up.
+ * The row for a lead the website sends for the first time. These are the
+ * columns the intake has always written, in the same order, and nothing else.
+ * The next step is not in it: `saveNextStep` writes it afterwards, so that a
+ * database that refuses the next step cannot refuse the lead.
  */
 export function newWebsiteLead(
   lead: WebsiteLead,
@@ -78,7 +83,6 @@ export function newWebsiteLead(
     priority: 3,
     campaign: lead.campaign ?? DEFAULT_WEBSITE_CAMPAIGN,
     last_touch_at: stamp,
-    ...callNow(stamp),
     ...(lead.contactName ? { contact_name: lead.contactName } : {}),
     ...(lead.email ? { email: lead.email } : {}),
     ...(lead.phone ? { phone: lead.phone } : {}),
@@ -89,4 +93,24 @@ export function newWebsiteLead(
     ...(lead.linkedinUrl ? { linkedin_url: lead.linkedinUrl } : {}),
     ...(notes ? { notes } : {}),
   };
+}
+
+/**
+ * Writes the next step of a lead, as a write of its own. It never fails the
+ * request: a refusal is logged and the answer is `false`.
+ */
+export function saveNextStep(
+  admin: SupabaseClient<Database>,
+  companyId: string,
+  leadId: string,
+  step: NextStep,
+  log: IntakeLog,
+): Promise<boolean> {
+  return bestEffort("next step", log, () =>
+    admin
+      .from("leads")
+      .update({ next_step: step.next_step, next_step_at: step.next_step_at })
+      .eq("id", leadId)
+      .eq("company_id", companyId),
+  );
 }

@@ -6,7 +6,8 @@ import {
   bookingSchema,
   ingestBooking,
 } from "../src/lib/inbound-booking.ts";
-import { belgianDay, callNow, newWebsiteLead } from "../src/lib/inbound-lead.ts";
+import { belgianDay } from "../src/lib/inbound-lead.ts";
+import { database, logbook, refuseNextStep } from "./intake-database.mjs";
 
 const COMPANY = "00000000-0000-4000-8000-000000000001";
 const OTHER_COMPANY = "00000000-0000-4000-8000-000000000002";
@@ -19,71 +20,6 @@ const START_DAY = "2026-12-15";
 const MOVED_DAY = "2026-12-16";
 const HOST = { hostName: "Stef", hostEmail: "host@example.test" };
 
-/**
- * An in-memory stand-in for the service-role client. It also plays the
- * database trigger `crm_private.queue_ga4_meeting`
- * (supabase/migrations/20261016072038_ga4_crm_meetings.sql): an UPDATE that
- * changes the stage to `meeting` queues `meeting_booked` for a lead with
- * stored GA4 identifiers, once per lead. An INSERT never fires it.
- */
-function database(seed = {}, { fail } = {}) {
-  const tables = { leads: [], profiles: [], user_roles: [], activities: [], ...seed };
-  const attribution = new Set();
-  const outbox = [];
-  const writes = [];
-  let serial = 0;
-  const admin = {
-    from: (table) => {
-      const filters = [];
-      let action = { type: "select" };
-      let max = Infinity;
-      const run = () => {
-        if (fail?.table === table && fail.type === action.type) {
-          return { data: null, error: { message: "offline" } };
-        }
-        if (action.type === "insert") {
-          const row = { id: `${table}-${++serial}`, notes: null, owner_id: null, ...action.row };
-          tables[table].push(row);
-          writes.push({ table, type: "insert", row: action.row });
-          return { data: [row], error: null };
-        }
-        const hit = tables[table].filter((row) => filters.every((filter) => filter(row)));
-        if (action.type === "update") {
-          for (const row of hit) {
-            const toMeeting = action.patch.stage === "meeting" && row.stage !== "meeting";
-            if (table === "leads" && toMeeting && attribution.has(row.id)) {
-              if (!outbox.includes(row.id)) outbox.push(row.id);
-            }
-            Object.assign(row, action.patch);
-          }
-          writes.push({ table, type: "update", patch: action.patch });
-          return { data: null, error: null };
-        }
-        return { data: hit.slice(0, max), error: null };
-      };
-      const query = {
-        select: () => query,
-        insert: (row) => ((action = { type: "insert", row }), query),
-        update: (patch) => ((action = { type: "update", patch }), query),
-        eq: (key, value) => (filters.push((row) => row[key] === value), query),
-        ilike: (key, pattern) => {
-          const exact = pattern.replace(/\\(.)/g, "$1").toLowerCase();
-          filters.push((row) => String(row[key] ?? "").toLowerCase() === exact);
-          return query;
-        },
-        limit: (count) => ((max = count), query),
-        single: async () => {
-          const { data, error } = run();
-          return { data: data?.[0] ?? null, error };
-        },
-        then: (resolve, reject) => Promise.resolve().then(run).then(resolve, reject),
-      };
-      return query;
-    },
-  };
-  return { admin, tables, outbox, writes, attribution };
-}
-
 const lead = (over = {}) => ({
   id: "lead-1",
   company_id: COMPANY,
@@ -93,7 +29,7 @@ const lead = (over = {}) => ({
   notes: "Aanvraag website: eerste bericht",
   campaign: "Verkoop Studio website",
   next_step: "Bellen",
-  next_step_at: "2026-12-10T08:00:00.000Z",
+  next_step_at: "2026-12-10",
   owner_id: null,
   deleted_at: null,
   ...over,
@@ -118,18 +54,17 @@ const send = (db, kind, { start = START, notes, input = visitor, booking = HOST 
       db.attribution.add(leadId);
       db.writes.push({ table: "ga4_attribution", type: "insert", leadId });
     },
+    log: (db.book ??= logbook()).log,
   });
 
-test("a new website lead starts in new with the next step Bellen, due today", () => {
-  const row = newWebsiteLead(visitor, COMPANY, NOW, "Aanvraag website: hallo");
-  assert.equal(row.stage, "new");
-  assert.equal(row.next_step, "Bellen");
-  assert.equal(row.next_step_at, TODAY);
-  assert.equal(row.source, "website");
-  assert.equal(row.company_id, COMPANY);
-  assert.equal(row.notes, "Aanvraag website: hallo");
-  assert.deepEqual(callNow(NOW), { next_step: "Bellen", next_step_at: TODAY });
-});
+/** The writes of a database, as `table:type(columns)`. */
+const shape = (db) =>
+  db.writes.map((write) => {
+    const columns = Object.keys(write.row ?? write.patch ?? {});
+    return write.type === "update"
+      ? `${write.table}:update(${columns.join(",")})`
+      : `${write.table}:${write.type}`;
+  });
 
 test("the booking field takes three kinds, a start time and a host", () => {
   for (const kind of ["booked", "moved", "cancelled"]) {
@@ -180,7 +115,13 @@ test("a booked call moves the known lead to meeting and keeps the note line", as
   const line = "Gesprek geboekt: dinsdag 15 december om 10:00 met Stef\nFormulier: contact";
   const result = await send(db, "booked", { notes: line });
 
-  assert.deepEqual(result, { ok: true, status: "matched", leadId: "lead-1", stage: "meeting" });
+  assert.deepEqual(result, {
+    ok: true,
+    status: "matched",
+    leadId: "lead-1",
+    stage: "meeting",
+    nextStepSaved: true,
+  });
   const [stored] = db.tables.leads;
   assert.equal(stored.stage, "meeting");
   assert.equal(stored.next_step, "Kennismaking met Stef om 10:00");
@@ -200,13 +141,107 @@ test("a booked call moves the known lead to meeting and keeps the note line", as
     [{ lead_id: "lead-1", company_id: COMPANY, channel: "note", direction: "inbound", body: line }],
   );
   assert.deepEqual(db.outbox, ["lead-1"]);
+  assert.deepEqual(db.book.failed, []);
 });
 
-test("the GA4 identifiers are stored before the stage changes", async () => {
-  const db = database({ leads: [lead()] });
+test("the stage, the next step and the owner are each a write of their own", async () => {
+  const db = database({
+    leads: [lead()],
+    profiles: [{ id: "user-host", email: "host@example.test" }],
+    user_roles: [{ company_id: COMPANY, user_id: "user-host" }],
+  });
   await send(db, "booked");
-  const order = db.writes.map((write) => `${write.table}:${write.type}`);
-  assert.deepEqual(order, ["ga4_attribution:insert", "leads:update", "activities:insert"]);
+  // The GA4 identifiers come first: the trigger reads them when the stage changes.
+  assert.deepEqual(shape(db), [
+    "ga4_attribution:insert",
+    "leads:update(last_touch_at,deleted_at,notes,contact_name,phone)",
+    "leads:update(stage)",
+    "activities:insert",
+    "leads:update(next_step,next_step_at)",
+    "leads:update(owner_id)",
+  ]);
+  assert.deepEqual(db.book.saved, ["next step", "owner"]);
+});
+
+test("a database that refuses the next step still books, moves and cancels the call", async () => {
+  const db = database({ leads: [lead()] }, { refuse: refuseNextStep });
+
+  const booked = await send(db, "booked");
+  assert.deepEqual(booked, {
+    ok: true,
+    status: "matched",
+    leadId: "lead-1",
+    stage: "meeting",
+    nextStepSaved: false,
+  });
+  const [stored] = db.tables.leads;
+  assert.equal(stored.stage, "meeting");
+  assert.match(stored.notes, /Gesprek geboekt: dinsdag 15 december om 10:00 met Stef$/);
+  assert.equal(db.tables.activities.length, 1);
+  assert.deepEqual(db.outbox, ["lead-1"]);
+  // The old next step is untouched, and the refusal is in the log.
+  assert.equal(stored.next_step, "Bellen");
+  assert.equal(stored.next_step_at, "2026-12-10");
+  assert.deepEqual(
+    db.book.failed.map(({ step, error }) => [step, error.code]),
+    [["next step", "PGRST204"]],
+  );
+
+  const moved = await send(db, "moved", { start: MOVED });
+  assert.equal(moved.ok, true);
+  assert.equal(moved.stage, "meeting");
+  assert.equal(moved.nextStepSaved, false);
+  assert.match(stored.notes, /Gesprek verplaatst naar woensdag 16 december om 14:30 met Stef$/);
+
+  const cancelled = await send(db, "cancelled", { start: MOVED });
+  assert.equal(cancelled.ok, true);
+  assert.equal(cancelled.stage, "new");
+  assert.equal(stored.stage, "new");
+  assert.equal(db.tables.activities.length, 3);
+  assert.equal(db.refused.length, 3);
+  assert.ok(db.writes.every((write) => !("next_step" in (write.row ?? write.patch ?? {}))));
+});
+
+test("a refused next step does not stop a booking from making the lead", async () => {
+  const db = database({}, { refuse: refuseNextStep });
+  const result = await send(db, "booked");
+  assert.equal(result.ok, true);
+  assert.equal(result.status, "created");
+  assert.equal(result.stage, "meeting");
+  assert.equal(result.nextStepSaved, false);
+  assert.equal(db.tables.leads.length, 1);
+  assert.equal(db.tables.leads[0].stage, "meeting");
+  assert.deepEqual(db.outbox, [db.tables.leads[0].id]);
+});
+
+test("a refused or silent owner write does not fail the booking", async () => {
+  const seed = () => ({
+    leads: [lead()],
+    profiles: [{ id: "user-host", email: "host@example.test" }],
+    user_roles: [{ company_id: COMPANY, user_id: "user-host" }],
+  });
+  const refuseOwner = (table, type, payload) =>
+    payload && "owner_id" in payload
+      ? { message: "Lead owner must belong to this company", code: "P0001" }
+      : null;
+  const refused = database(seed(), { refuse: refuseOwner });
+  const result = await send(refused, "booked");
+  assert.equal(result.ok, true);
+  assert.equal(result.nextStepSaved, true);
+  assert.equal(refused.tables.leads[0].owner_id, null);
+  assert.deepEqual(
+    refused.book.failed.map(({ step }) => step),
+    ["owner"],
+  );
+
+  // The lookup of the host fails: the call is booked, the owner is left alone.
+  const offline = database(seed(), { fail: { table: "profiles", type: "select" } });
+  assert.equal((await send(offline, "booked")).ok, true);
+  assert.equal(offline.tables.leads[0].stage, "meeting");
+  assert.deepEqual(
+    offline.book.failed.map(({ step }) => step),
+    ["look up host"],
+  );
 });
 
 test("a booking for an unknown address makes the lead, then moves it to meeting", async () => {
@@ -216,12 +251,19 @@ test("a booking for an unknown address makes the lead, then moves it to meeting"
   assert.equal(result.ok, true);
   assert.equal(result.status, "created");
   assert.equal(result.stage, "meeting");
-  const [insert, , update] = db.writes;
+  const [insert] = db.writes;
   // Inserted in `new`: an insert into `meeting` would never queue the event.
   assert.equal(insert.type, "insert");
   assert.equal(insert.row.stage, "new");
   assert.equal(insert.row.source, "website");
-  assert.equal(update.patch.stage, "meeting");
+  // The row of an ordinary enquiry: no next step in the insert.
+  assert.equal("next_step" in insert.row, false);
+  assert.equal("next_step_at" in insert.row, false);
+  assert.deepEqual(shape(db).slice(1, 4), [
+    "ga4_attribution:insert",
+    "leads:update(last_touch_at,deleted_at,notes,contact_name,phone)",
+    "leads:update(stage)",
+  ]);
   const [stored] = db.tables.leads;
   assert.equal(stored.email, "lead@example.test");
   assert.equal(stored.stage, "meeting");
@@ -236,13 +278,20 @@ test("a moved call changes the time and does not write the stage again", async (
   const before = db.writes.length;
   const result = await send(db, "moved", { start: MOVED });
 
-  assert.deepEqual(result, { ok: true, status: "matched", leadId: "lead-1", stage: "meeting" });
+  assert.deepEqual(result, {
+    ok: true,
+    status: "matched",
+    leadId: "lead-1",
+    stage: "meeting",
+    nextStepSaved: true,
+  });
   const [stored] = db.tables.leads;
   assert.equal(stored.stage, "meeting");
   assert.equal(stored.next_step, "Kennismaking met Stef om 14:30");
   assert.equal(stored.next_step_at, MOVED_DAY);
-  const update = db.writes.slice(before).find((write) => write.type === "update");
-  assert.equal("stage" in update.patch, false);
+  const updates = db.writes.slice(before).filter((write) => write.type === "update");
+  assert.equal(updates.length, 2);
+  assert.ok(updates.every((update) => !("stage" in update.patch)));
   assert.deepEqual(db.outbox, ["lead-1"]);
   assert.equal(db.tables.activities.length, 2);
   assert.match(stored.notes, /Gesprek verplaatst naar woensdag 16 december om 14:30 met Stef$/);
@@ -253,7 +302,13 @@ test("a cancelled call puts the lead back in new with Bellen due today", async (
   await send(db, "booked");
   const result = await send(db, "cancelled");
 
-  assert.deepEqual(result, { ok: true, status: "matched", leadId: "lead-1", stage: "new" });
+  assert.deepEqual(result, {
+    ok: true,
+    status: "matched",
+    leadId: "lead-1",
+    stage: "new",
+    nextStepSaved: true,
+  });
   const [stored] = db.tables.leads;
   assert.equal(stored.stage, "new");
   assert.equal(stored.next_step, "Bellen");
@@ -344,6 +399,11 @@ test("a database failure is reported and leaves no half-written note", async () 
   });
   assert.deepEqual(lookup.writes, []);
 
+  assert.deepEqual(
+    lookup.book.failed.map(({ step, error }) => [step, error.message]),
+    [["booking: look up contact", "offline"]],
+  );
+
   const update = database({ leads: [lead()] }, { fail: { table: "leads", type: "update" } });
   assert.deepEqual(await send(update, "booked"), {
     ok: false,
@@ -351,6 +411,23 @@ test("a database failure is reported and leaves no half-written note", async () 
   });
   assert.equal(update.tables.leads[0].stage, "new");
   assert.deepEqual(update.tables.activities, []);
+
+  // The stage is a write of its own, and it is one that fails the request.
+  const refuseStage = (table, type, payload) =>
+    payload && "stage" in payload && type === "update"
+      ? { message: "Authenticated lead update required", code: "P0001" }
+      : null;
+  const stage = database({ leads: [lead()] }, { refuse: refuseStage });
+  assert.deepEqual(await send(stage, "booked"), {
+    ok: false,
+    error: "Could not change the stage.",
+  });
+  assert.equal(stage.tables.leads[0].stage, "new");
+  assert.match(stage.tables.leads[0].notes, /Gesprek geboekt/);
+  assert.deepEqual(
+    stage.book.failed.map(({ step }) => step),
+    ["booking: change stage"],
+  );
 });
 
 test("the next step is filed under the Belgian day, also around midnight", () => {

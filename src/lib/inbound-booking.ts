@@ -9,8 +9,10 @@ import {
   DEFAULT_WEBSITE_CAMPAIGN,
   exactPattern,
   newWebsiteLead,
+  saveNextStep,
   type WebsiteLead,
 } from "./inbound-lead.ts";
+import { bestEffort, type IntakeLog } from "./inbound-log.ts";
 
 type Stage = Database["public"]["Enums"]["lead_stage"];
 type LeadUpdate = Database["public"]["Tables"]["leads"]["Update"];
@@ -85,12 +87,14 @@ async function hostMember(
   admin: SupabaseClient<Database>,
   companyId: string,
   hostEmail: string,
+  log: IntakeLog,
 ): Promise<string | null> {
   const profile = await admin
     .from("profiles")
     .select("id")
     .ilike("email", exactPattern(hostEmail))
     .limit(1);
+  if (profile.error) log.failed("look up host", profile.error);
   const userId = profile.data?.[0]?.id;
   if (profile.error || !userId) return null;
   const member = await admin
@@ -99,7 +103,32 @@ async function hostMember(
     .eq("company_id", companyId)
     .eq("user_id", userId)
     .limit(1);
+  if (member.error) log.failed("look up host membership", member.error);
   return member.error || !member.data?.length ? null : userId;
+}
+
+/**
+ * Makes the host the owner of the lead, as a write of its own. Neither the
+ * lookup nor the write can fail the request.
+ */
+async function saveOwner(
+  admin: SupabaseClient<Database>,
+  companyId: string,
+  leadId: string,
+  hostEmail: string,
+  log: IntakeLog,
+): Promise<boolean> {
+  let ownerId: string | null = null;
+  try {
+    ownerId = await hostMember(admin, companyId, hostEmail, log);
+  } catch (error) {
+    log.failed("look up host", error);
+  }
+  if (!ownerId) return false;
+  const owner = ownerId;
+  return bestEffort("owner", log, () =>
+    admin.from("leads").update({ owner_id: owner }).eq("id", leadId).eq("company_id", companyId),
+  );
 }
 
 export type BookingInput = {
@@ -115,10 +144,18 @@ export type BookingInput = {
    * `meeting_booked` reads them at the moment the stage changes.
    */
   beforeStageChange?: (leadId: string) => Promise<void>;
+  log: IntakeLog;
 };
 
 export type BookingResult =
-  | { ok: true; status: "created" | "matched"; leadId: string; stage: Stage }
+  | {
+      ok: true;
+      status: "created" | "matched";
+      leadId: string;
+      stage: Stage;
+      /** Whether the next step was written. `null`: this booking does not change it. */
+      nextStepSaved: boolean | null;
+    }
   | { ok: false; error: string };
 
 const CURRENT = "id, stage, notes, campaign";
@@ -127,14 +164,33 @@ const CURRENT = "id, stage, notes, campaign";
  * Applies a booked, moved or cancelled call to the lead with this e-mail
  * address, inside the company the connection token belongs to.
  *
- * A lead the CRM does not know yet is made first, in `new`, and moved to
- * `meeting` with a second write. That order is needed: the `meeting_booked`
- * trigger fires on an update of the stage, not on an insert.
+ * The writes are apart, in this order:
+ *
+ * 1. the lead itself, when the CRM does not know the address (the same row
+ *    as an ordinary enquiry);
+ * 2. the note, with the columns the intake has always written on a known lead;
+ * 3. the stage, only when it changes;
+ * 4. the activity;
+ * 5. the next step;
+ * 6. the owner.
+ *
+ * The lookup and writes 1 to 4 can fail the request. The next step and the
+ * owner cannot: a refusal is logged and the request still succeeds. So a
+ * database that will not take a next step still moves the lead to `meeting`.
+ *
+ * A lead the CRM does not know yet is made in `new` and then moved to
+ * `meeting`. That order is needed: the `meeting_booked` trigger fires on an
+ * update of the stage, not on an insert.
  */
 export async function ingestBooking(
   admin: SupabaseClient<Database>,
-  { companyId, lead, booking, stamp, beforeStageChange }: BookingInput,
+  { companyId, lead, booking, stamp, beforeStageChange, log }: BookingInput,
 ): Promise<BookingResult> {
+  const fail = (step: string, cause: unknown, error: string): BookingResult => {
+    log.failed(step, cause);
+    return { ok: false, error };
+  };
+
   // The same lookup as an ordinary enquiry, so both find the same lead. A
   // booking is never matched on the company name: the website sends the
   // visitor's own name there.
@@ -144,7 +200,8 @@ export async function ingestBooking(
     .eq("company_id", companyId)
     .ilike("email", exactPattern(lead.email))
     .limit(1);
-  if (found.error) return { ok: false, error: "Could not look up the contact." };
+  if (found.error)
+    return fail("booking: look up contact", found.error, "Could not look up the contact.");
 
   let current = found.data?.[0] ?? null;
   const status = current ? "matched" : "created";
@@ -154,17 +211,19 @@ export async function ingestBooking(
       .insert(newWebsiteLead(lead, companyId, stamp))
       .select(CURRENT)
       .single();
-    if (created.error) return { ok: false, error: "Could not save the lead." };
+    if (created.error)
+      return fail("booking: insert lead", created.error, "Could not save the lead.");
     current = created.data;
   }
+  const leadId = current.id;
 
-  await beforeStageChange?.(current.id);
+  try {
+    await beforeStageChange?.(leadId);
+  } catch (error) {
+    log.failed("booking: store analytics", error);
+  }
 
-  const changes = bookingChanges(booking, current.stage, stamp);
-  const ownerId =
-    booking.kind !== "cancelled" && booking.hostEmail
-      ? await hostMember(admin, companyId, booking.hostEmail)
-      : null;
+  const { stage, next_step, next_step_at } = bookingChanges(booking, current.stage, stamp);
   const text = lead.notes || bookingLine(booking);
   const campaign = matchedLeadCampaign(current.campaign, lead.campaign ?? DEFAULT_WEBSITE_CAMPAIGN);
   const notes = [
@@ -175,30 +234,47 @@ export async function ingestBooking(
       : null,
   ].filter(Boolean);
 
-  const updated = await admin
+  const noted = await admin
     .from("leads")
     .update({
-      ...changes,
       last_touch_at: stamp,
       deleted_at: null,
       notes: notes.join("\n\n"),
-      ...(ownerId ? { owner_id: ownerId } : {}),
       ...(campaign.campaign ? { campaign: campaign.campaign } : {}),
       ...(lead.contactName ? { contact_name: lead.contactName } : {}),
       ...(lead.phone ? { phone: lead.phone } : {}),
     })
-    .eq("id", current.id)
+    .eq("id", leadId)
     .eq("company_id", companyId);
-  if (updated.error) return { ok: false, error: "Could not update the lead." };
+  if (noted.error) return fail("booking: update note", noted.error, "Could not update the lead.");
+
+  if (stage) {
+    const staged = await admin
+      .from("leads")
+      .update({ stage })
+      .eq("id", leadId)
+      .eq("company_id", companyId);
+    if (staged.error)
+      return fail("booking: change stage", staged.error, "Could not change the stage.");
+  }
 
   const activity = await admin.from("activities").insert({
-    lead_id: current.id,
+    lead_id: leadId,
     company_id: companyId,
     channel: "note",
     direction: "inbound",
     body: text,
   });
-  if (activity.error) return { ok: false, error: "Could not save the activity." };
+  if (activity.error)
+    return fail("booking: add activity", activity.error, "Could not save the activity.");
 
-  return { ok: true, status, leadId: current.id, stage: changes.stage ?? current.stage };
+  const nextStepSaved =
+    next_step && next_step_at
+      ? await saveNextStep(admin, companyId, leadId, { next_step, next_step_at }, log)
+      : null;
+  if (booking.kind !== "cancelled" && booking.hostEmail) {
+    await saveOwner(admin, companyId, leadId, booking.hostEmail, log);
+  }
+
+  return { ok: true, status, leadId, stage: stage ?? current.stage, nextStepSaved };
 }

@@ -138,7 +138,9 @@ Validation: `npm run test:integrations`, `tsc --noEmit`, production build, and `
 
 ## Calls booked on the website
 
-No migration. A lead the website intake makes starts in `new` with the next step "Bellen", due today. `next_step_at` is a `date` column, so it holds the Belgian calendar day and no time. This is the B2B intake; a `contactType: "person"` lead is unchanged.
+No migration. A lead the website intake makes gets the next step "Bellen", due today. `next_step_at` is a `date` column, so it holds the Belgian calendar day and no time.
+
+The next step is never part of the write that saves the lead. The lead is inserted with the columns the intake has always written. The next step follows in an update of its own, after the activity and the GA4 identifiers. When the database refuses that update, or does not answer within 4 seconds, the refusal is logged and the answer is still `created`. On 2026-12-11 the first version put `next_step` and `next_step_at` in the insert; production refused the insert and the website showed the visitor an error. This is the B2B intake; a `contactType: "person"` lead is unchanged.
 
 The intake also takes a call from the website's own calendar. Add a `booking` object to the usual body, with the lead's `email`:
 
@@ -163,13 +165,17 @@ The intake also takes a call from the website's own calendar. Add a `booking` ob
 - `booked` and `moved` set the next step to "Kennismaking met" the host with the time of the call, on the day of the call. A lead in `new`, `contacted`, `engaged` or `lost` moves to `meeting`. A lead in `proposal` or `won` keeps its stage.
 - `cancelled` puts a lead in `meeting` back in `new` with "Bellen" due today. A lead in `won` or `lost` is left alone.
 - `notes` goes in the lead's note and in an activity. Without `notes` the CRM writes the line itself, in Belgian time.
-- The answer is `{ status: "created" | "matched", leadId, booking, stage }`.
+- The answer is `{ status: "created" | "matched", leadId, booking, stage, nextStepSaved }`. `nextStepSaved` is `false` when the database refused the next step, and `null` when the booking does not change it.
+
+A booking is written in separate steps, in this order: the lead when the address is unknown, the note, the stage when it changes, the activity, the next step, the owner. The lookup and the first four writes can fail the request with a 500. The next step and the owner cannot.
 
 `meeting_booked` is still queued by the database, on the change to `meeting`. A moved call does not change the stage, so it is not sent again. It is sent once per lead: a new call after a cancelled one does not send it a second time. A lead that the booking itself makes needs the `ga4` object in the same request, or there is nothing to send.
 
 No screen of the CRM reads `next_step` or `next_step_at` yet, so these values are stored and not shown.
 
-Validation: `npm run test:integrations` (`tests/inbound-booking.test.mjs`) and `tsc --noEmit`. Not yet run against a database, and the route itself has no test.
+Every database error of the intake is written to the server log with `console.error`, as one line: `[inbound-lead] database error {"step":…,"message":…,"code":…,"details":…,"hint":…}`. The lead's own fields and the intake token are taken out of that line. A next step or an owner that was saved logs `[inbound-lead] saved: next step`.
+
+Validation: `npm run test:integrations` (`tests/inbound-enquiry.test.mjs`, `tests/inbound-booking.test.mjs`), `tsc --noEmit` and the production build. The tests use a stand-in database that refuses every write with `next_step` or `next_step_at`. Not yet run against a real database.
 
 ## Current reporting export
 

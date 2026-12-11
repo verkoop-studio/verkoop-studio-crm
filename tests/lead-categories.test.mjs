@@ -12,20 +12,19 @@ import {
 const verkoop = (campaign) => ({ company_id: VERKOOP_STUDIO_COMPANY_ID, campaign });
 const healthfactor = (campaign) => ({ company_id: HEALTHFACTOR_COMPANY_ID, campaign });
 
-test("Verkoop Studio separates academy signups from agency leads", () => {
-  assert.equal(leadCategory(verkoop("verkoop.studio academy")), "academy");
+test("Verkoop Studio leads are agency leads, the old academy campaign included", () => {
+  assert.equal(leadCategory(verkoop("verkoop.studio academy")), "agency");
   assert.equal(leadCategory(verkoop("verkoop.studio website")), "agency");
   assert.equal(leadCategory(verkoop(null)), "agency");
   assert.equal(leadCategory(verkoop("Gent outreach")), "agency");
   assert.deepEqual(companyCategories(VERKOOP_STUDIO_COMPANY_ID).categories, [
     "agency",
-    "academy",
     "giveaway",
   ]);
-  assert.equal(matchesLeadCategory(verkoop("verkoop.studio academy"), "agency"), false);
+  assert.equal(matchesLeadCategory(verkoop("verkoop.studio academy"), "agency"), true);
   assert.equal(matchesLeadCategory(verkoop("verkoop.studio website"), "agency"), true);
   assert.equal(matchesLeadCategory(verkoop("verkoop.studio academy"), "all"), true);
-  assert.equal(leadCategoryLabel(verkoop("verkoop.studio academy")), "Academy");
+  assert.equal(leadCategoryLabel(verkoop("verkoop.studio academy")), "Verkoop Studio");
   assert.equal(leadCategoryLabel(verkoop("verkoop.studio website")), "Verkoop Studio");
 });
 
@@ -37,18 +36,17 @@ test("Healthfactor keeps its boxing and gym interests", () => {
 });
 
 test("other companies have no categories and are never filtered out", () => {
-  const other = { company_id: "11111111-1111-4111-8111-111111111111", campaign: "academy" };
+  const other = { company_id: "11111111-1111-4111-8111-111111111111", campaign: "gratis website" };
   assert.equal(companyCategories(other.company_id), null);
   assert.equal(leadCategory(other), null);
   assert.equal(leadCategoryLabel(other), null);
-  assert.equal(matchesLeadCategory(other, "academy"), true);
+  assert.equal(matchesLeadCategory(other, "giveaway"), true);
 });
 
 test("the free-website campaign gets its own badge, apart from agency work", () => {
   assert.equal(leadCategory(verkoop("Verkoop Studio gratis website")), "giveaway");
   assert.equal(leadCategoryLabel(verkoop("Verkoop Studio gratis website")), "Gratis website");
   assert.equal(leadCategory(verkoop("verkoop.studio website")), "agency");
-  assert.equal(leadCategory(verkoop("Verkoop Studio academy")), "academy");
   assert.equal(matchesLeadCategory(verkoop("Verkoop Studio gratis website"), "agency"), false);
   assert.equal(matchesLeadCategory(verkoop("Verkoop Studio gratis website"), "giveaway"), true);
   assert.equal(matchesLeadCategory(verkoop("Verkoop Studio gratis website"), "all"), true);

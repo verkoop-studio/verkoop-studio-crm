@@ -217,7 +217,7 @@ test("leads map to the Current contract, including soft-deleted leads", async ()
         stage: "won",
         value_estimate: 2500.5,
         source: "website",
-        campaign: "verkoop.studio academy",
+        campaign: "Gent outreach",
       }),
       lead(2, {
         stage: "lost",
@@ -254,8 +254,8 @@ test("leads map to the Current contract, including soft-deleted leads", async ()
       stage: "won",
       valueEstimate: 2500.5,
       source: "website",
-      campaign: "verkoop.studio academy",
-      category: "Academy",
+      campaign: "Gent outreach",
+      category: "Verkoop Studio",
       deletedAt: null,
       contactName: "Person 1",
       contactEmail: "person1@example.invalid",
@@ -299,7 +299,7 @@ test("categories follow lead-categories and are null for companies without them"
   assert.equal(healthfactor.leads[0].category, "Boksen");
   const plain = buildCurrentExport(
     other,
-    [lead(1, { company_id: other, campaign: "academy" })],
+    [lead(1, { company_id: other, campaign: "boksen" })],
     now,
   );
   assert.equal(plain.leads[0].category, null);

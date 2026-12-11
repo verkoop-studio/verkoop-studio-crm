@@ -21,7 +21,7 @@ test("an ordinary website enquiry never overwrites a campaign", () => {
     "  verkoop.studio website  ",
   ]) {
     assert.deepEqual(matchedLeadCampaign(GIVEAWAY, generic), { campaign: null, replaced: null });
-    assert.deepEqual(matchedLeadCampaign("Verkoop Studio academy", generic), {
+    assert.deepEqual(matchedLeadCampaign("Gent outreach", generic), {
       campaign: null,
       replaced: null,
     });

@@ -6,13 +6,17 @@ import {
   bookingSchema,
   ingestBooking,
 } from "../src/lib/inbound-booking.ts";
-import { callNow, newWebsiteLead } from "../src/lib/inbound-lead.ts";
+import { belgianDay, callNow, newWebsiteLead } from "../src/lib/inbound-lead.ts";
 
 const COMPANY = "00000000-0000-4000-8000-000000000001";
 const OTHER_COMPANY = "00000000-0000-4000-8000-000000000002";
 const NOW = "2026-12-11T10:00:00.000Z";
 const START = "2026-12-15T09:00:00.000Z";
 const MOVED = "2026-12-16T13:30:00.000Z";
+// `next_step_at` is a date column: these are the Belgian calendar days.
+const TODAY = "2026-12-11";
+const START_DAY = "2026-12-15";
+const MOVED_DAY = "2026-12-16";
 const HOST = { hostName: "Stef", hostEmail: "host@example.test" };
 
 /**
@@ -116,15 +120,15 @@ const send = (db, kind, { start = START, notes, input = visitor, booking = HOST 
     },
   });
 
-test("a new website lead starts in new with the next step Bellen, due now", () => {
+test("a new website lead starts in new with the next step Bellen, due today", () => {
   const row = newWebsiteLead(visitor, COMPANY, NOW, "Aanvraag website: hallo");
   assert.equal(row.stage, "new");
   assert.equal(row.next_step, "Bellen");
-  assert.equal(row.next_step_at, NOW);
+  assert.equal(row.next_step_at, TODAY);
   assert.equal(row.source, "website");
   assert.equal(row.company_id, COMPANY);
   assert.equal(row.notes, "Aanvraag website: hallo");
-  assert.deepEqual(callNow(NOW), { next_step: "Bellen", next_step_at: NOW });
+  assert.deepEqual(callNow(NOW), { next_step: "Bellen", next_step_at: TODAY });
 });
 
 test("the booking field takes three kinds, a start time and a host", () => {
@@ -149,7 +153,7 @@ test("the booking field takes three kinds, a start time and a host", () => {
 
 test("only a lead before the meeting stage is moved to meeting", () => {
   const booked = { kind: "booked", start: START, hostName: "Stef" };
-  const call = { next_step: "Kennismaking met Stef", next_step_at: START };
+  const call = { next_step: "Kennismaking met Stef om 10:00", next_step_at: START_DAY };
   for (const stage of ["new", "contacted", "engaged", "lost"]) {
     assert.deepEqual(bookingChanges(booked, stage, NOW), { stage: "meeting", ...call });
   }
@@ -158,12 +162,12 @@ test("only a lead before the meeting stage is moved to meeting", () => {
     assert.deepEqual(bookingChanges(booked, stage, NOW), call);
   }
   const offset = { ...booked, start: "2026-12-15T10:00:00+01:00" };
-  assert.equal(bookingChanges(offset, "new", NOW).next_step_at, START);
+  assert.equal(bookingChanges(offset, "new", NOW).next_step_at, START_DAY);
 });
 
 test("a cancelled call only reopens a lead that was in meeting", () => {
   const cancelled = { kind: "cancelled", start: START, hostName: "Stef" };
-  const call = { next_step: "Bellen", next_step_at: NOW };
+  const call = { next_step: "Bellen", next_step_at: TODAY };
   assert.deepEqual(bookingChanges(cancelled, "meeting", NOW), { stage: "new", ...call });
   for (const stage of ["new", "contacted", "engaged", "proposal"]) {
     assert.deepEqual(bookingChanges(cancelled, stage, NOW), call);
@@ -179,8 +183,8 @@ test("a booked call moves the known lead to meeting and keeps the note line", as
   assert.deepEqual(result, { ok: true, status: "matched", leadId: "lead-1", stage: "meeting" });
   const [stored] = db.tables.leads;
   assert.equal(stored.stage, "meeting");
-  assert.equal(stored.next_step, "Kennismaking met Stef");
-  assert.equal(stored.next_step_at, START);
+  assert.equal(stored.next_step, "Kennismaking met Stef om 10:00");
+  assert.equal(stored.next_step_at, START_DAY);
   assert.equal(stored.last_touch_at, NOW);
   assert.match(stored.notes, /^Aanvraag website: eerste bericht\n\nGesprek website \(/);
   assert.ok(stored.notes.endsWith(line));
@@ -221,7 +225,7 @@ test("a booking for an unknown address makes the lead, then moves it to meeting"
   const [stored] = db.tables.leads;
   assert.equal(stored.email, "lead@example.test");
   assert.equal(stored.stage, "meeting");
-  assert.equal(stored.next_step_at, START);
+  assert.equal(stored.next_step_at, START_DAY);
   assert.match(stored.notes, /Gesprek geboekt: dinsdag 15 december om 10:00 met Stef$/);
   assert.deepEqual(db.outbox, [stored.id]);
 });
@@ -235,8 +239,8 @@ test("a moved call changes the time and does not write the stage again", async (
   assert.deepEqual(result, { ok: true, status: "matched", leadId: "lead-1", stage: "meeting" });
   const [stored] = db.tables.leads;
   assert.equal(stored.stage, "meeting");
-  assert.equal(stored.next_step, "Kennismaking met Stef");
-  assert.equal(stored.next_step_at, MOVED);
+  assert.equal(stored.next_step, "Kennismaking met Stef om 14:30");
+  assert.equal(stored.next_step_at, MOVED_DAY);
   const update = db.writes.slice(before).find((write) => write.type === "update");
   assert.equal("stage" in update.patch, false);
   assert.deepEqual(db.outbox, ["lead-1"]);
@@ -244,7 +248,7 @@ test("a moved call changes the time and does not write the stage again", async (
   assert.match(stored.notes, /Gesprek verplaatst naar woensdag 16 december om 14:30 met Stef$/);
 });
 
-test("a cancelled call puts the lead back in new with Bellen due now", async () => {
+test("a cancelled call puts the lead back in new with Bellen due today", async () => {
   const db = database({ leads: [lead()] });
   await send(db, "booked");
   const result = await send(db, "cancelled");
@@ -253,7 +257,7 @@ test("a cancelled call puts the lead back in new with Bellen due now", async () 
   const [stored] = db.tables.leads;
   assert.equal(stored.stage, "new");
   assert.equal(stored.next_step, "Bellen");
-  assert.equal(stored.next_step_at, NOW);
+  assert.equal(stored.next_step_at, TODAY);
   assert.match(stored.notes, /Gesprek geannuleerd \(was dinsdag 15 december om 10:00 met Stef\)$/);
   assert.deepEqual(db.outbox, ["lead-1"]);
 });
@@ -272,7 +276,7 @@ test("a moved call that the CRM never saw booked still ends in meeting", async (
   const db = database({ leads: [lead({ stage: "contacted" })] });
   await send(db, "moved", { start: MOVED });
   assert.equal(db.tables.leads[0].stage, "meeting");
-  assert.equal(db.tables.leads[0].next_step_at, MOVED);
+  assert.equal(db.tables.leads[0].next_step_at, MOVED_DAY);
   assert.deepEqual(db.outbox, ["lead-1"]);
 });
 
@@ -282,7 +286,7 @@ test("a booking never pulls a lead back from proposal or won", async () => {
     const result = await send(db, "booked");
     assert.equal(result.stage, stage);
     assert.equal(db.tables.leads[0].stage, stage);
-    assert.equal(db.tables.leads[0].next_step_at, START);
+    assert.equal(db.tables.leads[0].next_step_at, START_DAY);
     assert.deepEqual(db.outbox, []);
   }
 });
@@ -347,6 +351,18 @@ test("a database failure is reported and leaves no half-written note", async () 
   });
   assert.equal(update.tables.leads[0].stage, "new");
   assert.deepEqual(update.tables.activities, []);
+});
+
+test("the next step is filed under the Belgian day, also around midnight", () => {
+  assert.equal(belgianDay("2026-12-14T23:30:00.000Z"), "2026-12-15");
+  assert.equal(belgianDay("2026-07-01T21:59:00.000Z"), "2026-07-01");
+  assert.equal(belgianDay("2026-07-01T22:00:00.000Z"), "2026-07-02");
+  assert.match(belgianDay(NOW), /^\d{4}-\d{2}-\d{2}$/);
+  const summer = { kind: "booked", start: "2026-07-01T07:00:00.000Z", hostName: "Stef" };
+  assert.deepEqual(bookingChanges(summer, "meeting", NOW), {
+    next_step: "Kennismaking met Stef om 09:00",
+    next_step_at: "2026-07-01",
+  });
 });
 
 test("the fallback note line is in Belgian time", () => {

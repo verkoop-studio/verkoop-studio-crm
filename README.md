@@ -138,7 +138,7 @@ Validation: `npm run test:integrations`, `tsc --noEmit`, production build, and `
 
 ## Calls booked on the website
 
-No migration. A lead the website intake makes starts in `new` with the next step "Bellen", due at once. This is the B2B intake; a `contactType: "person"` lead is unchanged.
+No migration. A lead the website intake makes starts in `new` with the next step "Bellen", due today. `next_step_at` is a `date` column, so it holds the Belgian calendar day and no time. This is the B2B intake; a `contactType: "person"` lead is unchanged.
 
 The intake also takes a call from the website's own calendar. Add a `booking` object to the usual body, with the lead's `email`:
 
@@ -160,14 +160,16 @@ The intake also takes a call from the website's own calendar. Add a `booking` ob
 `kind` is `booked`, `moved` or `cancelled`. `start` is an ISO 8601 time with `Z` or an offset. `hostEmail` is optional: a team member of the company with that address becomes the owner of the lead.
 
 - The lead is matched on its e-mail address inside the company of the intake token, never on the company name. An unknown address makes a new lead.
-- `booked` and `moved` set the next step to "Kennismaking met" the host, at the start time. A lead in `new`, `contacted`, `engaged` or `lost` moves to `meeting`. A lead in `proposal` or `won` keeps its stage.
-- `cancelled` puts a lead in `meeting` back in `new` with "Bellen" due at once. A lead in `won` or `lost` is left alone.
+- `booked` and `moved` set the next step to "Kennismaking met" the host with the time of the call, on the day of the call. A lead in `new`, `contacted`, `engaged` or `lost` moves to `meeting`. A lead in `proposal` or `won` keeps its stage.
+- `cancelled` puts a lead in `meeting` back in `new` with "Bellen" due today. A lead in `won` or `lost` is left alone.
 - `notes` goes in the lead's note and in an activity. Without `notes` the CRM writes the line itself, in Belgian time.
 - The answer is `{ status: "created" | "matched", leadId, booking, stage }`.
 
 `meeting_booked` is still queued by the database, on the change to `meeting`. A moved call does not change the stage, so it is not sent again. It is sent once per lead: a new call after a cancelled one does not send it a second time. A lead that the booking itself makes needs the `ga4` object in the same request, or there is nothing to send.
 
-Validation: `npm run test:integrations` (`tests/inbound-booking.test.mjs`) and `tsc --noEmit`. Not yet run against a database.
+No screen of the CRM reads `next_step` or `next_step_at` yet, so these values are stored and not shown.
+
+Validation: `npm run test:integrations` (`tests/inbound-booking.test.mjs`) and `tsc --noEmit`. Not yet run against a database, and the route itself has no test.
 
 ## Current reporting export
 

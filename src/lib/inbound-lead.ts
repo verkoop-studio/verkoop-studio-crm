@@ -25,12 +25,43 @@ export const DEFAULT_WEBSITE_CAMPAIGN = "Website inquiry";
 /** The first thing to do with a lead that asked to be contacted. */
 export const CALL_STEP = "Bellen";
 
-/** The next step "call this lead", due at once. */
-export const callNow = (stamp: string) => ({ next_step: CALL_STEP, next_step_at: stamp });
+const BRUSSELS = "Europe/Brussels";
+const dayParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: BRUSSELS,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/**
+ * The calendar day of a moment, in Belgium, as `YYYY-MM-DD`. `next_step_at`
+ * is a `date` column: it holds a day, not a time. The day is worked out here,
+ * so a moment just after midnight in Belgium is not filed under the day before.
+ */
+export function belgianDay(instant: string): string {
+  const parts = Object.fromEntries(
+    dayParts.formatToParts(new Date(instant)).map((part) => [part.type, part.value]),
+  );
+  return `${parts["year"]}-${parts["month"]}-${parts["day"]}`;
+}
+
+/** The time of a moment on the clock in Belgium, as `HH:MM`. */
+export const belgianTime = (instant: string) =>
+  new Intl.DateTimeFormat("nl-BE", {
+    timeZone: BRUSSELS,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(instant));
+
+/** The next step "call this lead", due today. */
+export const callNow = (stamp: string) => ({
+  next_step: CALL_STEP,
+  next_step_at: belgianDay(stamp),
+});
 
 /**
  * The row for a lead the website sends for the first time. It starts in `new`
- * with a call that is due now, so it is on top of the list of who to contact.
+ * with a call that is due today, so it is on top of the list of who to contact.
  * A lead without a next step and a date is one nobody is asked to follow up.
  */
 export function newWebsiteLead(

@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { Database } from "../integrations/supabase/types";
 import { matchedLeadCampaign } from "./inbound-campaign.ts";
 import {
+  belgianDay,
+  belgianTime,
   callNow,
   DEFAULT_WEBSITE_CAMPAIGN,
   exactPattern,
@@ -42,7 +44,10 @@ const BEFORE_MEETING: readonly Stage[] = ["new", "contacted", "engaged", "lost"]
  *
  * A booked or moved call never pulls a lead back from `proposal` or `won`; it
  * only becomes that lead's next step. A cancelled call puts a lead in
- * `meeting` back in `new` with a call due now. A closed lead keeps its state.
+ * `meeting` back in `new` with a call due today. A closed lead keeps its state.
+ *
+ * `next_step_at` is a date, so the time of the call goes in the text of the
+ * next step.
  */
 export function bookingChanges(booking: Booking, stage: Stage, stamp: string): BookingChanges {
   if (booking.kind === "cancelled") {
@@ -52,8 +57,8 @@ export function bookingChanges(booking: Booking, stage: Stage, stamp: string): B
   }
   return {
     ...(BEFORE_MEETING.includes(stage) ? { stage: "meeting" as const } : {}),
-    next_step: `Kennismaking met ${booking.hostName}`,
-    next_step_at: new Date(booking.start).toISOString(),
+    next_step: `Kennismaking met ${booking.hostName} om ${belgianTime(booking.start)}`,
+    next_step_at: belgianDay(booking.start),
   };
 }
 

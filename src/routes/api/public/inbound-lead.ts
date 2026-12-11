@@ -1,10 +1,10 @@
 import { ga4Context } from "@/lib/ga4-intake";
+import { bookingSchema, ingestBooking } from "@/lib/inbound-booking";
 import { resolveInboundCompany } from "@/lib/inbound-company";
 import { matchedLeadCampaign } from "@/lib/inbound-campaign";
+import { DEFAULT_WEBSITE_CAMPAIGN, exactPattern, newWebsiteLead } from "@/lib/inbound-lead";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-
-const exactPattern = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,6 +27,8 @@ const payloadSchema = z.object({
   campaign: z.string().trim().max(200).optional(),
   contactType: z.literal("person").optional(),
   submissionId: z.string().uuid().optional(),
+  // A call the website's own calendar booked, moved or cancelled for this lead.
+  booking: bookingSchema.optional(),
 });
 
 function json(body: unknown, status = 200) {
@@ -74,7 +76,7 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
         if (!parsed.success) {
           return json({ error: "Invalid payload", details: parsed.error.flatten() }, 400);
         }
-        const { ga4, ...lead } = parsed.data;
+        const { ga4, booking, ...lead } = parsed.data;
         const analytics = ga4Context(ga4);
         const recordAnalytics = async (leadId: string) => {
           if (!analytics) return;
@@ -90,6 +92,29 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
             console.error("[ga4] Attribution storage unavailable");
           }
         };
+
+        if (booking) {
+          const email = lead.email;
+          if (!email) return json({ error: "A booking requires the lead's email." }, 400);
+          const result = await ingestBooking(supabaseAdmin, {
+            companyId,
+            lead: { ...lead, email },
+            booking,
+            stamp: new Date().toISOString(),
+            // Before the stage changes: the meeting_booked trigger reads it then.
+            beforeStageChange: recordAnalytics,
+          });
+          if (!result.ok) return json({ error: result.error }, 500);
+          return json(
+            {
+              status: result.status,
+              leadId: result.leadId,
+              booking: booking.kind,
+              stage: result.stage,
+            },
+            result.status === "created" ? 201 : 200,
+          );
+        }
 
         if (lead.contactType === "person") {
           if (!lead.submissionId || (!lead.email && !lead.phone)) {
@@ -111,7 +136,7 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
           return json(data);
         }
 
-        const defaultCampaign = "Website inquiry";
+        const defaultCampaign = DEFAULT_WEBSITE_CAMPAIGN;
 
         // Match accounts only inside the company identified by this connection token.
         let existingId: string | null = null;
@@ -190,25 +215,8 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
 
         const { data: created, error } = await supabaseAdmin
           .from("leads")
-          .insert({
-            company: lead.company,
-            company_id: companyId,
-            source: "website",
-            stage: "new",
-
-            priority: 3,
-            campaign: lead.campaign ?? defaultCampaign,
-            last_touch_at: stamp,
-            ...(lead.contactName ? { contact_name: lead.contactName } : {}),
-            ...(lead.email ? { email: lead.email } : {}),
-            ...(lead.phone ? { phone: lead.phone } : {}),
-            ...(lead.jobTitle ? { job_title: lead.jobTitle } : {}),
-            ...(lead.city ? { city: lead.city } : {}),
-            ...(lead.country ? { country: lead.country } : {}),
-            ...(lead.website ? { website: lead.website } : {}),
-            ...(lead.linkedinUrl ? { linkedin_url: lead.linkedinUrl } : {}),
-            ...(noteLine ? { notes: noteLine } : {}),
-          })
+          // In `new`, with the next step "Bellen" due now.
+          .insert(newWebsiteLead(lead, companyId, stamp, noteLine))
           .select("id")
           .single();
         if (error) return json({ error: error.message }, 500);

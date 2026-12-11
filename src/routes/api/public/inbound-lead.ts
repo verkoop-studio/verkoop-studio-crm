@@ -1,10 +1,10 @@
 import { ga4Context } from "@/lib/ga4-intake";
+import { bookingSchema, ingestBooking } from "@/lib/inbound-booking";
 import { resolveInboundCompany } from "@/lib/inbound-company";
-import { matchedLeadCampaign } from "@/lib/inbound-campaign";
+import { ingestEnquiry } from "@/lib/inbound-enquiry";
+import { intakeLog } from "@/lib/inbound-log";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-
-const exactPattern = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,6 +27,8 @@ const payloadSchema = z.object({
   campaign: z.string().trim().max(200).optional(),
   contactType: z.literal("person").optional(),
   submissionId: z.string().uuid().optional(),
+  // A call the website's own calendar booked, moved or cancelled for this lead.
+  booking: bookingSchema.optional(),
 });
 
 function json(body: unknown, status = 200) {
@@ -58,7 +60,8 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
             token,
             process.env["INBOUND_LEAD_TOKEN"],
           );
-        } catch {
+        } catch (error) {
+          intakeLog([token]).failed("load connection settings", error);
           return json({ error: "Could not load website connection settings." }, 503);
         }
         if (!companyId) return json({ error: "Invalid token" }, 401);
@@ -74,7 +77,13 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
         if (!parsed.success) {
           return json({ error: "Invalid payload", details: parsed.error.flatten() }, 400);
         }
-        const { ga4, ...lead } = parsed.data;
+        const { ga4, booking, ...lead } = parsed.data;
+        // The log names the step and the database's own error. The lead's
+        // fields and the token are taken out of anything it writes.
+        const log = intakeLog([
+          token,
+          ...Object.values(lead).filter((value) => typeof value === "string"),
+        ]);
         const analytics = ga4Context(ga4);
         const recordAnalytics = async (leadId: string) => {
           if (!analytics) return;
@@ -85,11 +94,40 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
               _client: analytics.clientId,
               ...(analytics.sessionId ? { _session: analytics.sessionId } : {}),
             });
-            if (error) console.error("[ga4] Could not store website attribution");
-          } catch {
+            if (error) {
+              console.error("[ga4] Could not store website attribution");
+              log.failed("store analytics", error);
+            }
+          } catch (error) {
             console.error("[ga4] Attribution storage unavailable");
+            log.failed("store analytics", error);
           }
         };
+
+        if (booking) {
+          const email = lead.email;
+          if (!email) return json({ error: "A booking requires the lead's email." }, 400);
+          const result = await ingestBooking(supabaseAdmin, {
+            companyId,
+            lead: { ...lead, email },
+            booking,
+            stamp: new Date().toISOString(),
+            // Before the stage changes: the meeting_booked trigger reads it then.
+            beforeStageChange: recordAnalytics,
+            log,
+          });
+          if (!result.ok) return json({ error: result.error }, 500);
+          return json(
+            {
+              status: result.status,
+              leadId: result.leadId,
+              booking: booking.kind,
+              stage: result.stage,
+              nextStepSaved: result.nextStepSaved,
+            },
+            result.status === "created" ? 201 : 200,
+          );
+        }
 
         if (lead.contactType === "person") {
           if (!lead.submissionId || (!lead.email && !lead.phone)) {
@@ -103,127 +141,23 @@ export const Route = createFileRoute("/api/public/inbound-lead")({
             _submission_id: lead.submissionId,
             _payload: lead,
           });
-          if (error)
+          if (error) {
+            log.failed("ingest website contact", error);
             return json(
               { error: "Could not save the website contact. Retry this submission." },
               503,
             );
+          }
           return json(data);
         }
 
-        const defaultCampaign = "Website inquiry";
-
-        // Match accounts only inside the company identified by this connection token.
-        let existingId: string | null = null;
-        if (lead.email) {
-          const { data, error } = await supabaseAdmin
-            .from("leads")
-            .select("id")
-            .eq("company_id", companyId)
-            .ilike("email", exactPattern(lead.email))
-            .limit(1);
-          if (error) return json({ error: "Could not look up the contact." }, 500);
-          existingId = data?.[0]?.id ?? null;
-        }
-        if (!existingId) {
-          const { data, error } = await supabaseAdmin
-            .from("leads")
-            .select("id")
-            .eq("company_id", companyId)
-            .ilike("company", exactPattern(lead.company))
-            .limit(1);
-          if (error) return json({ error: "Could not look up the company." }, 500);
-          existingId = data?.[0]?.id ?? null;
-        }
-
-        const stamp = new Date().toISOString();
-        const noteLine = lead.notes ? `Aanvraag website (${stamp}): ${lead.notes}` : null;
-
-        if (existingId) {
-          const { data: current, error: currentError } = await supabaseAdmin
-            .from("leads")
-            .select("notes, campaign")
-            .eq("id", existingId)
-            .eq("company_id", companyId)
-            .single();
-          if (currentError) return json({ error: "Could not load the matched lead." }, 500);
-
-          // A known contact can enter a running campaign. Re-tag the lead so
-          // it turns up with the other entrants, and keep what it carried
-          // before in the note.
-          const campaign = matchedLeadCampaign(current?.campaign, lead.campaign ?? defaultCampaign);
-          const noteLines = [
-            current?.notes,
-            noteLine,
-            campaign.replaced
-              ? `Campagne gewijzigd (${stamp}): ${campaign.replaced} → ${campaign.campaign}`
-              : null,
-          ].filter(Boolean);
-
-          const { error } = await supabaseAdmin
-            .from("leads")
-            .update({
-              last_touch_at: stamp,
-              deleted_at: null,
-              ...(noteLine || campaign.replaced ? { notes: noteLines.join("\n\n") } : {}),
-              ...(campaign.campaign ? { campaign: campaign.campaign } : {}),
-              ...(lead.contactName ? { contact_name: lead.contactName } : {}),
-              ...(lead.phone ? { phone: lead.phone } : {}),
-              ...(lead.email ? { email: lead.email } : {}),
-            })
-            .eq("id", existingId)
-            .eq("company_id", companyId);
-          if (error) return json({ error: error.message }, 500);
-
-          const { error: activityError } = await supabaseAdmin.from("activities").insert({
-            lead_id: existingId,
-            company_id: companyId,
-            channel: "note",
-            direction: "inbound",
-            body: lead.notes ?? `Nieuwe B2B-aanvraag via website.`,
-          });
-          if (activityError) return json({ error: activityError.message }, 500);
-
-          await recordAnalytics(existingId);
-          return json({ status: "matched", leadId: existingId });
-        }
-
-        const { data: created, error } = await supabaseAdmin
-          .from("leads")
-          .insert({
-            company: lead.company,
-            company_id: companyId,
-            source: "website",
-            stage: "new",
-
-            priority: 3,
-            campaign: lead.campaign ?? defaultCampaign,
-            last_touch_at: stamp,
-            ...(lead.contactName ? { contact_name: lead.contactName } : {}),
-            ...(lead.email ? { email: lead.email } : {}),
-            ...(lead.phone ? { phone: lead.phone } : {}),
-            ...(lead.jobTitle ? { job_title: lead.jobTitle } : {}),
-            ...(lead.city ? { city: lead.city } : {}),
-            ...(lead.country ? { country: lead.country } : {}),
-            ...(lead.website ? { website: lead.website } : {}),
-            ...(lead.linkedinUrl ? { linkedin_url: lead.linkedinUrl } : {}),
-            ...(noteLine ? { notes: noteLine } : {}),
-          })
-          .select("id")
-          .single();
-        if (error) return json({ error: error.message }, 500);
-
-        const { error: activityError } = await supabaseAdmin.from("activities").insert({
-          lead_id: created.id,
-          company_id: companyId,
-          channel: "note",
-          direction: "inbound",
-          body: lead.notes ?? `Nieuwe B2B-aanvraag via website.`,
+        const answer = await ingestEnquiry(supabaseAdmin, {
+          companyId,
+          lead,
+          recordAnalytics,
+          log,
         });
-        if (activityError) return json({ error: activityError.message }, 500);
-
-        await recordAnalytics(created.id);
-        return json({ status: "created", leadId: created.id }, 201);
+        return json(answer.body, answer.status);
       },
     },
   },

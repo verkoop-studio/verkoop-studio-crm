@@ -136,6 +136,47 @@ Delivery uses a private outbox and the `crm-ga4-meetings` database job every min
 
 Validation: `npm run test:integrations`, `tsc --noEmit`, production build, and `tests/ga4-database.sql` (transaction-only rollback test, no external requests). The private tables intentionally have deny-by-default RLS and no client grants. Mark `generate_lead` and `meeting_booked` as key events in GA4 for conversion reporting.
 
+## Calls booked on the website
+
+No migration. A lead the website intake makes gets the next step "Bellen", due today. `next_step_at` is a `date` column, so it holds the Belgian calendar day and no time.
+
+The next step is never part of the write that saves the lead. The lead is inserted with the columns the intake has always written. The next step follows in an update of its own, after the activity and the GA4 identifiers. When the database refuses that update, or does not answer within 4 seconds, the refusal is logged and the answer is still `created`. On 2026-12-11 the first version put `next_step` and `next_step_at` in the insert; production refused the insert and the website showed the visitor an error. This is the B2B intake; a `contactType: "person"` lead is unchanged.
+
+The intake also takes a call from the website's own calendar. Add a `booking` object to the usual body, with the lead's `email`:
+
+```json
+{
+  "company": "…",
+  "email": "…",
+  "notes": "Gesprek geboekt: … met …",
+  "ga4": { "clientId": "…", "sessionId": "…" },
+  "booking": {
+    "kind": "booked",
+    "start": "2026-12-15T09:00:00.000Z",
+    "hostName": "…",
+    "hostEmail": "…"
+  }
+}
+```
+
+`kind` is `booked`, `moved` or `cancelled`. `start` is an ISO 8601 time with `Z` or an offset. `hostEmail` is optional: a team member of the company with that address becomes the owner of the lead.
+
+- The lead is matched on its e-mail address inside the company of the intake token, never on the company name. An unknown address makes a new lead.
+- `booked` and `moved` set the next step to "Kennismaking met" the host with the time of the call, on the day of the call. A lead in `new`, `contacted`, `engaged` or `lost` moves to `meeting`. A lead in `proposal` or `won` keeps its stage.
+- `cancelled` puts a lead in `meeting` back in `new` with "Bellen" due today. A lead in `won` or `lost` is left alone.
+- `notes` goes in the lead's note and in an activity. Without `notes` the CRM writes the line itself, in Belgian time.
+- The answer is `{ status: "created" | "matched", leadId, booking, stage, nextStepSaved }`. `nextStepSaved` is `false` when the database refused the next step, and `null` when the booking does not change it.
+
+A booking is written in separate steps, in this order: the lead when the address is unknown, the note, the stage when it changes, the activity, the next step, the owner. The lookup and the first four writes can fail the request with a 500. The next step and the owner cannot.
+
+`meeting_booked` is still queued by the database, on the change to `meeting`. A moved call does not change the stage, so it is not sent again. It is sent once per lead: a new call after a cancelled one does not send it a second time. A lead that the booking itself makes needs the `ga4` object in the same request, or there is nothing to send.
+
+No screen of the CRM reads `next_step` or `next_step_at` yet, so these values are stored and not shown.
+
+Every database error of the intake is written to the server log with `console.error`, as one line: `[inbound-lead] database error {"step":…,"message":…,"code":…,"details":…,"hint":…}`. The lead's own fields and the intake token are taken out of that line. A next step or an owner that was saved logs `[inbound-lead] saved: next step`.
+
+Validation: `npm run test:integrations` (`tests/inbound-enquiry.test.mjs`, `tests/inbound-booking.test.mjs`), `tsc --noEmit` and the production build. The tests use a stand-in database that refuses every write with `next_step` or `next_step_at`. Not yet run against a real database.
+
 ## Current reporting export
 
 `GET /api/integrations/current/export` lets the Current marketing dashboard read lead counts and stages, server-to-server. It needs no migration: the per-company token is stored in `app_settings` under `current_export_token`. Admins create, copy and rotate it, and copy the Workspace ID, in Settings → **Website requests** → **Current (marketing dashboard)**. Rotating the token immediately disables the old one.
